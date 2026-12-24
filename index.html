@@ -33,11 +33,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gold b{font-size:16px;font-weight:400;color:#ffd36b}
 #mapwrap{position:relative;flex:1}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#b9dcc0}
-#mini{position:absolute;left:8px;top:40px;z-index:500;width:112px;height:112px;border:2px solid var(--paper);border-radius:10px;background:#0b302f;cursor:pointer}
-#gpsq{position:absolute;left:10px;top:158px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
+#mini{position:absolute;left:8px;top:94px;z-index:500;width:112px;height:112px;border:2px solid var(--paper);border-radius:10px;background:#0b302f;cursor:pointer}
+#gpsq{position:absolute;left:10px;top:212px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
 #mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
-#clock{position:absolute;right:8px;top:50px;z-index:500;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:1px 8px;font-size:12px;line-height:1.25;text-align:right;pointer-events:none}#clock b{font-weight:400;font-size:16px;color:#ffd36b}
-#bHere{position:absolute;left:50%;transform:translateX(-50%);top:50px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
+#clock{position:absolute;right:8px;top:62px;z-index:500;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:1px 8px;font-size:12px;line-height:1.25;text-align:right;pointer-events:none}#clock b{font-weight:400;font-size:16px;color:#ffd36b}
+#bHere{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:46px;font-size:18px;font-weight:700;padding:4px 16px;background:#ffb02e;color:#2b1a05;border:3px solid #fff3d6;box-shadow:0 2px 0 #7a4a00,0 0 10px rgba(255,176,46,.55)}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
 #dpad{position:absolute;right:10px;bottom:12px;width:128px;height:128px;z-index:460;touch-action:none;-webkit-user-select:none;user-select:none}#dpad svg{width:100%;height:100%;display:block}
 #walkbox{position:absolute;left:6px;bottom:28px;z-index:450;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:150px}#walkbox b{font-weight:400;color:#ffd36b;font-size:15px}#walkbox small{display:block;font-size:10px;opacity:.85}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:2px;padding-top:2px;font-size:12px}
 #attr{position:absolute;left:6px;bottom:6px;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
@@ -124,6 +124,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 /* 小さい画面（幅360px以下）：名前やMPが切れないように */
 @media (max-width:360px){
+  #bSet{font-size:15px;padding:3px 10px;min-height:42px}#mode{font-size:11px;max-width:150px}
   #nav{gap:3px;padding-left:4px;padding-right:4px}#nav .btn{font-size:11px;letter-spacing:-.06em}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
   #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:64px}
@@ -144,7 +145,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
     <canvas id="mini" width="112" height="112" aria-label="ナビマップ（タップで目的地をえらぶ）" role="button"></canvas>
     <div id="gpsq" hidden></div>
     <div id="toast"></div>
-    <button class="btn" id="bSet" aria-label="設定">⚙ 設定</button>
+    <button class="btn" id="bSet" aria-label="メニュー">☰ メニュー</button>
     <div id="clock" aria-live="off"></div>
     <button class="btn" id="bHere" hidden>現在地へ</button>
     <div id="walkbox" aria-live="polite"></div>
@@ -195,7 +196,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 <section class="ov" id="panel">
   <header>
-    <h2 class="sethead">設定</h2>
+    <h2 class="sethead">メニュー</h2>
     <div class="tabs" role="tablist">
       <button class="btn" role="tab" data-t="status">つよさ</button>
       <button class="btn" role="tab" data-t="equip">そうび</button>
@@ -705,7 +706,7 @@ let origin=S.pos?{lat:S.pos[0],lng:S.pos[1]}:{lat:DEFAULT[0],lng:DEFAULT[1]};
 const toXY=p=>({x:(p.lng-origin.lng)*111320*Math.cos(origin.lat*Math.PI/180),y:(p.lat-origin.lat)*111320});
 const toLL=q=>({lat:origin.lat+q.y/111320,lng:origin.lng+q.x/(111320*Math.cos(origin.lat*Math.PI/180))});
 let me={x:0,y:0},mode=null,target=null,anchor=null,walkT=0,face={x:0,y:-1},lastMove=-1e9;
-const spawns=[];let center=null;const trail=[]; // 仲間がたどる足あと
+const spawns=[];let center=null;const trail=[],FOL=[]; // 仲間がたどる足あと
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 /* 朝 5〜10時、昼 10〜17時、夜 17〜5時（この端末の時刻）。「つよさ」の画面で固定もできる */
 const PH={morning:'朝',day:'昼',night:'夜'};
@@ -856,7 +857,7 @@ function moved(np,add){
   const mx=np.x-me.x,my=np.y-me.y;if(Math.hypot(mx,my)>.05){face={x:mx,y:my};lastMove=performance.now()}
   {const r=AR(),st=dist(me,np);if(r&&(add===undefined||add===0)&&st<60)r.game+=st}
   me=np;S.pos=(q=>[q.lat,q.lng])(toLL(np));
-  const lt=trail[trail.length-1];if(!lt||dist(lt,np)>=1){trail.push({...np});if(trail.length>40)trail.shift()}
+  const lt=trail[trail.length-1];if(!lt||dist(lt,np)>=1){trail.push({...np});if(trail.length>60)trail.shift()}
   if(add!==undefined){anchor={...np};d=add}
   else if(d>=300){anchor={...np};d=0}
   else if(d>=3)anchor={...np};
@@ -1063,10 +1064,13 @@ function draw(t){
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   for(const s of spawns)L.push({x:s.x,y:s.y,s});
   L.push({x:me.x,y:me.y,hm:party()[0],f:face});
-  party().slice(1).forEach((m,i)=>{ // 仲間は足あとを3mおきにたどる
-    const j=trail.length-1-3*(i+1);let p,q;
-    if(j>=0){p=trail[j];q=trail[j+1]}else{const a=trail[0]||me;p={x:a.x+(i?1.6:-1.6),y:a.y-2.5};q=a}
-    L.push({x:p.x,y:p.y,hm:m,f:{x:q.x-p.x,y:q.y-p.y}});
+  party().slice(1).forEach((m,i)=>{ // 仲間は 足あとの線を 主人公から2.8mおきに なめらかにたどる
+    const want=2.8*(i+1),pts=[me,...trail.slice().reverse()];let left=want,p=null,q=null;
+    for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L_=dist(a,b);if(L_<1e-6)continue;if(left<=L_){const u=left/L_;p={x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};q=a;break}left-=L_}
+    if(!p){const a=pts[pts.length-1]||me,b=pts[pts.length-2]||me,dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
+      if(l>1e-6){p={x:a.x+dx/l*left,y:a.y+dy/l*left};q=a}else{p={x:me.x+(i?1.6:-1.6),y:me.y-2.5};q=me}}
+    const sm=FOL[i]||(FOL[i]={...p});sm.x+=(p.x-sm.x)*.35;sm.y+=(p.y-sm.y)*.35;if(dist(sm,p)>8){sm.x=p.x;sm.y=p.y}
+    L.push({x:sm.x,y:sm.y,hm:m,f:{x:q.x-p.x,y:q.y-p.y}});
   });
   const items=[];
   for(const o of L){const q=P.cam(o.x,o.y),dz=q.dz;if(dz<dzMin*.8||dz>MAXD)continue;const k=f/dz,sx=W/2+q.lat*k;if(sx<-200||sx>W+200)continue;items.push({o,dz,k,sx,sy:hz+h*k})}
@@ -1102,7 +1106,7 @@ function draw(t){
   cx.globalAlpha=1;
   if(pl.dark){cx.fillStyle='rgba(10,18,60,.22)';cx.fillRect(0,0,W,H)}
   drawDest(P,fy,t);if(t-mmT>100){mmT=t;drawMini(t)}
-  cx.save();cx.translate(W-30,hz+30);cx.fillStyle='rgba(15,59,58,.85)';cx.beginPath();cx.arc(0,0,20,0,7);cx.fill();cx.rotate(-heading);
+  cx.save();cx.translate(66,70);cx.fillStyle='rgba(15,59,58,.85)';cx.beginPath();cx.arc(0,0,20,0,7);cx.fill();cx.rotate(-heading);
   cx.fillStyle='#ff6b4a';cx.beginPath();cx.moveTo(0,-15);cx.lineTo(6,0);cx.lineTo(-6,0);cx.fill();cx.fillStyle='#f3e9d2';cx.beginPath();cx.moveTo(0,15);cx.lineTo(6,0);cx.lineTo(-6,0);cx.fill();
   cx.font='11px sans-serif';cx.textAlign='center';cx.fillText('北',0,-20+0);cx.restore();
   if(target){const q=P.cam(target.x,target.y),dz=q.dz;if(dz>dzMin){const k=f/dz,sx=W/2+q.lat*k,sy=hz+h*k;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx,sy,1.6*k,.5*k,0,0,7);cx.stroke()}}
@@ -1194,7 +1198,7 @@ const freeOn=()=>mode==='gps'&&S.freeMove===true;
 function freeAsk(force){
   if(mode!=='gps'||freeOn()||$('evt').classList.contains('on'))return;
   if(!force&&(!S.road?.on||S.freeMove!==undefined))return;
-  dialog('画面の操作でも動けるようにしますか？',`<p>実際に歩いていないときも、地面をタップして まわりを動き回り、モンスターと戦えるようにします。</p><p><b>画面の操作で動いた分は、歩いた距離（今日・累計）にも、一本道の進み具合にも 加算されません。</b>実際に歩いた分は これまでどおり数えます。</p><p><small>あとから「設定」で変えられます。</small></p>`,
+  dialog('画面の操作でも動けるようにしますか？',`<p>実際に歩いていないときも、地面をタップして まわりを動き回り、モンスターと戦えるようにします。</p><p><b>画面の操作で動いた分は、歩いた距離（今日・累計）にも、一本道の進み具合にも 加算されません。</b>実際に歩いた分は これまでどおり数えます。</p><p><small>あとから「メニュー」で変えられます。</small></p>`,
     [{id:'y',t:'はい、動けるようにする',hot:1,fn:()=>{S.freeMove=true;save();roadBadge();hud();toast('地面をタップすると動けます（距離には入りません）')}},{id:'n',t:'いいえ（歩いたときだけ動く）',fn:()=>{S.freeMove=false;save()}}]);
 }
 function backHere(){off={x:0,y:0};target=null;if(gpsLast)moved({...gpsLast},0);$('bHere').hidden=true;toast('現在地に もどった')}
@@ -1501,7 +1505,7 @@ function finishRun(){
 }
 function askRun(){
   const r=S.autoLast;if(!r||r.seen)return;
-  dialog('オートモードが 終わりました','<p>オート中の結果を 見ますか？</p><p><small>あとで「設定」からも 見られます。</small></p>',[{id:'y',t:'見る',hot:1,fn:showRun},{id:'n',t:'見ない',fn:()=>{r.seen=true;save()}}]);
+  dialog('オートモードが 終わりました','<p>オート中の結果を 見ますか？</p><p><small>あとで「メニュー」からも 見られます。</small></p>',[{id:'y',t:'見る',hot:1,fn:showRun},{id:'n',t:'見ない',fn:()=>{r.seen=true;save()}}]);
 }
 function showRun(){
   const r=S.autoLast;if(!r)return;r.seen=true;save();
@@ -1630,7 +1634,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 00:45'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 06:35'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
