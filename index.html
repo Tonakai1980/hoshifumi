@@ -742,12 +742,18 @@ function moved(np,add){
   }
   refill();
 }
+// モンスターをタップしたら「戦う／やめる」を聞く。遠いときは近づいて、着いたところで聞く（オートの戦闘では聞かない）
+let wantFight=null;
+function askFight(s){
+  wantFight=null;if(!spawns.includes(s))return;
+  dialog(`${s.elite?'強敵 ':''}${s.m.name}　Lv${s.lv}`,`<p>${s.elite?'<b>強敵です。いまのレベルより ずっと強い相手です。</b>（勝つと お金と経験値が1.5倍、宝箱も必ず出ます）':s.m.kd?`${s.m.kd}の モンスター。`:''}</p><p>戦いますか？</p>`,
+    [{id:'f',t:'戦う',hot:1,fn:()=>{if(spawns.includes(s)&&!$('battle').classList.contains('on'))startBattle(s)}},{id:'x',t:'やめる'}]);
+}
 function tapMon(s){
   const d=dist(s,me);
-  if(s.elite&&d<=RANGE&&!s.warned){s.warned=1;return toast(`強敵 ${s.m.name} Lv${s.lv}！ いまのレベルでは きびしい。もう一度タップで戦う`)}
-  if(d<=RANGE)return startBattle(s);
-  if(mode==='demo'||freeOn()){target={x:s.x,y:s.y};toast(`${s.m.name}に近づいている…`)}
-  else toast(`${s.m.name}まで あと ${Math.round(d-RANGE)} m 歩こう`);
+  if(d<=RANGE)return askFight(s);
+  if(mode==='demo'||freeOn()){target={x:s.x,y:s.y};wantFight=s;toast(`${s.m.name}に近づいている…`)}
+  else{toast(`${s.m.name}まで あと ${Math.round(d-RANGE)} m 歩こう`);if(mode==='gps')setTimeout(()=>freeAsk(true),900)}
 }
 
 /* --- 描画 --- */
@@ -843,16 +849,16 @@ function draw(t){
 }
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false};cv.setPointerCapture?.(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(drag.moved||Math.abs(dx)>8){drag.moved=true;heading+=dx*.008;drag.x=e.clientX}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(drag.moved||Math.abs(dx)>(e.pointerType==='touch'?14:8)){drag.moved=true;heading+=dx*.008;drag.x=e.clientX}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;tap(e)});
 cv.addEventListener('pointercancel',()=>drag=null);
 function tap(e){
   if(!mode)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   for(let i=hits.length-1;i>=0;i--){const b=hits[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return tapMon(b.s)}
-  if(mode!=='demo'&&!freeOn())return;
   const P=proj();if(y<P.hz+8)return;
-  const dz=P.h*P.f/(y-P.hz);target=P.world((x-W/2)*dz/P.f,dz);
+  if(mode!=='demo'&&!freeOn()){setTimeout(()=>freeAsk(true),350);return} // GPSで画面の操作がオフなら、動けるようにするか聞く
+  const dz=P.h*P.f/(y-P.hz);target=P.world((x-W/2)*dz/P.f,dz);wantFight=null;
 }
 $('bCenter').onclick=()=>{view=1-view;$('bCenter').textContent=view?'近く':'遠く'};
 
@@ -862,6 +868,7 @@ function loop(t){
   if(!$('battle').classList.contains('on')){
     if(target||t-lastMove<600)walkT+=dt;
     autoField(t);
+    if(wantFight&&dist(wantFight,me)<=RANGE&&!S.auto){target=null;askFight(wantFight)}
     if(target&&(mode==='demo'||freeOn())){
       const d=dist(me,target),step=9*dt,g=mode==='gps'; // GPSのときは add=0 で距離に入れない
       const np=d<=step?{...target}:{x:me.x+(target.x-me.x)*step/d,y:me.y+(target.y-me.y)*step/d};
@@ -902,11 +909,12 @@ $('bGps').onclick=()=>{
 // GPS×一本道で「画面の操作で動く」をオンにしたとき：画面で動いた分は off にためて、GPSの位置に足して表示する。
 // 距離はGPSどうしの差（gpsA）だけで数えるので、画面で動いた分は 今日・累計・一本道のどれにも入らない
 let off={x:0,y:0},gpsLast=null;
-const freeOn=()=>mode==='gps'&&S.freeMove===true&&!!S.road?.on;
-function freeAsk(){
-  if(mode!=='gps'||!S.road?.on||S.freeMove!==undefined)return;
+const freeOn=()=>mode==='gps'&&S.freeMove===true;
+function freeAsk(force){
+  if(mode!=='gps'||freeOn()||$('evt').classList.contains('on'))return;
+  if(!force&&(!S.road?.on||S.freeMove!==undefined))return;
   dialog('画面の操作でも動けるようにしますか？',`<p>実際に歩いていないときも、地面をタップして まわりを動き回り、モンスターと戦えるようにします。</p><p><b>画面の操作で動いた分は、歩いた距離（今日・累計）にも、一本道の進み具合にも 加算されません。</b>実際に歩いた分は これまでどおり数えます。</p><p><small>あとから「設定」で変えられます。</small></p>`,
-    [{id:'y',t:'はい、動けるようにする',hot:1,fn:()=>{S.freeMove=true;save();roadBadge();hud();toast('地面をタップすると動けます（距離には入りません）')}},{id:'n',t:'いいえ',fn:()=>{S.freeMove=false;save()}}]);
+    [{id:'y',t:'はい、動けるようにする',hot:1,fn:()=>{S.freeMove=true;save();roadBadge();hud();toast('地面をタップすると動けます（距離には入りません）')}},{id:'n',t:'いいえ（歩いたときだけ動く）',fn:()=>{S.freeMove=false;save()}}]);
 }
 function backHere(){off={x:0,y:0};target=null;if(gpsLast)moved({...gpsLast},0);$('bHere').hidden=true;toast('現在地に もどった')}
 let gpsA=null;const WALK_MAX=7; // m/秒。これより速いと乗り物とみなす
@@ -952,7 +960,7 @@ function startBattle(s){
   // 同じ名前が並ぶときは A・B・C をつける
   const cnt={};foes.forEach(f=>cnt[f.m.name]=(cnt[f.m.name]||0)+1);const seen={};
   foes.forEach(f=>{f.name=cnt[f.m.name]>1?f.m.name+ABC[seen[f.m.name]=(seen[f.m.name]??-1)+1]:f.m.name;if(f.elite)f.name='強敵 '+f.name});
-  B={s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null};
+  B={s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null,t0:performance.now()};wantFight=null;
   $('stage').classList.toggle('cave',!!s.dg);$('stage').classList.toggle('night',!s.dg&&phase()==='night');$('stage').classList.toggle('morning',!s.dg&&phase()==='morning');
   $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''}" data-f="${i}"><div class="fn">${f.name}<small>Lv${f.lv}${f.m.kd?' '+f.m.kd:''}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100">${sprite(f.m)}</svg></div>`).join('');
   $('blog').innerHTML='';
@@ -998,7 +1006,7 @@ function cmds(v){
   c.querySelectorAll('button').forEach(b=>b.disabled=b.disabled||(B.busy&&v!=='end'));
   autoSched(v);
 }
-$('cmds').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;act(b.dataset.a)};
+$('cmds').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()-(B?.t0||0)<400)return;act(b.dataset.a)};
 $('foes').onclick=e=>{const f=e.target.closest('.foe');if(!f||!B?.pend||B.busy||B.foes[+f.dataset.f].hp<=0)return;act('t:'+f.dataset.f)};
 // a=攻める力 d=守る力 mag=呪文か el=属性 spd=会心の出やすさ
 function dmg(f,a,d,pow,mag,el,spd=0){
@@ -1270,7 +1278,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/24 21:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/24 21:55'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -1307,7 +1315,7 @@ function settings(pb){
     <div class="card"><h3><span>遊び方の設定</span></h3>
       <h2>時間帯（いまは${PH[phase()]}）</h2><div class="shops">${['auto','morning','day','night'].map(k=>`<button class="btn" data-tm="${k}" aria-pressed="${(S.tmode||'auto')===k}">${k==='auto'?'時計どおり':PH[k]}</button>`).join('')}</div><p><small>ふだんは iPhoneの時計で 朝5〜10時・昼10〜17時・夜17〜5時に変わります。夜はアンデッドやゴースト、夜行性のモンスターが中心になります。強敵は朝・昼・夜のどれでも ときどき出ます。</small></p>
       <h2>実在の地名・建物</h2><div class="shops">${[[true,'取り寄せる'],[false,'取り寄せない']].map(([v,t])=>`<button class="btn" data-an="${v}" aria-pressed="${(S.anno!==false)===v}">${t}</button>`).join('')}</div><p><small>GPSで遊ぶとき、国土地理院の地図サービスから まわりの地名や駅・神社などを取り寄せ、看板で出します。送るのは 約1km四方の区画の番号だけで、正確な現在地は送りません。取ったものは この端末に保存します。川崎〜市川の沿線のおもな場所は、取り寄せなくても出ます。位置はおおよそです。</small></p>
-      <h2>一本道で 画面の操作でも動く（GPSのとき）</h2><div class="shops">${[[true,'動けるようにする'],[false,'歩いたときだけ動く']].map(([v,t])=>`<button class="btn" data-fm="${v}" aria-pressed="${S.freeMove===v}">${t}</button>`).join('')}</div><p><small>オンにすると、実際に歩いていないときも 地面をタップして動けます。画面の操作で動いた分は、歩いた距離にも一本道の進み具合にも 加算されません。</small></p>
+      <h2>画面の操作でも動く（GPSのとき）</h2><div class="shops">${[[true,'動けるようにする'],[false,'歩いたときだけ動く']].map(([v,t])=>`<button class="btn" data-fm="${v}" aria-pressed="${S.freeMove===v}">${t}</button>`).join('')}</div><p><small>オンにすると、実際に歩いていないときも 地面をタップして動けます。画面の操作で動いた分は、歩いた距離にも一本道の進み具合にも 加算されません。</small></p>
       <h2>全滅したときの お金</h2><div class="shops">${[['half','半分'],['p80','8割のこる'],['none','へらない']].map(([k,t])=>`<button class="btn" data-lm="${k}" aria-pressed="${S.lossMode===k}">${t}</button>`).join('')}</div><p><small>「半分」にすると、モンスターから もらえるお金が 10% ふえます。はじめは「8割のこる」です。</small></p>
     </div>
     <div class="card"><h3><span>最初からやりなおす</span></h3><p><small>レベル・お金・道具・一本道の進みが すべて消えます。歩いた距離の記録も 0 になります。</small></p><button class="btn" id="bReset">最初からやりなおす</button></div>`;
@@ -1450,8 +1458,8 @@ const dq=[];
 function dialog(title,body,btns){
   if($('evt').classList.contains('on')||$('battle').classList.contains('on')){dq.push([title,body,btns]);return}
   $('evt').innerHTML=`<div class="card evt"><h3><span>${title}</span></h3>${body}<div class="row">${btns.map(b=>`<button class="btn ${b.hot?'hot':''}" data-e="${b.id}">${b.t}</button>`).join('')}</div></div>`;
-  $('evt').classList.add('on');
-  $('evt').querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{const b=btns.find(y=>y.id===x.dataset.e);if(b.keep)b.fn();else{$('evt').classList.remove('on');b.fn&&b.fn();nextDialog()}});
+  $('evt').classList.add('on');const t0=performance.now();
+  $('evt').querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{if(performance.now()-t0<400)return;const b=btns.find(y=>y.id===x.dataset.e);if(b.keep)b.fn();else{$('evt').classList.remove('on');b.fn&&b.fn();nextDialog()}});
 }
 function nextDialog(){if(dq.length&&!$('evt').classList.contains('on')&&!$('battle').classList.contains('on'))dialog(...dq.shift())}
 function inn(){
@@ -1516,7 +1524,7 @@ function roadPanel(pb){
     return `${road}<div class="stop ${p.type} ${p.km<=R.km+1e-6?'past':''} ${cur?'cur':''}"><i></i><span class="nm">${p.name}<small>${p.km.toFixed(1)} km　${{town:'町（宿屋・お店）',dungeon:`ダンジョン 目安Lv${p.lv}`,pass:'通過点',goal:'ゴール'}[p.type]}</small></span>${st?`<span class="tag">${st}</span>`:''}${p.type==='dungeon'&&!R.cleared.includes(p.id)&&Math.abs(R.km-p.km)<1e-6?`<button class="btn hot" data-dg="${p.id}">入る</button>`:''}</div>`;
   }).join('')+'</div><p style="font-size:13px;opacity:.75">距離は目安です。六郷橋〜日本橋（17.9km）は国の管理延長に合わせ、ほかは地点の間の直線距離から見積もりました。</p>';
   pb.innerHTML=x;
-  $('bRoad').onclick=()=>{R.on=!R.on;roadBadge();toast(R.on?'一本道モード：歩いた距離でルートを進みます':'自由に歩くモードにもどりました');hud();panel();if(R.on)freeAsk();else if(off.x||off.y)backHere()};
+  $('bRoad').onclick=()=>{R.on=!R.on;roadBadge();toast(R.on?'一本道モード：歩いた距離でルートを進みます':'自由に歩くモードにもどりました');hud();panel();if(R.on)freeAsk()};
   pb.querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>{R.scale=+e.dataset.sc;hud();panel()});
   pb.querySelectorAll('[data-dg]').forEach(e=>e.onclick=()=>enterDungeon(ROAD.find(p=>p.id===e.dataset.dg)));
 }
