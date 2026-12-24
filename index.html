@@ -35,6 +35,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#b9dcc0}
 #gpsq{position:absolute;left:10px;top:40px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
 #mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
+#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
+#attr{position:absolute;left:6px;bottom:6px;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:600;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:4px;padding:6px 12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 #nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--deep);border-top:3px solid var(--line);z-index:5}
@@ -127,6 +129,8 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
     <div id="mode">デモ歩行</div>
     <div id="gpsq" hidden></div>
     <div id="toast"></div>
+    <button class="btn" id="bSet" aria-label="設定">⚙ 設定</button>
+    <div id="attr" hidden>地名の一部：国土地理院（地理院タイル 注記）を加工</div>
   </div>
   <nav id="nav">
     <button class="btn" id="bStatus">つよさ</button>
@@ -172,6 +176,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 <section class="ov" id="panel">
   <header>
+    <h2 class="sethead">設定</h2>
     <div class="tabs" role="tablist">
       <button class="btn" role="tab" data-t="status">つよさ</button>
       <button class="btn" role="tab" data-t="equip">そうび</button>
@@ -342,15 +347,19 @@ const BOOKS = [
 /* モンスター：weak=弱点 res=効きにくい inflict=こうげきでかける状態 */
 const MONS = [
   {id:'kokemushi',name:'コケムシ',shape:'worm',c:'#7cc35a',b:{hp:18,atk:7,def:3,spd:3},exp:6,gold:4,w:30,weak:['fire'],res:['wind'],drops:['oak_staff','cloth','wood_hat']},
-  {id:'yorubane',name:'ヨルバネ',shape:'bat',c:'#6b4f9e',b:{hp:15,atk:9,def:2,spd:12},exp:8,gold:5,w:24,weak:['light'],res:['wind'],inflict:'sleep',ich:.2,drops:['hunt_bow','wind_ring','wake_bell']},
+  {id:'yorubane',name:'ヨルバネ',kd:'夜行性',shape:'bat',c:'#6b4f9e',b:{hp:15,atk:9,def:2,spd:12},exp:8,gold:5,w:24,weak:['light'],res:['wind'],inflict:'sleep',ich:.2,drops:['hunt_bow','wind_ring','wake_bell']},
   {id:'dokukasa',name:'ドクカサ',shape:'shroom',c:'#d9485f',b:{hp:24,atk:8,def:5,spd:4},exp:9,gold:6,w:22,weak:['fire'],inflict:'poison',ich:.3,drops:['pray_mace','leather','poison_ward']},
   {id:'iwainoshi',name:'イワイノシ',shape:'boar',c:'#8a6a4a',b:{hp:34,atk:12,def:7,spd:6},exp:14,gold:10,w:14,weak:['ice'],drops:['iron_sword','iron_helm','chain']},
   {id:'homura',name:'ホムラギツネ',shape:'fox',c:'#f08c2e',b:{hp:28,atk:13,def:5,spd:13},exp:16,gold:12,w:10,weak:['ice'],res:['fire'],el:'fire',drops:['robe','flame_ring','flame_sword']},
   {id:'ishikure',name:'イシクレ',shape:'rock',c:'#8d99a6',b:{hp:50,atk:14,def:14,spd:2},exp:22,gold:16,w:7,weak:['bolt'],res:['wind','fire'],drops:['steel','life_neck','steel_sword']},
   // t:'night' は夜だけ出る
-  {id:'yamibotaru',name:'ヤミボタル',shape:'wisp',c:'#c6f56b',t:'night',b:{hp:22,atk:11,def:4,spd:14},exp:14,gold:10,w:26,weak:['light'],res:['ice'],el:'bolt',drops:['wind_ring','wake_bell','robe']},
-  {id:'kageboushi',name:'カゲボウシ',shape:'shade',c:'#3d4277',t:'night',b:{hp:30,atk:13,def:6,spd:8},exp:18,gold:14,w:20,weak:['light'],res:['wind'],inflict:'sleep',ich:.25,drops:['robe','wake_bell','life_neck']},
-  {id:'tsukiookami',name:'ツキオオカミ',shape:'wolf',c:'#9aa6c8',t:'night',b:{hp:44,atk:17,def:8,spd:15},exp:30,gold:22,w:10,weak:['fire'],res:['ice'],el:'ice',drops:['moon_bow','life_neck','steel']},
+  {id:'yamibotaru',name:'ヤミボタル',shape:'wisp',c:'#c6f56b',t:'night',kd:'ゴースト',b:{hp:22,atk:11,def:4,spd:14},exp:14,gold:10,w:26,weak:['light'],res:['ice'],el:'bolt',drops:['wind_ring','wake_bell','robe']},
+  {id:'kageboushi',name:'カゲボウシ',shape:'shade',c:'#3d4277',t:'night',kd:'ゴースト',b:{hp:30,atk:13,def:6,spd:8},exp:18,gold:14,w:20,weak:['light'],res:['wind'],inflict:'sleep',ich:.25,drops:['robe','wake_bell','life_neck']},
+  {id:'tsukiookami',name:'ツキオオカミ',shape:'wolf',c:'#9aa6c8',t:'night',kd:'夜行性',b:{hp:44,atk:17,def:8,spd:15},exp:30,gold:22,w:10,weak:['fire'],res:['ice'],el:'ice',drops:['moon_bow','life_neck','steel']},
+  {id:'honekaburi',name:'ホネカブリ',shape:'bones',c:'#e8e2cf',t:'night',kd:'アンデッド',b:{hp:34,atk:14,def:8,spd:6},exp:20,gold:15,w:18,weak:['light','fire'],res:['ice'],drops:['iron_helm','steel','life_neck']},
+  {id:'yurameki',name:'ユラメキ',shape:'ghost',c:'#cfe3f5',t:'night',kd:'ゴースト',b:{hp:26,atk:12,def:3,spd:12},exp:17,gold:12,w:18,weak:['light'],res:['wind','ice'],inflict:'sleep',ich:.2,drops:['robe','wake_bell','wind_ring']},
+  {id:'doronuma',name:'ドロヌマビト',shape:'zombie',c:'#7a9a6a',t:'night',kd:'アンデッド',b:{hp:42,atk:15,def:6,spd:3},exp:22,gold:16,w:12,weak:['fire','light'],inflict:'poison',ich:.3,drops:['poison_ward','chain','leather']},
+  {id:'yomifukurou',name:'ヨミフクロウ',shape:'owl',c:'#8a6a4a',t:'night',kd:'夜行性',el:'wind',b:{hp:28,atk:14,def:5,spd:16},exp:18,gold:13,w:16,weak:['bolt'],res:['wind'],drops:['hunt_bow','wind_ring','moon_bow']},
   {id:'soratokage',name:'ソラトカゲ',shape:'drake',c:'#2bb3a3',b:{hp:80,atk:18,def:10,spd:10},exp:60,gold:45,w:2,weak:['light'],res:['bolt','ice'],el:'bolt',drops:['star_blade','star_staff','moon_bow','shine_mace','dragon_helm','dragon_mail']}
 ];
 
@@ -368,6 +377,10 @@ function sprite(m){
     case 'wisp':return `<circle cx="50" cy="54" r="34" fill="${c}" opacity=".25"/><circle cx="50" cy="54" r="24" fill="${c}" opacity=".45"/><g ${o}><path d="M50 22 C70 30 74 50 70 64 C66 78 34 78 30 64 C26 50 30 30 50 22z" fill="${c}"/><path d="M40 78 L34 92 M50 80 L50 94 M60 78 L66 92" fill="none"/></g>${eyes(42,58,56,5)}`;
     case 'shade':return `<g ${o}><path d="M24 88 L24 44 Q24 14 50 14 Q76 14 76 44 L76 88 L66 80 L58 90 L50 80 L42 90 L34 80z" fill="${c}"/><path d="M24 50 L8 62 M76 50 L92 62" fill="none"/></g><circle cx="40" cy="44" r="6" fill="#ffd36b"/><circle cx="60" cy="44" r="6" fill="#ffd36b"/><path d="M42 62 Q50 68 58 62" stroke="#ffd36b" stroke-width="3" fill="none"/>`;
     case 'wolf':return `<g ${o}><path d="M10 54 Q2 40 18 44" fill="${c}"/><ellipse cx="42" cy="62" rx="28" ry="16" fill="${c}"/><rect x="22" y="70" width="8" height="18" fill="${c}"/><rect x="52" y="70" width="8" height="18" fill="${c}"/><path d="M62 40 L66 22 L74 36 L82 22 L84 42 L92 54 L80 62 L64 58z" fill="${c}"/></g><circle cx="76" cy="44" r="3.5" fill="#ffd36b"/><path d="M84 56 l4 4" stroke="#fff" stroke-width="2"/><circle cx="20" cy="18" r="9" fill="#f3e9d2" opacity=".8"/>`;
+    case 'bones':return `<g ${o}><rect x="44" y="50" width="12" height="24" fill="${c}"/><path d="M32 54h36M34 62h32M36 70h28" stroke="${c}" stroke-width="5"/><path d="M44 74 L36 92 M56 74 L64 92" stroke="${c}" stroke-width="6"/><circle cx="50" cy="32" r="18" fill="${c}"/><path d="M30 28 Q50 4 70 28 L66 20 Q50 10 34 20z" fill="#6b4a2a"/><path d="M76 40 L88 78" stroke="#9aa6b2" stroke-width="5"/></g><circle cx="43" cy="34" r="5" fill="#1c1a16"/><circle cx="57" cy="34" r="5" fill="#1c1a16"/><circle cx="43" cy="34" r="1.8" fill="#ff6b4a"/><circle cx="57" cy="34" r="1.8" fill="#ff6b4a"/><path d="M42 44h16" stroke="#1c1a16" stroke-width="2" stroke-dasharray="3 2"/>`;
+    case 'ghost':return `<g ${o}><path d="M26 86 Q20 60 26 40 Q34 14 54 16 Q78 18 76 46 Q76 66 86 84 Q74 78 66 88 Q58 78 48 90 Q40 80 26 86z" fill="${c}" opacity=".92"/><path d="M28 50 Q12 52 10 40 M74 50 Q90 54 92 42" fill="none"/></g><ellipse cx="44" cy="44" rx="5" ry="7" fill="#1c1a16"/><ellipse cx="62" cy="44" rx="5" ry="7" fill="#1c1a16"/><ellipse cx="53" cy="60" rx="6" ry="4" fill="#1c1a16"/>`;
+    case 'zombie':return `<g ${o}><path d="M28 90 Q24 62 32 50 Q22 46 26 30 Q36 14 56 16 Q76 20 72 40 Q80 52 74 90z" fill="${c}"/><path d="M32 56 L8 52 M70 56 L94 50" stroke="${c}" stroke-width="8"/><path d="M8 52 L4 46 M94 50 L98 44" fill="none"/><path d="M36 74 Q50 68 64 76" fill="none" stroke="#4a5a3a"/></g><circle cx="42" cy="36" r="6" fill="#f3e9d2"/><circle cx="60" cy="38" r="4" fill="#f3e9d2"/><circle cx="43" cy="37" r="2.5" fill="#111"/><circle cx="60" cy="39" r="2" fill="#111"/><path d="M42 50 l4 3 4-3 4 3 4-3" stroke="#1c1a16" stroke-width="2" fill="none"/>`;
+    case 'owl':return `<g ${o}><path d="M20 56 Q8 70 18 86 L34 70z M80 56 Q92 70 82 86 L66 70z" fill="#6b4f3a"/><ellipse cx="50" cy="58" rx="28" ry="32" fill="${c}"/><path d="M28 30 L34 16 L42 30 M72 30 L66 16 L58 30" fill="${c}"/><ellipse cx="50" cy="68" rx="16" ry="18" fill="#d9c2a0"/><path d="M40 90 v6 M60 90 v6" stroke="#ffd36b" stroke-width="3"/></g><circle cx="40" cy="44" r="10" fill="#ffd36b"/><circle cx="60" cy="44" r="10" fill="#ffd36b"/><circle cx="40" cy="44" r="4" fill="#111"/><circle cx="60" cy="44" r="4" fill="#111"/><path d="M46 52 L50 60 L54 52z" fill="#e08a2e"/>`;
     case 'drake':return `<g ${o}><path d="M40 50 L8 22 L14 48 L2 52 L36 64z" fill="#8ee0d6"/><path d="M60 50 L92 22 L86 48 L98 52 L64 64z" fill="#8ee0d6"/><ellipse cx="50" cy="66" rx="22" ry="20" fill="${c}"/><circle cx="50" cy="40" r="16" fill="${c}"/><path d="M42 26 L38 12 L48 24M58 26 L62 12 L52 24" fill="#ffd36b"/></g>${eyes(44,56,40,4)}<path d="M40 72h20" stroke="#ffd36b" stroke-width="3"/>`;
   }
 }
@@ -409,7 +422,7 @@ function upgrade(){
   }
 }
 upgrade();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({S}));
 
 const mem=id=>S.party.find(m=>m.id===id);
@@ -587,20 +600,121 @@ const PAL={
   night:{sky:['#07112e','#28386a'],haze:'34,48,92',ridge:['#1c2850','#173430'],cloud:'rgba(150,165,210,.28)',tint:'rgba(8,16,52,.58)',dark:1}};
 const STARS=[...Array(60)].map(()=>({x:Math.random(),y:Math.random(),r:Math.random()<.2?1.6:.9}));
 const okNow=m=>m.t?m.t===phase():true;
-function pickMon(){const L=MONS.filter(okNow);let t=L.reduce((s,m)=>s+m.w,0)*Math.random();for(const m of L){if((t-=m.w)<0)return m}return L[0]}
-const ELITE=['tsukiookami','kageboushi','ishikure','soratokage'];
+const wNow=m=>m.t?m.w:phase()==='night'?m.w*.6:m.w; // 夜は夜のモンスターが中心で、共通モンスターは少し
+function pickMon(){const L=MONS.filter(okNow);let t=L.reduce((s,m)=>s+wNow(m),0)*Math.random();for(const m of L){if((t-=wNow(m))<0)return m}return L[0]}
+// 危険度：いまのパーティのレベルにくらべて どれくらい強いか。2=⚠危険 1=⚠注意 0=ふつう
+const SPB={soratokage:4,ishikure:2,tsukiookami:2,doronuma:2,iwainoshi:1,homura:1,honekaburi:1};
+const pAvg=()=>party().reduce((a,m)=>a+lvOf(m),0)/party().length;
+function danger(s){const e=s.lv+(SPB[s.m.id]||0)+(s.elite?2:0)-pAvg();return e>=4?2:e>=2?1:0}
+const ELITE={morning:['iwainoshi','homura','ishikure','soratokage'],day:['iwainoshi','homura','ishikure','soratokage'],night:['tsukiookami','doronuma','honekaburi','yomifukurou','kageboushi']};
 function addSpawn(){
   for(let k=0;k<8;k++){
     const a=Math.random()*Math.PI*2,d=rnd(35,170),x=me.x+Math.cos(a)*d,y=me.y+Math.sin(a)*d;
     if(fbm(x/55,y/55)<.34&&roadD(x,y)>3)continue; // 池の上には出さない
     const avg=Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length);
     // 夜は ときどき、いまのレベルでは勝つのが難しい強敵が出る（同時に1体まで）
-    if(phase()==='night'&&!spawns.some(s=>s.elite)&&Math.random()<.05){const eid=ELITE[rnd(0,ELITE.length-1)],m=MONS.find(x=>x.id===eid);spawns.push({m,lv:avg+rnd(6,9),elite:1,x,y,ph:Math.random()*6});return}
+    if(!spawns.some(s=>s.elite)&&Math.random()<(phase()==='night'?.06:.03)){const EL_=ELITE[phase()],eid=EL_[rnd(0,EL_.length-1)],m=MONS.find(x=>x.id===eid);spawns.push({m,lv:avg+rnd(6,9),elite:1,x,y,ph:Math.random()*6});return}
     spawns.push({m:pickMon(),lv:Math.max(1,avg+rnd(-1,1)),x,y,ph:Math.random()*6});return;
   }
 }
+
+/* ===== 実在の地名・建物（看板で出す。位置はおおよそ） =====
+   1) 一本道の沿線のおもな場所は、このファイルに入れてある（通信なし）
+   2) GPSで遊ぶときは、国土地理院の「注記」タイル（ズーム15、約1km四方の区画）を取り寄せる。
+      送るのは区画の番号だけで、正確な現在地は送らない。取ったものは端末に保存して、同じ区画は取りなおさない */
+const LMB=[ // [名前, 種類, 緯度, 経度]（おおよその位置）
+ ['川崎駅','駅',35.5313,139.6969],['川崎大師','寺',35.5346,139.7290],['六郷橋','道',35.5414,139.7108],
+ ['京急蒲田駅','駅',35.5609,139.7236],['蒲田駅','駅',35.5626,139.7161],['大森駅','駅',35.5885,139.7279],['平和島駅','駅',35.5788,139.7349],
+ ['品川駅','駅',35.6285,139.7388],['品川神社','社',35.6197,139.7425],['泉岳寺','寺',35.6386,139.7397],['田町駅','駅',35.6457,139.7476],
+ ['東京タワー','塔',35.6586,139.7454],['増上寺','寺',35.6575,139.7483],['浜離宮恩賜庭園','園',35.6600,139.7633],['新橋駅','駅',35.6663,139.7583],
+ ['銀座四丁目交差点','地',35.6717,139.7650],['東京駅','駅',35.6812,139.7671],['日本橋','道',35.6840,139.7745],
+ ['両国国技館','建',35.6969,139.7934],['両国駅','駅',35.6956,139.7932],['錦糸町駅','駅',35.6962,139.8145],['東京スカイツリー','塔',35.7101,139.8107],
+ ['亀戸天神社','社',35.7030,139.8229],['亀戸駅','駅',35.6973,139.8264],['大島小松川公園','園',35.6889,139.8486],
+ ['小岩駅','駅',35.7331,139.8823],['市川橋','道',35.7330,139.9005],['市川駅','駅',35.7290,139.9076]
+];
+const LMC={駅:'#2f8f5b',社:'#d0473a',寺:'#7a5aa8',園:'#3f9a3a',校:'#3a6fb0',役:'#5a6470',塔:'#e07a2e',建:'#8a6a4a',道:'#6b7d3a',川:'#2f78c4',地:'#3b3b3b'};
+function lmCat(t){
+  return /駅$/.test(t)?'駅':/(神社|大社|宮|稲荷)$/.test(t)?'社':/(寺|院|大師|堂)$/.test(t)?'寺':/(公園|庭園|緑地|霊園)$/.test(t)?'園':
+    /(学校|大学|高校|中学校|小学校|学園)$/.test(t)?'校':/(役所|区役所|市役所|庁|署|郵便局)$/.test(t)?'役':/(タワー|ツリー)$/.test(t)?'塔':
+    /(川|運河|池)$/.test(t)?'川':/(橋|通り|街道|線)$/.test(t)?'道':/(病院|館|ホール|センター|ドーム|ビル|城)$/.test(t)?'建':'地';
+}
+const ANNO_KEY='hoshifumi.anno.v1';
+let ANNO={tiles:{},day:'',n:0};try{ANNO=JSON.parse(localStorage.getItem(ANNO_KEY))||ANNO}catch(e){}
+const annoSave=()=>{try{localStorage.setItem(ANNO_KEY,JSON.stringify(ANNO))}catch(e){const ks=Object.keys(ANNO.tiles).sort((a,b)=>ANNO.tiles[a].t-ANNO.tiles[b].t);ks.slice(0,ks.length/2).forEach(k=>delete ANNO.tiles[k])}};
+const Z=15,tileOf=(lat,lng)=>{const n=2**Z,r=lat*Math.PI/180;return [Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]};
+const annoBusy=new Set,annoFail={};let annoLast=0;
+async function annoFetch(x,y){
+  const k=x+'/'+y;annoBusy.add(k);annoLast=Date.now();
+  const t=today();if(ANNO.day!==t){ANNO.day=t;ANNO.n=0}ANNO.n++;
+  try{
+    const r=await fetch(`https://cyberjapandata.gsi.go.jp/xyz/experimental_anno/${Z}/${x}/${y}.geojson`,{referrerPolicy:'no-referrer',credentials:'omit'});
+    if(r.status===404){ANNO.tiles[k]={t:Date.now(),a:[]};annoSave();return}
+    if(!r.ok)throw Error(r.status);
+    let j;const buf=await r.arrayBuffer(),u=new Uint8Array(buf);
+    if(u[0]===0x1f&&u[1]===0x8b&&window.DecompressionStream){j=JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+    else j=JSON.parse(new TextDecoder().decode(buf));
+    const a=[];
+    for(const f of j.features||[]){
+      const g=f.geometry,pr=f.properties||{},n=(pr.knj||'').trim();
+      if(!g||g.type!=='Point'||!n||n.length>14)continue;
+      if(/^[ぁ-ゖー・]+$/.test(n)||/^[0-9０-９一二三四五六七八九十丁目番地-]+$/.test(n))continue; // ふりがなと番地だけのものは出さない
+      a.push([n,lmCat(n),+g.coordinates[1].toFixed(5),+g.coordinates[0].toFixed(5)]);
+    }
+    ANNO.tiles[k]={t:Date.now(),a:a.slice(0,80)};
+    const ks=Object.keys(ANNO.tiles);if(ks.length>80){ks.sort((p,q)=>ANNO.tiles[p].t-ANNO.tiles[q].t).slice(0,ks.length-80).forEach(q=>delete ANNO.tiles[q])}
+    annoSave();lmDirty=true;
+  }catch(e){annoFail[k]=(annoFail[k]||0)+1}
+  finally{annoBusy.delete(k)}
+}
+// GPSで遊んでいるときだけ、まわりの区画（多くて4つ）を順番に取り寄せる。1日60回まで
+function annoNeed(){
+  if(mode!=='gps'||S.anno===false||!navigator.onLine)return;
+  if(annoBusy.size||Date.now()-annoLast<3000)return;
+  if(ANNO.day===today()&&ANNO.n>=60)return;
+  const ll=toLL(me),seen=new Set;
+  for(const dx of [-300,0,300])for(const dy of [-300,0,300]){
+    const q=toLL({x:me.x+dx,y:me.y+dy}),[x,y]=tileOf(q.lat,q.lng),k=x+'/'+y;
+    if(seen.has(k))continue;seen.add(k);
+    const c=ANNO.tiles[k];if(c&&Date.now()-c.t<60*864e5)continue;
+    if((annoFail[k]||0)>=3)continue;
+    return annoFetch(x,y);
+  }
+}
+let lmCache=[],lmAt=null,lmDirty=true;
+// 近くの看板（多くても18こ）
+function landmarks(){
+  if(!lmDirty&&lmAt&&dist(lmAt,me)<40)return lmCache;
+  lmDirty=false;lmAt={...me};
+  const ll=toLL(me),[tx,ty]=tileOf(ll.lat,ll.lng),out=[],names=new Set;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=S.anno===false?null:ANNO.tiles[(tx+i)+'/'+(ty+j)];if(c)for(const a of c.a)out.push({n:a[0],c:a[1],lat:a[2],lng:a[3],g:1})}
+  for(const a of LMB)out.push({n:a[0],c:a[1],lat:a[2],lng:a[3]});
+  const list=[];
+  for(const o of out){const q=toXY(o),d=dist(q,me);if(d>MAXD+40)continue;
+    const key=o.n;if(names.has(key))continue;names.add(key);list.push({...o,x:q.x,y:q.y,d})}
+  list.sort((a,b)=>a.d-b.d);lmCache=list.slice(0,18);
+  $('attr').hidden=!lmCache.some(o=>o.g);
+  return lmCache;
+}
+const lmSeen=new Set;
+function lmNear(){for(const o of lmCache)if(!lmSeen.has(o.n)&&dist(o,me)<25){lmSeen.add(o.n);toast(`「${o.n}」の そばに来た`);break}}
+function drawSign(o,sx,sy,k,t){
+  const col=LMC[o.c]||LMC.地;
+  if(o.c==='社'){ // 鳥居
+    const w=3.2*k,h=3.4*k,x=sx+2.4*k;cx.fillStyle='#d0473a';cx.fillRect(x-w/2,sy-h,w*.14,h);cx.fillRect(x+w/2-w*.14,sy-h,w*.14,h);
+    cx.fillRect(x-w*.65,sy-h-.35*k,w*1.3,.35*k);cx.fillRect(x-w*.5,sy-h*.78,w,.25*k);
+  }else if(o.c==='塔'){const w=1.6*k,h=9*k,x=sx+2.6*k;cx.fillStyle=o.n.includes('ツリー')?'#d8e2ee':'#e05a2e';cx.beginPath();cx.moveTo(x-w,sy);cx.lineTo(x-w*.12,sy-h);cx.lineTo(x+w*.12,sy-h);cx.lineTo(x+w,sy);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-w*.5,sy-h*.55,w,.4*k)}
+  else if(o.c==='駅'){const w=4.4*k,h=2.6*k,x=sx+3*k;cx.fillStyle='#e8e2cf';cx.fillRect(x-w/2,sy-h,w,h);cx.fillStyle='#2f8f5b';cx.fillRect(x-w*.6,sy-h-.5*k,w*1.2,.6*k);cx.fillStyle='#5a7a9a';cx.fillRect(x-w*.35,sy-h*.7,w*.7,h*.35)}
+  // 看板
+  const ph=2.6*k,fs=Math.max(10,Math.min(22,1.25*k)),tw=(cx.font=`${fs}px "DotGothic16",sans-serif`,cx.measureText(o.n).width),bw=tw+fs*1.9,bh=fs*1.55,top=sy-ph-bh;
+  cx.fillStyle='#7a5a3a';cx.fillRect(sx-Math.max(1.5,.12*k),sy-ph,Math.max(3,.24*k),ph);
+  cx.fillStyle='rgba(243,233,210,.96)';cx.strokeStyle='#2b2a1e';cx.lineWidth=2;cx.beginPath();cx.roundRect?cx.roundRect(sx-bw/2,top,bw,bh,4):cx.rect(sx-bw/2,top,bw,bh);cx.fill();cx.stroke();
+  cx.fillStyle=col;cx.fillRect(sx-bw/2+3,top+3,fs*1.25,bh-6);
+  cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.font=`bold ${fs*.8}px sans-serif`;cx.fillText(o.c,sx-bw/2+3+fs*.62,top+bh/2+1);
+  cx.fillStyle='#2b2a1e';cx.font=`${fs}px "DotGothic16",sans-serif`;cx.textAlign='left';cx.fillText(o.n,sx-bw/2+fs*1.6,top+bh/2+1);
+}
 let lastPh=null;
 function refill(){
+  annoNeed();lmNear();
   const ph=phase();
   if(ph!==lastPh){ // 時間帯が変わったら、その時間に出ないモンスターは帰っていく
     if(lastPh&&mode)toast(ph==='night'?'夜になった… 強いモンスターに 気をつけて':ph==='morning'?'朝になった':'昼になった');
@@ -630,7 +744,7 @@ function moved(np,add){
 }
 function tapMon(s){
   const d=dist(s,me);
-  if(s.elite&&d<=RANGE&&!s.warned){s.warned=1;return toast(`強敵 ${s.m.name} Lv${s.lv}！ いまのレベルでは きびしい。もう一度タップで戦う`)}
+  if(danger(s)===2&&d<=RANGE&&!s.warned){s.warned=1;return toast(`⚠危険 ${s.m.name} Lv${s.lv}！ いまのレベルでは きびしい。もう一度タップで戦う`)}
   if(d<=RANGE)return startBattle(s);
   if(mode==='demo'){target={x:s.x,y:s.y};toast(`${s.m.name}に近づいている…`)}
   else toast(`${s.m.name}まで あと ${Math.round(d-RANGE)} m 歩こう`);
@@ -685,6 +799,7 @@ function draw(t){
   const L=[];
   for(let i=Math.floor((me.x-240)/CH);i<=Math.floor((me.x+240)/CH);i++)for(let j=Math.floor((me.y-240)/CH);j<=Math.floor((me.y+240)/CH);j++)
     for(const o of chunk(i,j).objs)L.push({x:o.x,y:o.y,p:PROPS[o.t]});
+  for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   for(const s of spawns)L.push({x:s.x,y:s.y,s});
   L.push({x:me.x,y:me.y,hm:party()[0],f:face});
   party().slice(1).forEach((m,i)=>{ // 仲間は足あとを3mおきにたどる
@@ -698,6 +813,7 @@ function draw(t){
   hits=[];
   for(const it of items){
     const {o,k,sx,sy,dz}=it;cx.globalAlpha=Math.min(1,(MAXD-dz)/60);
+    if(o.lm){drawSign(o.lm,sx,sy,k,t);continue}
     let img,w,hh,bob=0,flip=false;
     if(o.p){img=o.p.c;w=o.p.w;hh=o.p.h}
     else if(o.s){img=MIMG[o.s.m.id];w=hh=4.6;bob=Math.sin(t/300+o.s.ph)*.25}
@@ -710,8 +826,12 @@ function draw(t){
     if(img.ok){if(flip){cx.save();cx.translate(sx,0);cx.scale(-1,1);cx.drawImage(img,-dw/2,top,dw,dh);cx.restore()}else cx.drawImage(img,sx-dw/2,top,dw,dh)}
     if(o.s){
       hits.push({s:o.s,x:sx-dw/2,y:top,w:dw,h:dh});
-      if(o.s.elite){cx.globalAlpha=1;const r=Math.max(8,dw*.13);cx.strokeStyle=`rgba(255,60,60,${.55+.35*Math.sin(t/250)})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,dw*.5,dw*.16,0,0,7);cx.stroke();
-        cx.fillStyle='#c0262d';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.roundRect?cx.roundRect(sx-r*1.6,top-r*4.4,r*3.2,r*1.9,4):cx.rect(sx-r*1.6,top-r*4.4,r*3.2,r*1.9);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.font=`bold ${r*1.3}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('強敵',sx,top-r*3.45)}
+      const dg=danger(o.s);
+      if(dg){cx.globalAlpha=1;const r=Math.max(8,dw*.13),red=dg===2,lab=red?'⚠危険':'⚠注意';
+        if(red){cx.strokeStyle=`rgba(255,60,60,${.55+.35*Math.sin(t/250)})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,dw*.5,dw*.16,0,0,7);cx.stroke()}
+        cx.font=`bold ${r*1.3}px sans-serif`;const bw=cx.measureText(lab).width+r*1.2;
+        cx.fillStyle=red?'#c0262d':'#f2c230';cx.strokeStyle=red?'#fff':'#2b2a1e';cx.lineWidth=2;cx.beginPath();cx.roundRect?cx.roundRect(sx-bw/2,top-r*4.4,bw,r*1.9,4):cx.rect(sx-bw/2,top-r*4.4,bw,r*1.9);cx.fill();cx.stroke();
+        cx.fillStyle=red?'#fff':'#2b2a1e';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lab,sx,top-r*3.45)}
       if(dist(o.s,me)<=RANGE){cx.globalAlpha=1;const r=Math.max(9,dw*.16);cx.fillStyle='#fff';cx.strokeStyle='#2b2a1e';cx.lineWidth=2;cx.beginPath();cx.arc(sx,top-r,r,0,7);cx.fill();cx.stroke();cx.fillStyle='#ff6b4a';cx.font=`bold ${r*1.4}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',sx,top-r+1)}
     }
   }
@@ -820,7 +940,7 @@ function startBattle(s){
   foes.forEach(f=>{f.name=cnt[f.m.name]>1?f.m.name+ABC[seen[f.m.name]=(seen[f.m.name]??-1)+1]:f.m.name;if(f.elite)f.name='強敵 '+f.name});
   B={s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null};
   $('stage').classList.toggle('cave',!!s.dg);$('stage').classList.toggle('night',!s.dg&&phase()==='night');$('stage').classList.toggle('morning',!s.dg&&phase()==='morning');
-  $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''}" data-f="${i}"><div class="fn">${f.name}<small>Lv${f.lv}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100">${sprite(f.m)}</svg></div>`).join('');
+  $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''}" data-f="${i}"><div class="fn">${f.name}<small>Lv${f.lv}${f.m.kd?' '+f.m.kd:''}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100">${sprite(f.m)}</svg></div>`).join('');
   $('blog').innerHTML='';
   blog(foes.length>1?`${foes.map(f=>f.name).join('、')}が あらわれた！`:`${foes[0].name}が あらわれた！`);
   $('battle').classList.add('on');ebar();nextActor();
@@ -1054,7 +1174,7 @@ $('bAutoB').onclick=()=>setAuto(!S.auto);
 for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
 function autoField(t){
   if(!S.auto||!mode||t<autoCD||$('evt').classList.contains('on')||$('panel').classList.contains('on'))return;
-  const ok=spawns.filter(s=>!s.fled&&!s.elite);
+  const ok=spawns.filter(s=>!s.fled&&danger(s)<2); // ⚠危険な相手には自分から挑まない
   const near=ok.find(s=>dist(s,me)<=RANGE);
   if(near){target=null;return startBattle(near)}
   if(mode!=='demo'||target)return;
@@ -1121,10 +1241,56 @@ function walkTxt(){
   walkDay();const w=S.walk,ks=Object.keys(w.log).sort().reverse().slice(0,7);
   return `<div class="stats"><div>今日<b>${km(w.today)}</b></div><div>累計<b>${km(w.total)}</b></div></div><p><small>累計は ${w.since.replace(/-/g,'/')} から。夜0時に「今日」が0にもどります。${ks.length?'<br>これまで：'+ks.map(k=>`${k.slice(5).replace('-','/')} ${km(w.log[k])}`).join('、'):''}</small></p>`;
 }
+
+/* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
+const stamp=t=>{if(!t)return 'まだ';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+// 書き出すコード。最後にいた位置(pos)は入れない（人に渡しても場所が伝わらないように）
+function exportCode(){const o=JSON.parse(JSON.stringify(S));delete o.pos;const j=JSON.stringify(o);const u=new TextEncoder().encode(j);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return 'HOSHI1:'+btoa(b)}
+function importCode(c){
+  c=(c||'').replace(/\s+/g,'');if(!c.startsWith('HOSHI1:'))throw Error('コードの形が ちがいます');
+  const b=atob(c.slice(7)),u=Uint8Array.from(b,ch=>ch.charCodeAt(0)),o=JSON.parse(new TextDecoder().decode(u));
+  if(!o||!Array.isArray(o.party)||!o.party.length)throw Error('セーブデータが 見つかりません');
+  return o;
+}
+function restart(o){
+  const pos=S.pos;S=o||fresh();S.pos=pos;upgrade();roadInit();clamp();sel='hero';DG=null;
+  spawns.length=0;center=null;trail.length=0;lmDirty=true;refill();hud();
+  for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
+}
+function settings(pb){
+  pb.innerHTML=`<div class="card"><h3><span>セーブ</span></h3>
+      <p>このゲームは 自動でセーブしています。最後のセーブ：<b id="savedAt">${stamp(S.savedAt)}</b></p>
+      <button class="btn hot" id="bSave">いま セーブする</button></div>
+    <div class="card"><h3><span>データの書き出し</span></h3>
+      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所は コードに入りません。</small></p>
+      <button class="btn" id="bExp">コードを作る</button><textarea id="expTxt" readonly rows="3" hidden></textarea><button class="btn" id="bCopy" hidden>コピーする</button></div>
+    <div class="card"><h3><span>データの読み込み</span></h3>
+      <p><small>読み込むと、いまのデータは 上書きされます。</small></p>
+      <textarea id="impTxt" rows="3" placeholder="HOSHI1: ではじまるコードを貼りつけ"></textarea><button class="btn" id="bImp">読み込む</button><p id="impMsg"></p></div>
+    <div class="card"><h3><span>遊び方の設定</span></h3>
+      <h2>時間帯（いまは${PH[phase()]}）</h2><div class="shops">${['auto','morning','day','night'].map(k=>`<button class="btn" data-tm="${k}" aria-pressed="${(S.tmode||'auto')===k}">${k==='auto'?'時計どおり':PH[k]}</button>`).join('')}</div><p><small>ふだんは iPhoneの時計で 朝5〜10時・昼10〜17時・夜17〜5時に変わります。夜はアンデッドやゴースト、夜行性のモンスターが中心になります。強敵は朝・昼・夜のどれでも ときどき出ます。</small></p>
+      <h2>実在の地名・建物</h2><div class="shops">${[[true,'取り寄せる'],[false,'取り寄せない']].map(([v,t])=>`<button class="btn" data-an="${v}" aria-pressed="${(S.anno!==false)===v}">${t}</button>`).join('')}</div><p><small>GPSで遊ぶとき、国土地理院の地図サービスから まわりの地名や駅・神社などを取り寄せ、看板で出します。送るのは 約1km四方の区画の番号だけで、正確な現在地は送りません。取ったものは この端末に保存します。川崎〜市川の沿線のおもな場所は、取り寄せなくても出ます。位置はおおよそです。</small></p>
+      <h2>全滅したときの お金</h2><div class="shops">${[['half','半分'],['p80','8割のこる'],['none','へらない']].map(([k,t])=>`<button class="btn" data-lm="${k}" aria-pressed="${S.lossMode===k}">${t}</button>`).join('')}</div><p><small>「半分」にすると、モンスターから もらえるお金が 10% ふえます。はじめは「8割のこる」です。</small></p>
+    </div>
+    <div class="card"><h3><span>最初からやりなおす</span></h3><p><small>レベル・お金・道具・一本道の進みが すべて消えます。歩いた距離の記録も 0 になります。</small></p><button class="btn" id="bReset">最初からやりなおす</button></div>`;
+  $('bSave').onclick=()=>{save();$('savedAt').textContent=stamp(S.savedAt);toast('セーブしました')};
+  $('bExp').onclick=()=>{const t=$('expTxt');save();t.value=exportCode();t.hidden=false;$('bCopy').hidden=false;t.select?.()};
+  $('bCopy').onclick=async()=>{const t=$('expTxt');try{await navigator.clipboard.writeText(t.value);toast('コピーしました')}catch(e){t.select();try{document.execCommand('copy');toast('コピーしました')}catch(_){toast('コードを長押しして コピーしてください')}}};
+  $('bImp').onclick=e=>{
+    let o;try{o=importCode($('impTxt').value)}catch(err){$('impMsg').textContent='読み込めませんでした：'+err.message;return}
+    if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='もう一度押すと 上書きします';$('impMsg').textContent=`見つかったデータ：${o.party.map(m=>MEMBERS[m.id]?.name||m.id).join('・')}、${o.gold} G`;return}
+    restart(o);save();toast('読み込みました');settings(pb);
+  };
+  pb.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{S.anno=b.dataset.an==='true';lmDirty=true;hud();settings(pb)});
+  pb.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{S.lossMode=b.dataset.lm;hud();settings(pb)});
+  pb.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.tmode=b.dataset.tm;refill();hud();settings(pb)});
+  $('bReset').onclick=e=>{if(e.target.dataset.c){restart(null);save();toast('最初からに もどしました');settings(pb)}else{e.target.dataset.c=1;e.target.textContent='もう一度押すと すべて消えます'}};
+}
+
 /* ===== つよさ・そうび・ジョブ・なかま ===== */
 let tab='status',sel='hero';
 function openPanel(t){tab=t;$('panel').classList.add('on');panel()}
-$('bStatus').onclick=()=>openPanel('status');$('bEquip').onclick=()=>openPanel('equip');$('bJob').onclick=()=>openPanel('job');$('bShop').onclick=()=>openPanel('shop');$('bRoadN').onclick=()=>openPanel('road');
+$('bStatus').onclick=()=>openPanel('status');$('bSet').onclick=()=>openPanel('set');$('bEquip').onclick=()=>openPanel('equip');$('bJob').onclick=()=>openPanel('job');$('bShop').onclick=()=>openPanel('shop');$('bRoadN').onclick=()=>openPanel('road');
 $('bClose').onclick=()=>{$('panel').classList.remove('on');hud()};
 document.querySelector('#panel .tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;panel()}};
 const faceSvg=(m,s=40)=>`<svg width="${s}" height="${s*4/3}" viewBox="0 0 60 80" aria-hidden="true">${heroInner(m.job,'front',0,MEMBERS[m.id])}</svg>`;
@@ -1139,6 +1305,8 @@ function comboList(){
   return Object.entries(COMBOS).map(([id,k])=>{const t=comboTeam(id,party());return `<div class="item ${t?'on':''}" ${t?'':'disabled'}><span class="nm">${k.name}<small>MP${k.mp}ずつ　${k.desc}<br>条件：${reqTxt(k.req)}${t?`　→ ${t.map(nm).join('・')}で使える`:''}</small></span>${t?'<span class="tag">使える</span>':''}</div>`}).join('');
 }
 function panel(){
+  $('panel').classList.toggle('setmode',tab==='set');
+  if(tab==='set'){settings($('pbody'));return}
   document.querySelectorAll('#panel [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   const m=mem(sel),st=statsOf(m),p=m.jobs[m.job],pb=$('pbody');
   if(tab==='shop'){shop(pb);return}
@@ -1156,10 +1324,7 @@ function panel(){
       <h2>合体技（条件のジョブの仲間が パーティにそろうと使える）</h2>${comboList()}
       <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（バトル中に使えます）</p>
       <h2>歩いた距離（GPSで実際に歩いた分）</h2>${walkTxt()}
-      <p>ゲームの中で進んだ距離（デモ歩行もふくむ） ${km(S.dist)}　／　たおした数 ${S.kills}</p>
-      <h2>時間帯（いまは${PH[phase()]}）</h2><div class="shops">${['auto','morning','day','night'].map(k=>`<button class="btn" data-tm="${k}" aria-pressed="${(S.tmode||'auto')===k}">${k==='auto'?'時計どおり':PH[k]}</button>`).join('')}</div><p><small>ふだんは iPhoneの時計で 朝5〜10時・昼10〜17時・夜17〜5時に変わります。夜だけのモンスターと、ときどき強敵が出ます。</small></p>
-      <h2>全滅したときの お金</h2><div class="shops">${[['half','半分'],['p80','8割のこる'],['none','へらない']].map(([k,t])=>`<button class="btn" data-lm="${k}" aria-pressed="${S.lossMode===k}">${t}</button>`).join('')}</div><p><small>「半分」にすると、モンスターから もらえるお金が 10% ふえます。はじめは「8割のこる」です。</small></p>
-      <h2>データ</h2><button class="btn" id="bReset">最初からやりなおす</button>`;
+      <p>ゲームの中で進んだ距離（デモ歩行もふくむ） ${km(S.dist)}　／　たおした数 ${S.kills}</p>`;
     pb.innerHTML=h;
     $('bJoin')?.addEventListener('click',()=>{
       if(S.active.includes(m.id))S.active=S.active.filter(x=>x!==m.id);
@@ -1167,9 +1332,6 @@ function panel(){
       else S.active.push(m.id);
       hud();panel();
     });
-    pb.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{S.lossMode=b.dataset.lm;hud();panel()});
-    pb.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.tmode=b.dataset.tm;refill();hud();panel()});
-    $('bReset').onclick=e=>{if(e.target.dataset.c){S=fresh();upgrade();roadInit();clamp();sel='hero';spawns.length=0;center=null;trail.length=0;refill();hud();panel()}else{e.target.dataset.c=1;e.target.textContent='もう一度押すと消えます'}};
   }else if(tab==='equip'){
     h+=Object.keys(SLOT).map(s=>{
       const list=S.inv.filter(i=>ITEMS[i.k].slot===s);
