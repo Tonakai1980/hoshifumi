@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:600;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:4px;padding:6px 12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
-#nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--deep);border-top:3px solid var(--line);z-index:5}
+#nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--deep);border-top:3px solid var(--line);z-index:5}
 .btn{min-height:46px;background:var(--deep2);border:2px solid var(--paper);border-radius:5px;padding:4px 8px;font-size:15px}
 .btn:active{background:var(--accent)}
 .btn:focus-visible,.cmd:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shops .btn{font-size:14px;padding:4px 2px}.shops .btn[aria-pressed=true]{background:var(--accent);color:#1c0d08;border-color:#1c0d08}
 .price{flex:none;color:#ffd36b}
 .shopkeep{display:flex;gap:10px;align-items:center;margin-bottom:10px}.shopkeep p{margin:0;font-size:14px}
-#nav .btn{font-size:14px;padding:4px 2px}#panel header .btn{font-size:14px;padding:4px 2px}
+#nav .btn{font-size:14px;padding:4px 2px}#nav .btn[aria-pressed=true],#bAutoB[aria-pressed=true]{background:var(--accent);color:#1c0d08;border-color:#1c0d08}#bAutoB{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));min-height:38px;font-size:14px;padding:2px 10px;z-index:2}#panel header .btn{font-size:14px;padding:4px 2px}
 #evt{z-index:1500;background:rgba(4,22,21,.72);align-items:center;justify-content:center;padding:16px}.evt{max-width:440px;width:100%;border-color:var(--accent)}.evt .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.evt .row .btn{flex:1;min-width:120px}
 .links{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.links .btn{flex:1;min-width:140px;text-decoration:none;color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:14px}
 .rname{font-size:13px;color:#ffd36b;margin:10px 0 2px}.stop{display:flex;align-items:center;gap:10px;padding:6px 0;border-left:3px solid #2e6966;margin-left:6px;padding-left:12px;position:relative}
@@ -135,6 +135,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
     <button class="btn" id="bShop">おみせ</button>
     <button class="btn" id="bRoadN">一本道</button>
     <button class="btn" id="bCenter">遠く</button>
+    <button class="btn" id="bAuto" aria-pressed="false">オート</button>
   </nav>
 </div>
 
@@ -160,6 +161,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 <section class="ov" id="battle">
   <div class="stage" id="stage">
     <div class="foes" id="foes"></div>
+    <button class="btn" id="bAutoB" aria-pressed="false">オート</button>
   </div>
   <div id="bpl"></div>
   <div class="box" id="blog"></div>
@@ -383,8 +385,14 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S&&window.claude?.hot?.data?.S)S=window.claude.hot.data.S;
 if(!S||!(S.jobs||S.party))S=fresh();
+// 実際に歩いた距離（GPSで数えた分だけ。デモ歩行・オートの自動移動は入れない）。日付はこの端末の日付で、夜0時に切りかわる
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function walkDay(){const w=S.walk,t=today();if(w.day!==t){if(w.today>0)w.log[w.day]=w.today;w.day=t;w.today=0;const ks=Object.keys(w.log).sort();while(ks.length>14)delete w.log[ks.shift()]}}
+function walkAdd(m){walkDay();S.walk.today+=m;S.walk.total+=m}
+const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
 function upgrade(){
   S.bag??={yakusou:3};S.learned??=[];
+  S.walk??={total:0,today:0,day:today(),since:today(),log:{}};
   if(!S.party){ // 1人旅のデータを、主人公として引きつぐ
     const hero={id:'hero',job:S.job,jobs:S.jobs,eq:{head:null,...S.eq},hp:S.hp,mp:S.mp};
     S.party=[hero];S.active=['hero','rio','mina'];
@@ -437,7 +445,7 @@ function hud(){
   $('hparty').innerHTML=party().map(m=>{const st=statsOf(m);return `<div class="hrow"><span class="hn">${nm(m)}<small>${JOBS[m.job].name}${lvOf(m)}</small></span><div class="bar"><i style="width:${100*m.hp/st.hp}%"></i><span>HP ${m.hp}/${st.hp}</span></div><div class="bar mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i><span>MP ${m.mp}</span></div></div>`}).join('');
   $('hgold').textContent=S.gold;
   if(mode)roadBadge();
-  $('hdist').textContent=S.dist<1000?Math.round(S.dist)+' m':(S.dist/1000).toFixed(2)+' km';
+  walkDay();$('hdist').innerHTML=mode==='demo'?`デモ ${km(S.dist)}`:`今日 ${km(S.walk.today)}<br>累計 ${km(S.walk.total)}`;
   save();
 }
 let toastT;
@@ -586,7 +594,7 @@ function moved(np,add){
   else if(d>=3)anchor={...np};
   else d=0;
   if(d>0){
-    S.dist+=d;advanceRoad(d);
+    S.dist+=d;if(add!==undefined)walkAdd(d);advanceRoad(d);
     const before=Math.floor((S.dist-d)/10),after=Math.floor(S.dist/10);
     if(after>before)for(const m of party()){const st=statsOf(m);m.hp=Math.min(st.hp,m.hp+(after-before));if(after%3===0)m.mp=Math.min(st.mp,m.mp+1)}
     hud();
@@ -695,6 +703,7 @@ function loop(t){
   const dt=Math.min(.1,(t-tPrev)/1000||0);tPrev=t;
   if(!$('battle').classList.contains('on')){
     if(target||t-lastMove<600)walkT+=dt;
+    autoField(t);
     if(mode==='demo'&&target){
       const d=dist(me,target),step=9*dt; // デモ用に速歩き
       if(d<=step){moved({...target});target=null;for(const s of spawns)if(dist(s,me)<=RANGE){toast(`${s.m.name}が近くにいる！タップで戦う`);break}}
@@ -813,6 +822,7 @@ function cmds(v){
   else if(v==='end')c.innerHTML=B.dgNext==='next'||B.dgNext==='boss'?`<button class="cmd wide" data-a="dnext">${B.dgNext==='boss'?'ボスに挑む':'奥へ進む'}</button><button class="cmd" data-a="end" style="grid-column:1/-1">いったん外に出る</button>`:`<button class="cmd wide" data-a="end">${B.dgNext==='clear'?'ダンジョンを出て先へ進む':'地図にもどる'}</button>`;
   else c.innerHTML='';
   c.querySelectorAll('button').forEach(b=>b.disabled=b.disabled||(B.busy&&v!=='end'));
+  autoSched(v);
 }
 $('cmds').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;act(b.dataset.a)};
 $('foes').onclick=e=>{const f=e.target.closest('.foe');if(!f||!B?.pend||B.busy||B.foes[+f.dataset.f].hp<=0)return;act('t:'+f.dataset.f)};
@@ -977,12 +987,96 @@ async function win(){
   const si=spawns.indexOf(s);if(si>=0)spawns.splice(si,1);
   B.won=true;clamp();endBattle();
 }
-async function endBattle(){await wait(300);for(const m of party())m.hp=statsOf(m).hp;B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();blog('みんなの HPが ぜんかいふくした！');B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
+async function endBattle(){await wait(300);if(!B.won)B.s.fled=true;autoCD=performance.now()+2500;for(const m of party())m.hp=statsOf(m).hp;B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();blog('みんなの HPが ぜんかいふくした！');B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
 async function lose(){
   await wait(400);blog('全員 ちからつきた… ゴールドを半分落としてしまった。');
-  S.gold=Math.floor(S.gold/2);endBattle();
+  S.gold=Math.floor(S.gold/2);if(S.auto){S.auto=false;save();for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',false);blog('オートモードを とめた。');}endBattle();
 }
 
+
+/* ===== オートモード ===== */
+// 移動: デモでは近くのモンスターへ自動で歩く（GPSは実際に歩いたぶんだけ）。範囲に入ったら自動で戦闘。
+// 戦闘: 回復・復活・合体技・弱点の技・全体技を状況で選び、こうげきで締める
+let autoT=null,autoCD=0;
+function setAuto(on){
+  S.auto=!!on;save();
+  for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',S.auto);
+  toast(S.auto?'オートモード オン':'オートモード オフ');
+  if(!S.auto){clearTimeout(autoT);if(mode==='demo')target=null}
+  else if($('battle').classList.contains('on'))autoSched(B.cur&&!B.busy?'main':B.busy?'wait':'end');
+}
+$('bAuto').onclick=()=>setAuto(!S.auto);
+$('bAutoB').onclick=()=>setAuto(!S.auto);
+for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
+function autoField(t){
+  if(!S.auto||!mode||t<autoCD||$('evt').classList.contains('on')||$('panel').classList.contains('on'))return;
+  const ok=spawns.filter(s=>!s.fled);
+  const near=ok.find(s=>dist(s,me)<=RANGE);
+  if(near){target=null;return startBattle(near)}
+  if(mode!=='demo'||target)return;
+  if(ok.length){const s=ok.reduce((a,b)=>dist(a,me)<dist(b,me)?a:b);target={x:s.x,y:s.y}}
+  else{const a=Math.random()*Math.PI*2;target={x:me.x+Math.cos(a)*40,y:me.y+Math.sin(a)*40}}
+}
+function autoSched(v){
+  clearTimeout(autoT);
+  if(!S.auto||!$('battle').classList.contains('on'))return;
+  if(v==='main'&&B.cur&&!B.busy)autoT=setTimeout(()=>{if(S.auto&&B.cur&&!B.busy)autoAct()},650);
+  else if(v==='end')autoT=setTimeout(()=>{if(!S.auto)return;const n=document.querySelector('#cmds [data-a=dnext]');act(n&&B.won?'dnext':'end')},1600);
+}
+function autoPlan(){
+  const m=B.cur,up=foesUp(),down=party().filter(x=>x.hp<=0);
+  const can=id=>m.mp>=SKILLS[id].mp,my=skillsOf(m);
+  const ratio=x=>x.hp/statsOf(x).hp;
+  // 1) たおれた仲間を起こす
+  if(down.length){const r=my.find(id=>SKILLS[id].revive&&can(id));if(r)return ['s:'+r];if(S.bag.yomigaeri>0)return ['i:yomigaeri']}
+  // 2) 回復
+  const hurt=alive().filter(x=>ratio(x)<.4);
+  if(hurt.length){
+    const hs=my.filter(id=>SKILLS[id].kind==='heal'&&!SKILLS[id].revive&&can(id));
+    const all=hs.find(id=>SKILLS[id].all);
+    if(all&&hurt.length>=2)return ['s:'+all];
+    if(hs.length)return ['s:'+hs.sort((a,b)=>SKILLS[a].mp-SKILLS[b].mp)[hurt.some(x=>ratio(x)<.2)?hs.length-1:0]];
+    if(hurt.some(x=>ratio(x)<.25)){const it=['reiyaku','yakusou'].find(k=>S.bag[k]>0&&CONS[k]);if(it)return ['i:'+it]}
+  }
+  if(alive().some(x=>ps(x).poison&&ratio(x)<.6)){const c=my.find(id=>SKILLS[id].cure&&can(id));if(c)return ['s:'+c]}
+  // 狙う相手: ボス優先、つぎに残りHPが少ない敵
+  const tgt=[...up].sort((a,b)=>(b.boss-a.boss)||(a.hp-b.hp))[0];
+  const total=up.reduce((a,f)=>a+f.hp,0),strong=up.some(f=>f.boss)||total>60||up.length>=2;
+  // 3) 合体技（強敵や群れのときだけ）
+  if(strong){
+    const pool=alive().filter(x=>!B.acted.has(x)&&!ps(x).sleep);
+    const cs=Object.keys(COMBOS).filter(id=>{const tm=comboTeam(id,pool,m);return tm&&tm.every(x=>x.mp>=COMBOS[id].mp+2)});
+    if(cs.length){const best=cs.sort((a,b)=>score(COMBOS[b],up,tgt,3)-score(COMBOS[a],up,tgt,3))[0];return ['c:'+best,tgt]}
+  }
+  // 4) 攻撃の技（MPが3割以上あるとき、または強敵）
+  const st=statsOf(m);
+  if(strong||m.mp>st.mp*.5){
+    const atk=my.filter(id=>['phys','mag'].includes(SKILLS[id].kind)&&can(id)&&(m.mp-SKILLS[id].mp>=st.mp*.15||up.some(f=>f.boss)));
+    if(atk.length){
+      const best=atk.sort((a,b)=>score(SKILLS[b],up,tgt,1)-score(SKILLS[a],up,tgt,1))[0];
+      if(score(SKILLS[best],up,tgt,1)>1.25)return ['s:'+best,tgt];
+    }
+    if(up.length>=2&&!up.some(f=>f.es.sleep)){const sl=my.find(id=>SKILLS[id].kind==='debuff'&&SKILLS[id].all&&can(id));if(sl&&Math.random()<.4)return ['s:'+sl]}
+  }
+  return ['atk',tgt];
+}
+// 技のつよさの見つもり（威力×回数×当たる数×弱点）
+function score(k,up,tgt,mul){
+  const ef=f=>!k.el?1:(f.m.weak||[]).includes(k.el)?1.5:(f.m.res||[]).includes(k.el)?.5:1;
+  const n=k.hits||1,list=k.all?up:k.rand?up:[tgt];
+  const e=list.reduce((a,f)=>a+ef(f),0)/(k.rand?list.length:1);
+  return k.pow*n*e*(k.rand?1:1)/(mul>1?1.4:1);
+}
+function autoAct(){
+  const [a,t]=autoPlan();
+  if(needsTarget(a)){B.pend=a;act('t:'+B.foes.indexOf(t&&t.hp>0?t:foesUp()[0]))}
+  else act(a);
+}
+
+function walkTxt(){
+  walkDay();const w=S.walk,ks=Object.keys(w.log).sort().reverse().slice(0,7);
+  return `<div class="stats"><div>今日<b>${km(w.today)}</b></div><div>累計<b>${km(w.total)}</b></div></div><p><small>累計は ${w.since.replace(/-/g,'/')} から。夜0時に「今日」が0にもどります。${ks.length?'<br>これまで：'+ks.map(k=>`${k.slice(5).replace('-','/')} ${km(w.log[k])}`).join('、'):''}</small></p>`;
+}
 /* ===== つよさ・そうび・ジョブ・なかま ===== */
 let tab='status',sel='hero';
 function openPanel(t){tab=t;$('panel').classList.add('on');panel()}
@@ -1017,7 +1111,8 @@ function panel(){
       <h2>おぼえた とくぎ</h2>${JOBS[m.job].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>p.lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join('')}${S.learned.map(id=>{const k=SKILLS[id];return `<div class="item"><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}　本で覚えた</small></span></div>`}).join('')}
       <h2>合体技（条件のジョブの仲間が パーティにそろうと使える）</h2>${comboList()}
       <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（バトル中に使えます）</p>
-      <p>歩いた距離 ${(S.dist/1000).toFixed(2)} km　／　たおした数 ${S.kills}</p>
+      <h2>歩いた距離（GPSで実際に歩いた分）</h2>${walkTxt()}
+      <p>ゲームの中で進んだ距離（デモ歩行もふくむ） ${km(S.dist)}　／　たおした数 ${S.kills}</p>
       <h2>データ</h2><button class="btn" id="bReset">最初からやりなおす</button>`;
     pb.innerHTML=h;
     $('bJoin')?.addEventListener('click',()=>{
@@ -1114,10 +1209,11 @@ function inn(){
 }
 function arrive(p){
   if(p.type==='dungeon'){
-    dialog(p.name,`<p>${p.desc}</p><p>モンスター3体とボス「${p.boss.name}」がいる。目安 Lv${p.lv}。クリアするまで先には進めない。</p>`,[{id:'in',t:'中に入る',hot:1,fn:()=>enterDungeon(p)},{id:'x',t:'あとで'}]);
+    dialog(p.name,`<p>${p.desc}</p><p>モンスター3体とボス「${p.boss.name}」がいる。目安 Lv${p.lv}。クリアするまで先には進めない。</p>`,[{id:'in',t:S.auto?'中に入る（中はオートで戦う）':'中に入る',hot:1,fn:()=>enterDungeon(p)},...(S.auto?[{id:'lv',t:'入らずにオートでレベル上げ',fn:()=>toast('入口のまわりで戦い続けます。入るときは「一本道」から')}]:[]),{id:'x',t:S.auto?'オートをやめる':'あとで',fn:()=>{if(S.auto)setAuto(false)}}]);
   }else if(p.type==='goal'){
     S.road.done=true;S.gold+=500;hud();
-    dialog('ゴール！ 市川に着いた',`<p>川崎から都内を通り、市川まで 約${p.km}km の一本道を歩ききった！ ほうびに 500 G。</p>`,[{id:'x',t:'やったね',hot:1}]);
+    dialog('ゴール！ 市川に着いた',`<p>川崎から都内を通り、市川まで 約${p.km}km の一本道を歩ききった！ ほうびに 500 G。</p>`,[{id:'x',t:'やったね',hot:1}]);if(S.auto)setAuto(false);
+  }else if(S.auto){toast(`${p.name}を 通りすぎた（オート中）`);
   }else{
     dialog(`${p.name}に着いた`,`<p>${p.desc||''}</p><p>宿屋では ${10*party().length} G で HPとMPが全回復します。</p>`,[{id:'inn',t:'宿屋に泊まる',keep:1,fn:inn},{id:'shop',t:'お店を見る',fn:()=>openPanel('shop')},{id:'x',t:'先へ進む',hot:1}]);
   }
