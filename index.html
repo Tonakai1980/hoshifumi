@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#b9dcc0}
 #gpsq{position:absolute;left:10px;top:40px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
 #mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
-#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
+#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
 #attr{position:absolute;left:6px;bottom:6px;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:600;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:4px;padding:6px 12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
@@ -602,10 +602,6 @@ const STARS=[...Array(60)].map(()=>({x:Math.random(),y:Math.random(),r:Math.rand
 const okNow=m=>m.t?m.t===phase():true;
 const wNow=m=>m.t?m.w:phase()==='night'?m.w*.6:m.w; // 夜は夜のモンスターが中心で、共通モンスターは少し
 function pickMon(){const L=MONS.filter(okNow);let t=L.reduce((s,m)=>s+wNow(m),0)*Math.random();for(const m of L){if((t-=wNow(m))<0)return m}return L[0]}
-// 危険度：いまのパーティのレベルにくらべて どれくらい強いか。2=⚠危険 1=⚠注意 0=ふつう
-const SPB={soratokage:4,ishikure:2,tsukiookami:2,doronuma:2,iwainoshi:1,homura:1,honekaburi:1};
-const pAvg=()=>party().reduce((a,m)=>a+lvOf(m),0)/party().length;
-function danger(s){const e=s.lv+(SPB[s.m.id]||0)+(s.elite?2:0)-pAvg();return e>=4?2:e>=2?1:0}
 const ELITE={morning:['iwainoshi','homura','ishikure','soratokage'],day:['iwainoshi','homura','ishikure','soratokage'],night:['tsukiookami','doronuma','honekaburi','yomifukurou','kageboushi']};
 function addSpawn(){
   for(let k=0;k<8;k++){
@@ -744,7 +740,7 @@ function moved(np,add){
 }
 function tapMon(s){
   const d=dist(s,me);
-  if(danger(s)===2&&d<=RANGE&&!s.warned){s.warned=1;return toast(`⚠危険 ${s.m.name} Lv${s.lv}！ いまのレベルでは きびしい。もう一度タップで戦う`)}
+  if(s.elite&&d<=RANGE&&!s.warned){s.warned=1;return toast(`強敵 ${s.m.name} Lv${s.lv}！ いまのレベルでは きびしい。もう一度タップで戦う`)}
   if(d<=RANGE)return startBattle(s);
   if(mode==='demo'){target={x:s.x,y:s.y};toast(`${s.m.name}に近づいている…`)}
   else toast(`${s.m.name}まで あと ${Math.round(d-RANGE)} m 歩こう`);
@@ -826,8 +822,7 @@ function draw(t){
     if(img.ok){if(flip){cx.save();cx.translate(sx,0);cx.scale(-1,1);cx.drawImage(img,-dw/2,top,dw,dh);cx.restore()}else cx.drawImage(img,sx-dw/2,top,dw,dh)}
     if(o.s){
       hits.push({s:o.s,x:sx-dw/2,y:top,w:dw,h:dh});
-      const dg=danger(o.s);
-      if(dg){cx.globalAlpha=1;const r=Math.max(8,dw*.13),red=dg===2,lab=red?'⚠危険':'⚠注意';
+      if(o.s.elite){cx.globalAlpha=1;const r=Math.max(8,dw*.13),red=true,lab='強敵';
         if(red){cx.strokeStyle=`rgba(255,60,60,${.55+.35*Math.sin(t/250)})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,dw*.5,dw*.16,0,0,7);cx.stroke()}
         cx.font=`bold ${r*1.3}px sans-serif`;const bw=cx.measureText(lab).width+r*1.2;
         cx.fillStyle=red?'#c0262d':'#f2c230';cx.strokeStyle=red?'#fff':'#2b2a1e';cx.lineWidth=2;cx.beginPath();cx.roundRect?cx.roundRect(sx-bw/2,top-r*4.4,bw,r*1.9,4):cx.rect(sx-bw/2,top-r*4.4,bw,r*1.9);cx.fill();cx.stroke();
@@ -1174,7 +1169,7 @@ $('bAutoB').onclick=()=>setAuto(!S.auto);
 for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
 function autoField(t){
   if(!S.auto||!mode||t<autoCD||$('evt').classList.contains('on')||$('panel').classList.contains('on'))return;
-  const ok=spawns.filter(s=>!s.fled&&danger(s)<2); // ⚠危険な相手には自分から挑まない
+  const ok=spawns.filter(s=>!s.fled&&!s.elite); // 強敵には自分から挑まない
   const near=ok.find(s=>dist(s,me)<=RANGE);
   if(near){target=null;return startBattle(near)}
   if(mode!=='demo'||target)return;
@@ -1243,6 +1238,12 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
+const BUILD='2026/12/24 21:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+// 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
+async function latestBuild(){
+  if(!/^https?:$/.test(location.protocol))return null;
+  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store',credentials:'omit'});if(!r.ok)return null;const m=(await r.text()).match(/const BUILD='([^']+)'/);return m?m[1]:null}catch(e){return null}
+}
 const stamp=t=>{if(!t)return 'まだ';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 // 書き出すコード。最後にいた位置(pos)は入れない（人に渡しても場所が伝わらないように）
 function exportCode(){const o=JSON.parse(JSON.stringify(S));delete o.pos;const j=JSON.stringify(o);const u=new TextEncoder().encode(j);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return 'HOSHI1:'+btoa(b)}
@@ -1260,7 +1261,11 @@ function restart(o){
 function settings(pb){
   pb.innerHTML=`<div class="card"><h3><span>セーブ</span></h3>
       <p>このゲームは 自動でセーブしています。最後のセーブ：<b id="savedAt">${stamp(S.savedAt)}</b></p>
-      <button class="btn hot" id="bSave">いま セーブする</button></div>
+      <div class="row2"><button class="btn hot" id="bSave">いま セーブする</button><button class="btn" id="bTitle">セーブして タイトルにもどる</button></div></div>
+    <div class="card"><h3><span>更新</span></h3>
+      <p>いまの版：<b>${BUILD}</b><br><span id="newVer">最新版を たしかめています…</span></p>
+      <button class="btn" id="bUpd">セーブして 最新版に更新</button>
+      <p><small>ホーム画面から開いたときも、ここで更新できます。データは消えません。</small></p></div>
     <div class="card"><h3><span>データの書き出し</span></h3>
       <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所は コードに入りません。</small></p>
       <button class="btn" id="bExp">コードを作る</button><textarea id="expTxt" readonly rows="3" hidden></textarea><button class="btn" id="bCopy" hidden>コピーする</button></div>
@@ -1274,6 +1279,9 @@ function settings(pb){
     </div>
     <div class="card"><h3><span>最初からやりなおす</span></h3><p><small>レベル・お金・道具・一本道の進みが すべて消えます。歩いた距離の記録も 0 になります。</small></p><button class="btn" id="bReset">最初からやりなおす</button></div>`;
   $('bSave').onclick=()=>{save();$('savedAt').textContent=stamp(S.savedAt);toast('セーブしました')};
+  $('bTitle').onclick=()=>{save();location.reload()};
+  $('bUpd').onclick=()=>{save();const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())};
+  latestBuild().then(v=>{const e=$('newVer');if(!e)return;e.textContent=!v?'最新版は「更新」を押すと読みこみます':v===BUILD?'これが最新版です':`新しい版（${v}）があります`});
   $('bExp').onclick=()=>{const t=$('expTxt');save();t.value=exportCode();t.hidden=false;$('bCopy').hidden=false;t.select?.()};
   $('bCopy').onclick=async()=>{const t=$('expTxt');try{await navigator.clipboard.writeText(t.value);toast('コピーしました')}catch(e){t.select();try{document.execCommand('copy');toast('コピーしました')}catch(_){toast('コードを長押しして コピーしてください')}}};
   $('bImp').onclick=e=>{
