@@ -33,9 +33,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gold b{font-size:16px;font-weight:400;color:#ffd36b}
 #mapwrap{position:relative;flex:1}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#b9dcc0}
-#mini{position:absolute;left:8px;top:94px;z-index:500;width:112px;height:112px;border:2px solid var(--paper);border-radius:10px;background:#0b302f;cursor:pointer}
-#gpsq{position:absolute;left:10px;top:212px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
-#mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
+#mini{position:absolute;left:8px;top:104px;z-index:500;width:112px;height:112px;border:2px solid var(--paper);border-radius:10px;background:#0b302f;cursor:pointer}
+#gpsq{position:absolute;left:10px;top:222px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
+#mode{position:absolute;left:10px;top:10px;z-index:500;max-width:calc(100% - 176px);line-height:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
 #clock{position:absolute;right:8px;top:62px;z-index:500;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:1px 8px;font-size:12px;line-height:1.25;text-align:right;pointer-events:none}#clock b{font-weight:400;font-size:16px;color:#ffd36b}
 #bHere{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:46px;font-size:18px;font-weight:700;padding:4px 16px;background:#ffb02e;color:#2b1a05;border:3px solid #fff3d6;box-shadow:0 2px 0 #7a4a00,0 0 10px rgba(255,176,46,.55)}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
 #dpad{position:absolute;right:10px;bottom:12px;width:128px;height:128px;z-index:460;touch-action:none;-webkit-user-select:none;user-select:none}#dpad svg{width:100%;height:100%;display:block}
@@ -124,7 +124,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 /* 小さい画面（幅360px以下）：名前やMPが切れないように */
 @media (max-width:360px){
-  #bSet{font-size:15px;padding:3px 10px;min-height:42px}#mode{font-size:11px;max-width:150px}
+  #bSet{font-size:15px;padding:3px 10px;min-height:42px}#mode{font-size:11px;line-height:14px;max-width:calc(100% - 146px)}
   #nav{gap:3px;padding-left:4px;padding-right:4px}#nav .btn{font-size:11px;letter-spacing:-.06em}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
   #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:64px}
@@ -1106,7 +1106,7 @@ function draw(t){
   cx.globalAlpha=1;
   if(pl.dark){cx.fillStyle='rgba(10,18,60,.22)';cx.fillRect(0,0,W,H)}
   drawDest(P,fy,t);if(t-mmT>100){mmT=t;drawMini(t)}
-  cx.save();cx.translate(66,70);cx.fillStyle='rgba(15,59,58,.85)';cx.beginPath();cx.arc(0,0,20,0,7);cx.fill();cx.rotate(-heading);
+  cx.save();cx.translate(66,80);cx.fillStyle='rgba(15,59,58,.85)';cx.beginPath();cx.arc(0,0,20,0,7);cx.fill();cx.rotate(-heading);
   cx.fillStyle='#ff6b4a';cx.beginPath();cx.moveTo(0,-15);cx.lineTo(6,0);cx.lineTo(-6,0);cx.fill();cx.fillStyle='#f3e9d2';cx.beginPath();cx.moveTo(0,15);cx.lineTo(6,0);cx.lineTo(-6,0);cx.fill();
   cx.font='11px sans-serif';cx.textAlign='center';cx.fillText('北',0,-20+0);cx.restore();
   if(target){const q=P.cam(target.x,target.y),dz=q.dz;if(dz>dzMin){const k=f/dz,sx=W/2+q.lat*k,sy=hz+h*k;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx,sy,1.6*k,.5*k,0,0,7);cx.stroke()}}
@@ -1634,7 +1634,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 06:35'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 06:45'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
