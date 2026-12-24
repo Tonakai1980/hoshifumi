@@ -818,6 +818,44 @@ const PROPS_N={house0:bake(house('#d94b3d',LIT),'0 0 100 100',100,100,PX),house1
 for(const k in PROPS_N)PROPS[k].n=PROPS_N[k];
 // 夜の街灯の光（1回だけ作って使いまわす）
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(255,220,140,.75)');r.addColorStop(.4,'rgba(255,200,110,.25)');r.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
+/* --- 遠くに見える目印：富士山・東京タワー・スカイツリー ---
+   いまの位置から見た 実際の方角と距離を、この端末の中だけで計算して描く（位置はどこにも送らない）。
+   位置：富士山 剣ヶ峯 北緯35°21′39″ 東経138°43′39″（気象庁）、東京タワー 35.65861,139.74556、東京スカイツリー 35.7101,139.8107 */
+const tTower=(lit)=>{const R=lit?'#ffae4a':'#e0482e',Wt=lit?'#ffe2a8':'#f3ece0';let L='';for(let y=40;y<230;y+=14){const hw=4+(y-20)*.17;L+=`<path d="M${30-hw} ${y} L${30+hw} ${y+14} M${30+hw} ${y} L${30-hw} ${y+14}" stroke="${R}" stroke-width="1.6"/>`}
+  return `<path d="M30 0 V40" stroke="${Wt}" stroke-width="2.5"/>${L}<g stroke="#2b2a1e" stroke-width="1.5" fill="none"><path d="M26 40 L4 240 M34 40 L56 240" stroke="${R}" stroke-width="3.5"/></g><rect x="21" y="92" width="18" height="9" fill="${Wt}" stroke="#2b2a1e"/><rect x="13" y="150" width="34" height="11" fill="${Wt}" stroke="#2b2a1e"/><path d="M8 210 Q30 186 52 210" stroke="${R}" stroke-width="4" fill="none"/>`};
+const sTree=(lit)=>{const C=lit?'#9fd0ff':'#dfe9f2',D=lit?'#b78cff':'#9fb2c4';let L='';for(let y=30;y<300;y+=12){const hw=2+(y)*.028;L+=`<path d="M${20-hw} ${y} L${20+hw} ${y+12} M${20+hw} ${y} L${20-hw} ${y+12}" stroke="${D}" stroke-width="1.2"/>`}
+  return `<path d="M20 0 V60" stroke="${C}" stroke-width="2"/>${L}<path d="M18 30 L11 310 M22 30 L29 310" stroke="${C}" stroke-width="3"/><rect x="13" y="96" width="14" height="8" rx="2" fill="${lit?'#e6d2ff':C}" stroke="#2b2a1e"/><rect x="10" y="150" width="20" height="11" rx="3" fill="${lit?'#cfe6ff':C}" stroke="#2b2a1e"/>`};
+const fujiS=(body,snow,dark)=>`<path d="M0 100 L70 14 Q80 6 90 14 L160 100z" fill="${body}"/><path d="M70 14 Q80 6 90 14 L104 32 L96 28 L90 36 L82 28 L76 36 L68 30 L58 34z" fill="${snow}"/><path d="M90 14 L160 100 L118 100 L100 40z" fill="${dark}" opacity=".35"/><path d="M60 50 L64 44 M100 52 L96 46" stroke="${snow}" stroke-width="3"/>`;
+const FAR=[
+  {n:'富士山',lat:35.36083,lng:138.72750,h:3776,max:200000,img:{d:bake(fujiS('#6f86a8','#f4f8fb','#2b3a55'),'0 0 160 100',160,100,.5),m:bake(fujiS('#9a86a8','#fde6ea','#4a3a55'),'0 0 160 100',160,100,.5),n:bake(fujiS('#2a3558','#c8d2e8','#0a1230'),'0 0 160 100',160,100,.5)},ar:1.6,K:3.2},
+  {n:'東京タワー',lat:35.65861,lng:139.74556,h:333,max:40000,img:{d:bake(tTower(0),'0 0 60 240',60,240,.45),n:bake(tTower(1),'0 0 60 240',60,240,.45)},ar:.25,K:3.2,glow:'rgba(255,170,80,'},
+  {n:'東京スカイツリー',lat:35.7101,lng:139.8107,h:634,max:70000,img:{d:bake(sTree(0),'0 0 40 310',40,310,.45),n:bake(sTree(1),'0 0 40 310',40,310,.45)},ar:.13,K:3.2,glow:'rgba(150,170,255,'}
+];
+function farView(){ // いまの位置から見た方角(北から時計回り)と距離
+  const ll=toLL(me),la1=ll.lat*Math.PI/180;
+  return FAR.map(o=>{const la2=o.lat*Math.PI/180,dl=(o.lng-ll.lng)*Math.PI/180;
+    const y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);
+    const a=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)**2;
+    return {o,brg:Math.atan2(y,x),d:6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}});
+}
+function drawFar(P,fy,pl,t,which){
+  for(const v of farView()){const o=v.o;if((which==='fuji')!==(o.n==='富士山'))continue;
+    if(v.d>o.max||v.d<180)continue;
+    let rel=v.brg-heading;rel=Math.atan2(Math.sin(rel),Math.cos(rel));if(Math.abs(rel)>1.2)continue;
+    const x=W/2+P.f*Math.tan(rel);
+    // 実際の見かけの大きさを K倍にして、見て分かる大きさに（上限あり）
+    let hgt=Math.min(o.n==='富士山'?110:140,Math.max(o.n==='富士山'?34:26,P.f*o.h/v.d*o.K));
+    const w=hgt*o.ar*(o.n==='富士山'?1:1),img=pl.dark?o.img.n:phase()==='morning'&&o.img.m?o.img.m:o.img.d;
+    if(x<-w||x>W+w||!img.ok)continue;
+    const far=Math.min(1,v.d/o.max);cx.globalAlpha=Math.max(.35,1-far*.7);
+    const base=fy+2;cx.drawImage(img,x-w/2,base-hgt,w,hgt);
+    if(pl.dark&&o.glow){cx.save();cx.globalCompositeOperation='lighter';const gr=cx.createRadialGradient(x,base-hgt*.5,2,x,base-hgt*.5,hgt*.6);gr.addColorStop(0,o.glow+'.35)');gr.addColorStop(1,o.glow+'0)');cx.fillStyle=gr;cx.fillRect(x-hgt*.6,base-hgt*1.1,hgt*1.2,hgt*1.2);
+      cx.fillStyle=(Math.floor(t/600)%2)?'#ff4040':'#ff9a9a';cx.fillRect(x-1.5,base-hgt-2,3,3);cx.restore()}
+    cx.globalAlpha=1;
+    cx.font='10px sans-serif';cx.textAlign='center';cx.textBaseline='top';const lab=`${o.n} 約${v.d<10000?(v.d/1000).toFixed(1):Math.round(v.d/1000)}km`;
+    const tw=cx.measureText(lab).width+8,ly=Math.max(4,base-hgt-16);cx.fillStyle='rgba(15,59,58,.7)';cx.fillRect(x-tw/2,ly,tw,13);cx.fillStyle='#f3e9d2';cx.fillText(lab,x,ly+1);
+  }
+}
 /* --- 描画 --- */
 let hits=[],clouds=[...Array(6)].map((_,i)=>({x:Math.random(),y:.03+Math.random()*.12,s:.6+Math.random()*.8}));
 function proj(){const v=VIEWS[view],hz=H*.2,f=(H*.72-hz)*v.back/v.h,s=Math.sin(heading),c=Math.cos(heading);
@@ -838,12 +876,14 @@ function draw(t){
   for(const c of clouds){const x=((c.x*W*1.4+t*.004*c.s+heading*W*.6)%(W*1.4)+W*1.4)%(W*1.4)-W*.2,y=c.y*H,r=18*c.s;cx.beginPath();cx.arc(x,y,r,0,7);cx.arc(x+r,y+4,r*.8,0,7);cx.arc(x-r,y+5,r*.7,0,7);cx.fill()}
   // 遠くの山
   const ridge=(col,amp,sc,off)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,fy+4);for(let x=0;x<=W;x+=8){const wx=(x+heading*W*off*3)/sc;cx.lineTo(x,fy-amp*(.4+.6*vnoise(wx,3.3)))}cx.lineTo(W,fy+4);cx.fill()};
+  drawFar(P,fy,pl,t,'fuji');
   ridge(pl.ridge[0],46,90,.15);
   { // 遠くのビル街（夜は窓の灯り）
     const off=heading*W*.25*3,bw=14;cx.fillStyle=pl.city;
     for(let x=-bw;x<W+bw;x+=bw){const id=Math.floor((x+off)/bw),hh=8+hash(id,7)*34*(hash(id>>3,11)>.45?1:.35),xx=x-((off%bw)+bw)%bw;cx.fillRect(xx,fy-hh,bw-2,hh+4);
       if(pl.dark){cx.fillStyle='rgba(255,214,120,.8)';for(let wy=fy-hh+4;wy<fy-3;wy+=6)if(hash(id,wy|0)<.35)cx.fillRect(xx+3+(hash(wy|0,id)*6|0),wy,2,2);cx.fillStyle=pl.city}}
   }
+  drawFar(P,fy,pl,t,'towers');
   ridge(pl.ridge[1],26,50,.35);
   // 地面（1行ずつ奥行きを計算して貼る）
   if(!tc||Math.abs(me.x-tc.x)>30||Math.abs(me.y-tc.y)>30)rebuildTex(me.x,me.y);
@@ -873,6 +913,7 @@ function draw(t){
   const L=[];
   for(let i=Math.floor((me.x-240)/CH);i<=Math.floor((me.x+240)/CH);i++)for(let j=Math.floor((me.y-240)/CH);j<=Math.floor((me.y+240)/CH);j++)
     for(const o of chunk(i,j).objs){const pr=PROPS[o.t],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
+  for(const v of farView())if(v.o.n!=='富士山'&&v.d<MAXD+40){const q=toXY(v.o),hh=v.o.n==='東京タワー'?70:110,img=pl.dark?v.o.img.n:v.o.img.d;L.push({x:q.x,y:q.y,p:{w:hh*v.o.ar,h:hh,c:img,bld:1}})}
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   for(const s of spawns)L.push({x:s.x,y:s.y,s});
   L.push({x:me.x,y:me.y,hm:party()[0],f:face});
@@ -1369,7 +1410,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/24 22:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/24 22:45'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
