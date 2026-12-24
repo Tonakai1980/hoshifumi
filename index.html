@@ -35,8 +35,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#b9dcc0}
 #gpsq{position:absolute;left:10px;top:40px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
 #mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
-#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
-#walkbox{position:absolute;left:8px;bottom:30px;z-index:450;background:rgba(15,59,58,.88);border:2px solid var(--paper);border-radius:6px;padding:4px 10px;font-size:15px;line-height:1.35;pointer-events:none;min-width:136px}#walkbox b{font-weight:400;color:#ffd36b;font-size:17px}#walkbox small{display:block;font-size:12px;opacity:.85}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:3px;padding-top:2px;font-size:13px}
+#bHere{position:absolute;right:8px;top:52px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
+#walkbox{position:absolute;left:6px;bottom:28px;z-index:450;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:150px}#walkbox b{font-weight:400;color:#ffd36b;font-size:15px}#walkbox small{display:block;font-size:10px;opacity:.85}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:2px;padding-top:2px;font-size:12px}
 #attr{position:absolute;left:6px;bottom:6px;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:600;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:4px;padding:6px 12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
@@ -131,6 +131,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
     <div id="gpsq" hidden></div>
     <div id="toast"></div>
     <button class="btn" id="bSet" aria-label="設定">⚙ 設定</button>
+    <button class="btn" id="bHere" hidden>現在地へ</button>
     <div id="walkbox" aria-live="polite"></div>
     <div id="attr" hidden>地名の一部：国土地理院（地理院タイル 注記）を加工</div>
   </div>
@@ -745,7 +746,7 @@ function tapMon(s){
   const d=dist(s,me);
   if(s.elite&&d<=RANGE&&!s.warned){s.warned=1;return toast(`強敵 ${s.m.name} Lv${s.lv}！ いまのレベルでは きびしい。もう一度タップで戦う`)}
   if(d<=RANGE)return startBattle(s);
-  if(mode==='demo'){target={x:s.x,y:s.y};toast(`${s.m.name}に近づいている…`)}
+  if(mode==='demo'||freeOn()){target={x:s.x,y:s.y};toast(`${s.m.name}に近づいている…`)}
   else toast(`${s.m.name}まで あと ${Math.round(d-RANGE)} m 歩こう`);
 }
 
@@ -849,7 +850,7 @@ function tap(e){
   if(!mode)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   for(let i=hits.length-1;i>=0;i--){const b=hits[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return tapMon(b.s)}
-  if(mode!=='demo')return;
+  if(mode!=='demo'&&!freeOn())return;
   const P=proj();if(y<P.hz+8)return;
   const dz=P.h*P.f/(y-P.hz);target=P.world((x-W/2)*dz/P.f,dz);
 }
@@ -861,11 +862,14 @@ function loop(t){
   if(!$('battle').classList.contains('on')){
     if(target||t-lastMove<600)walkT+=dt;
     autoField(t);
-    if(mode==='demo'&&target){
-      const d=dist(me,target),step=9*dt; // デモ用に速歩き
-      if(d<=step){moved({...target});target=null;for(const s of spawns)if(dist(s,me)<=RANGE){toast(`${s.m.name}が近くにいる！タップで戦う`);break}}
-      else moved({x:me.x+(target.x-me.x)*step/d,y:me.y+(target.y-me.y)*step/d});
+    if(target&&(mode==='demo'||freeOn())){
+      const d=dist(me,target),step=9*dt,g=mode==='gps'; // GPSのときは add=0 で距離に入れない
+      const np=d<=step?{...target}:{x:me.x+(target.x-me.x)*step/d,y:me.y+(target.y-me.y)*step/d};
+      if(g){off.x+=np.x-me.x;off.y+=np.y-me.y;$('bHere').hidden=Math.hypot(off.x,off.y)<5}
+      g?moved(np,0):moved(np);
+      if(d<=step){target=null;for(const s of spawns)if(dist(s,me)<=RANGE){toast(`${s.m.name}が近くにいる！タップで戦う`);break}}
     }
+
     if(cv.clientWidth!==Math.round(W)||cv.clientHeight!==Math.round(H))resize();
     if(W&&H)draw(t);
   }
@@ -884,15 +888,27 @@ $('bGps').onclick=()=>{
   let first=true;
   navigator.geolocation.watchPosition(p=>{
     const acc=p.coords.accuracy,ll={lat:p.coords.latitude,lng:p.coords.longitude};
-    if(first){first=false;origin=ll;me={x:0,y:0};gpsA={x:0,y:0,t:p.timestamp};begin('gps');keepAwake();gpsShow(acc,'');return}
+    if(first){first=false;origin=ll;me={x:0,y:0};gpsLast={x:0,y:0};gpsA={x:0,y:0,t:p.timestamp};begin('gps');keepAwake();gpsShow(acc,'');freeAsk();return}
     if(acc>80){gpsShow(acc,'電波が弱い');return}
-    const q=toXY(ll);moved(q,gpsCount(q,acc,p.timestamp));
+    const q=toXY(ll);gpsLast=q;const c=gpsCount(q,acc,p.timestamp);
+    if(!freeOn()&&(off.x||off.y))off={x:0,y:0}; // 画面で動くのをやめたら現在地にもどす
+    moved({x:q.x+off.x,y:q.y+off.y},c);
   },err=>{if(first)$('tnote').textContent='位置情報が使えませんでした（'+(err.code===1?'許可されていません':'取得できません')+'）。デモで遊べます。'},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
 };
 
 /* --- 実際に歩いた距離の数え方 ---
    位置のぶれで距離が増えないよう、精度が良いときに、ぶれより大きく動いたぶんだけ数える。
    速すぎる移動（乗り物）は数えない。画面を閉じていた間の移動も、歩く速さなら数える。 */
+// GPS×一本道で「画面の操作で動く」をオンにしたとき：画面で動いた分は off にためて、GPSの位置に足して表示する。
+// 距離はGPSどうしの差（gpsA）だけで数えるので、画面で動いた分は 今日・累計・一本道のどれにも入らない
+let off={x:0,y:0},gpsLast=null;
+const freeOn=()=>mode==='gps'&&S.freeMove===true&&!!S.road?.on;
+function freeAsk(){
+  if(mode!=='gps'||!S.road?.on||S.freeMove!==undefined)return;
+  dialog('画面の操作でも動けるようにしますか？',`<p>実際に歩いていないときも、地面をタップして まわりを動き回り、モンスターと戦えるようにします。</p><p><b>画面の操作で動いた分は、歩いた距離（今日・累計）にも、一本道の進み具合にも 加算されません。</b>実際に歩いた分は これまでどおり数えます。</p><p><small>あとから「設定」で変えられます。</small></p>`,
+    [{id:'y',t:'はい、動けるようにする',hot:1,fn:()=>{S.freeMove=true;save();roadBadge();hud();toast('地面をタップすると動けます（距離には入りません）')}},{id:'n',t:'いいえ',fn:()=>{S.freeMove=false;save()}}]);
+}
+function backHere(){off={x:0,y:0};target=null;if(gpsLast)moved({...gpsLast},0);$('bHere').hidden=true;toast('現在地に もどった')}
 let gpsA=null;const WALK_MAX=7; // m/秒。これより速いと乗り物とみなす
 function gpsCount(q,acc,t){
   const d=dist(gpsA,q),dt=Math.max(1,(t-gpsA.t)/1000),v=d/dt;
@@ -1239,11 +1255,12 @@ function autoAct(){
 function walkBox(){
   const e=$('walkbox');if(!e)return;
   let h=`今日 <b>${km(S.walk.today)}</b><br>累計 <b>${km(S.walk.total)}</b>`;
-  if(mode==='demo')h+=`<small>デモでの移動 ${km(S.dist)}（数えません）</small>`;
+  if(mode==='demo')h+=`<small>デモ移動 ${km(S.dist)}（数えない）</small>`;
+  else if(freeOn())h+=`<small>画面で動いた分は 数えない</small>`;
   const R=S.road;
   if(R&&R.on&&!R.done){const g=gate(),n=nextStop();
     if(g&&Math.abs(R.km-g.km)<1e-6)h+=`<div class="nx">${g.name}の入口</div>`;
-    else{const left=(n.km-R.km)*1000,real=left/R.scale;h+=`<div class="nx">${n.name}まで ${km(left)}<small>（実際に歩くのは あと約${km(real)}・×${R.scale}）</small></div>`}}
+    else{const left=(n.km-R.km)*1000,real=left/R.scale;h+=`<div class="nx">${n.name}まで ${km(left)}<small>歩くのは あと約${km(real)}（×${R.scale}）</small></div>`}}
   else if(R&&R.on&&R.done)h+=`<div class="nx">一本道 クリア！</div>`;
   e.innerHTML=h;
 }
@@ -1253,7 +1270,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/24 21:35'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/24 21:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -1290,6 +1307,7 @@ function settings(pb){
     <div class="card"><h3><span>遊び方の設定</span></h3>
       <h2>時間帯（いまは${PH[phase()]}）</h2><div class="shops">${['auto','morning','day','night'].map(k=>`<button class="btn" data-tm="${k}" aria-pressed="${(S.tmode||'auto')===k}">${k==='auto'?'時計どおり':PH[k]}</button>`).join('')}</div><p><small>ふだんは iPhoneの時計で 朝5〜10時・昼10〜17時・夜17〜5時に変わります。夜はアンデッドやゴースト、夜行性のモンスターが中心になります。強敵は朝・昼・夜のどれでも ときどき出ます。</small></p>
       <h2>実在の地名・建物</h2><div class="shops">${[[true,'取り寄せる'],[false,'取り寄せない']].map(([v,t])=>`<button class="btn" data-an="${v}" aria-pressed="${(S.anno!==false)===v}">${t}</button>`).join('')}</div><p><small>GPSで遊ぶとき、国土地理院の地図サービスから まわりの地名や駅・神社などを取り寄せ、看板で出します。送るのは 約1km四方の区画の番号だけで、正確な現在地は送りません。取ったものは この端末に保存します。川崎〜市川の沿線のおもな場所は、取り寄せなくても出ます。位置はおおよそです。</small></p>
+      <h2>一本道で 画面の操作でも動く（GPSのとき）</h2><div class="shops">${[[true,'動けるようにする'],[false,'歩いたときだけ動く']].map(([v,t])=>`<button class="btn" data-fm="${v}" aria-pressed="${S.freeMove===v}">${t}</button>`).join('')}</div><p><small>オンにすると、実際に歩いていないときも 地面をタップして動けます。画面の操作で動いた分は、歩いた距離にも一本道の進み具合にも 加算されません。</small></p>
       <h2>全滅したときの お金</h2><div class="shops">${[['half','半分'],['p80','8割のこる'],['none','へらない']].map(([k,t])=>`<button class="btn" data-lm="${k}" aria-pressed="${S.lossMode===k}">${t}</button>`).join('')}</div><p><small>「半分」にすると、モンスターから もらえるお金が 10% ふえます。はじめは「8割のこる」です。</small></p>
     </div>
     <div class="card"><h3><span>最初からやりなおす</span></h3><p><small>レベル・お金・道具・一本道の進みが すべて消えます。歩いた距離の記録も 0 になります。</small></p><button class="btn" id="bReset">最初からやりなおす</button></div>`;
@@ -1306,6 +1324,7 @@ function settings(pb){
   };
   pb.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{S.anno=b.dataset.an==='true';lmDirty=true;hud();settings(pb)});
   pb.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{S.lossMode=b.dataset.lm;hud();settings(pb)});
+  pb.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{S.freeMove=b.dataset.fm==='true';if(!S.freeMove&&(off.x||off.y))backHere();hud();settings(pb)});
   pb.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.tmode=b.dataset.tm;refill();hud();settings(pb)});
   $('bReset').onclick=e=>{if(e.target.dataset.c){restart(null);save();toast('最初からに もどしました');settings(pb)}else{e.target.dataset.c=1;e.target.textContent='もう一度押すと すべて消えます'}};
 }
@@ -1313,7 +1332,7 @@ function settings(pb){
 /* ===== つよさ・そうび・ジョブ・なかま ===== */
 let tab='status',sel='hero';
 function openPanel(t){tab=t;$('panel').classList.add('on');panel()}
-$('bStatus').onclick=()=>openPanel('status');$('bSet').onclick=()=>openPanel('set');$('bEquip').onclick=()=>openPanel('equip');$('bJob').onclick=()=>openPanel('job');$('bShop').onclick=()=>openPanel('shop');$('bRoadN').onclick=()=>openPanel('road');
+$('bStatus').onclick=()=>openPanel('status');$('bSet').onclick=()=>openPanel('set');$('bHere').onclick=()=>backHere();$('bEquip').onclick=()=>openPanel('equip');$('bJob').onclick=()=>openPanel('job');$('bShop').onclick=()=>openPanel('shop');$('bRoadN').onclick=()=>openPanel('road');
 $('bClose').onclick=()=>{$('panel').classList.remove('on');hud()};
 document.querySelector('#panel .tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;panel()}};
 const faceSvg=(m,s=40)=>`<svg width="${s}" height="${s*4/3}" viewBox="0 0 60 80" aria-hidden="true">${heroInner(m.job,'front',0,MEMBERS[m.id])}</svg>`;
@@ -1497,7 +1516,7 @@ function roadPanel(pb){
     return `${road}<div class="stop ${p.type} ${p.km<=R.km+1e-6?'past':''} ${cur?'cur':''}"><i></i><span class="nm">${p.name}<small>${p.km.toFixed(1)} km　${{town:'町（宿屋・お店）',dungeon:`ダンジョン 目安Lv${p.lv}`,pass:'通過点',goal:'ゴール'}[p.type]}</small></span>${st?`<span class="tag">${st}</span>`:''}${p.type==='dungeon'&&!R.cleared.includes(p.id)&&Math.abs(R.km-p.km)<1e-6?`<button class="btn hot" data-dg="${p.id}">入る</button>`:''}</div>`;
   }).join('')+'</div><p style="font-size:13px;opacity:.75">距離は目安です。六郷橋〜日本橋（17.9km）は国の管理延長に合わせ、ほかは地点の間の直線距離から見積もりました。</p>';
   pb.innerHTML=x;
-  $('bRoad').onclick=()=>{R.on=!R.on;roadBadge();toast(R.on?'一本道モード：歩いた距離でルートを進みます':'自由に歩くモードにもどりました');hud();panel()};
+  $('bRoad').onclick=()=>{R.on=!R.on;roadBadge();toast(R.on?'一本道モード：歩いた距離でルートを進みます':'自由に歩くモードにもどりました');hud();panel();if(R.on)freeAsk();else if(off.x||off.y)backHere()};
   pb.querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>{R.scale=+e.dataset.sc;hud();panel()});
   pb.querySelectorAll('[data-dg]').forEach(e=>e.onclick=()=>enterDungeon(ROAD.find(p=>p.id===e.dataset.dg)));
 }
