@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #cmds{height:min(34vh,206px);flex:none;overflow-y:auto;align-content:start}#cmds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cmdh{grid-column:1/-1;font-size:13px;opacity:.8;padding-top:4px}
-#bpl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 8px 0;font-size:13px;line-height:1.35}#bpl .pm{height:62px;overflow:hidden;background:#071f1e;border:2px solid #2e6966;border-radius:5px;padding:4px 6px}#bpl .pm.cur{border-color:var(--accent)}#bpl .pm.down{opacity:.5}#bpl b{font-weight:400;font-size:15px}#bpl .st{color:#ffd36b}#bpl .nw{white-space:nowrap}
+#bpl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 8px 0;font-size:13px;line-height:1.35}#bpl .pm{height:84px;overflow:hidden;line-height:1.25;background:#071f1e;border:2px solid #2e6966;border-radius:5px;padding:4px 6px}#bpl .pm.cur{border-color:var(--accent)}#bpl .pm.down{opacity:.5}#bpl b{font-weight:400;font-size:15px}#bpl .st{color:#ffd36b;font-size:11px}#bpl .gl{display:flex;justify-content:space-between;font-size:12px;margin-top:2px}#bpl .gv{font-variant-numeric:tabular-nums}#bpl .gb{height:6px;background:#1a2a29;border:1px solid #2e6966;border-radius:3px;overflow:hidden}#bpl .gb i{display:block;height:100%;transition:width .3s}#bpl .gb.hp i{background:#5ad06a}#bpl .gb.hp.mid i{background:#f2c230}#bpl .gb.hp.lo i{background:#ff5a4a}#bpl .gb.mp i{background:#4a9cff}#bpl .nw{white-space:nowrap}
 .stage.combo{animation:flash .5s}@keyframes flash{30%{background:#fff8d8}}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.chip{display:flex;flex-direction:column;align-items:center;background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:4px;font-size:13px;line-height:1.2;min-height:44px}.chip small{display:block;font-size:11px;opacity:.7}.chip[aria-pressed=true]{border-color:var(--accent);background:#174f4d}
 .cmd{min-height:50px;background:var(--deep2);border:2px solid var(--paper);border-radius:5px;font-size:17px;text-align:left;padding:6px 12px}
@@ -128,7 +128,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
   #bSet{font-size:15px;padding:3px 10px;min-height:42px}#mode{font-size:11px;line-height:14px;max-width:calc(100% - 146px)}
   #nav{gap:3px;padding-left:4px;padding-right:4px}#nav .btn{font-size:11px;letter-spacing:-.06em}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
-  #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:64px}
+  #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:80px}#bpl .gl{font-size:10px}
   #blog{font-size:14px;line-height:21px;height:116px}.box{margin:6px 4px;padding:8px}
   #cmds{height:min(30vh,170px);gap:6px;padding:0 4px 6px}.cmd{font-size:15px;min-height:44px;padding:4px 8px}
 }
@@ -1420,7 +1420,9 @@ function ebar(){
 }
 function pbar(){
   $('bpl').innerHTML=party().map(m=>{const st=statsOf(m),x=[...Object.keys(B.ps[m.id]||{}),...Object.keys(B.pb)].map(k=>STN[k]).join(' ');
-    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small><br>HP ${m.hp}/${st.hp}　<span class="nw">MP ${m.mp}</span>${x?`<br><span class="st">${x}</span>`:''}${m.hp<=0?'<br><span class="st">たおれている</span>':''}</div>`}).join('');
+    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">たおれた</span>':x?` <span class="st">${x}</span>`:''}
+      <div class="gl"><span>HP</span><span class="gv">${m.hp}/${st.hp}</span></div><div class="gb hp ${m.hp/st.hp<.25?'lo':m.hp/st.hp<.5?'mid':''}"><i style="width:${100*Math.max(0,m.hp)/st.hp}%"></i></div>
+      <div class="gl"><span>MP</span><span class="gv">${m.mp}/${st.mp}</span></div><div class="gb mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i></div></div>`}).join('');
 }
 async function nextActor(){
   B.busy=false;
@@ -1611,7 +1613,7 @@ async function win(){
   if(B.foes.some(f=>f.elite)){exp=Math.round(exp*1.5);gold=Math.round(gold*1.5)} // 1体ずつ弱めのぶん
   gold=Math.round(gold*(1+.3*(party().length-1)));
   if(S.lossMode==='half')gold=Math.round(gold*1.1);
-  blog(`モンスターを やっつけた！ みんな ${exp} の経験値、${gold} G`);
+  blog(`モンスターを やっつけた！ みんな ${exp} の経験値、${gold} G${S.party.length>S.active.length?`（控えは ${Math.round(exp*.75)}）`:''}`);
   S.gold+=gold;S.kills+=won.length;{const r=AR();if(r){r.exp+=exp;r.gold+=gold;r.streak=0;for(const f of won)r.kills[f.m.id]=(r.kills[f.m.id]||0)+1}}S.rareKills??={};for(const f of won)if(f.m.rare)S.rareKills[f.m.id]=(S.rareKills[f.m.id]||0)+1;
   const ready=new Set(Object.keys(COMBOS).filter(id=>comboTeam(id,party())));
   for(const m of party()){
@@ -1622,6 +1624,13 @@ async function win(){
       await wait(450);blog(`${nm(m)}の ${JOBS[m.job].name}レベルが ${p.lv} に上がった！`);
       const nk=JOBS[m.job].skills.find(x=>x[0]===p.lv);if(nk){await wait(350);blog(`${nm(m)}は「${SKILLS[nk[1]].name}」を おぼえた！`)}
     }
+  }
+  // 控えの仲間（戦闘に出ていない4人目）にも 経験値の75%
+  const bexp=Math.round(exp*.75);
+  for(const m of S.party.filter(x=>!S.active.includes(x.id))){
+    const p=m.jobs[m.job];p.exp+=bexp;
+    while(p.exp>=need(p.lv)){const before=statsOf(m);p.exp-=need(p.lv);p.lv++;const after=statsOf(m);if(m.hp!=null)m.hp+=after.hp-before.hp;if(m.mp!=null)m.mp+=after.mp-before.mp;
+      await wait(400);blog(`控えの ${nm(m)}も ${JOBS[m.job].name}レベルが ${p.lv} に上がった！`)}
   }
   for(const id of Object.keys(COMBOS))if(comboTeam(id,party())&&!ready.has(id)){await wait(400);blog(`合体技「${COMBOS[id].name}」が 使えるようになった！`)}
   // 希少モンスターは 名前にちなんだ装備か宝物を まれに落とす（1戦で1つまで）
@@ -1798,7 +1807,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 08:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 09:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
