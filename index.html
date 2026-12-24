@@ -35,7 +35,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#b9dcc0}
 #gpsq{position:absolute;left:10px;top:40px;z-index:500;background:rgba(15,59,58,.85);border-radius:4px;padding:1px 8px;font-size:12px}
 #mode{position:absolute;left:10px;top:10px;z-index:500;background:var(--deep);border:2px solid var(--paper);border-radius:4px;padding:2px 8px;font-size:13px}
-#bHere{position:absolute;right:8px;top:52px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
+#clock{position:absolute;right:8px;top:50px;z-index:500;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:1px 8px;font-size:12px;line-height:1.25;text-align:right;pointer-events:none}#clock b{font-weight:400;font-size:16px;color:#ffd36b}
+#bHere{position:absolute;right:8px;top:92px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
 #dpad{position:absolute;right:10px;bottom:12px;width:128px;height:128px;z-index:460;touch-action:none;-webkit-user-select:none;user-select:none}#dpad svg{width:100%;height:100%;display:block}
 #walkbox{position:absolute;left:6px;bottom:28px;z-index:450;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:150px}#walkbox b{font-weight:400;color:#ffd36b;font-size:15px}#walkbox small{display:block;font-size:10px;opacity:.85}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:2px;padding-top:2px;font-size:12px}
 #attr{position:absolute;left:6px;bottom:6px;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
@@ -59,7 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title small{opacity:.7;font-size:13px}
 /* battle */
 #battle{background:var(--deep)}
-.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(var(--deep2) 0 62%,#2c6a3f 62%);border-bottom:3px solid var(--line);padding-top:env(safe-area-inset-top)}
+.stage{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(var(--deep2) 0 62%,#2c6a3f 62%);border-bottom:3px solid var(--line);padding-top:env(safe-area-inset-top)}
 .foes{display:flex;gap:6px;justify-content:center;align-items:flex-end;width:100%;padding:0 8px}
 .foe{flex:1;max-width:190px;text-align:center;border:2px solid transparent;border-radius:8px;padding:4px 2px;transition:opacity .4s}
 .foe .fn{font-size:15px;line-height:1.2}.foe .fn small{font-size:11px;margin-left:3px;opacity:.8}
@@ -72,13 +73,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage.shake{animation:shake .3s}
 @keyframes shake{30%{transform:translate(5px,3px)}70%{transform:translate(-5px,-2px)}}
 .box{margin:8px;background:#071f1e;border:3px solid var(--paper);border-radius:6px;padding:10px 12px}
-#blog{height:96px;overflow:hidden;font-size:16px;display:flex;flex-direction:column;justify-content:flex-end}
+#blog{height:100px;flex:none;overflow:hidden;font-size:15px;line-height:23px;display:flex;flex-direction:column;justify-content:flex-end}#blog div{flex:none;overflow-wrap:anywhere}#blog{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
 #blog div{animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 #cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-#cmds{max-height:42vh;overflow-y:auto}#cmds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cmds{height:min(40vh,236px);flex:none;overflow-y:auto;align-content:start}#cmds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cmdh{grid-column:1/-1;font-size:13px;opacity:.8;padding-top:4px}
-#bpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 8px 0;font-size:13px;line-height:1.35}#bpl .pm{background:#071f1e;border:2px solid #2e6966;border-radius:5px;padding:4px 6px}#bpl .pm.cur{border-color:var(--accent)}#bpl .pm.down{opacity:.5}#bpl b{font-weight:400;font-size:15px}#bpl .st{color:#ffd36b}
+#bpl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 8px 0;font-size:13px;line-height:1.35}#bpl .pm{height:62px;overflow:hidden;background:#071f1e;border:2px solid #2e6966;border-radius:5px;padding:4px 6px}#bpl .pm.cur{border-color:var(--accent)}#bpl .pm.down{opacity:.5}#bpl b{font-weight:400;font-size:15px}#bpl .st{color:#ffd36b}
 .stage.combo{animation:flash .5s}@keyframes flash{30%{background:#fff8d8}}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.chip{display:flex;flex-direction:column;align-items:center;background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:4px;font-size:13px;line-height:1.2;min-height:44px}.chip small{display:block;font-size:11px;opacity:.7}.chip[aria-pressed=true]{border-color:var(--accent);background:#174f4d}
 .cmd{min-height:50px;background:var(--deep2);border:2px solid var(--paper);border-radius:5px;font-size:17px;text-align:left;padding:6px 12px}
@@ -133,6 +134,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
     <div id="gpsq" hidden></div>
     <div id="toast"></div>
     <button class="btn" id="bSet" aria-label="設定">⚙ 設定</button>
+    <div id="clock" aria-live="off"></div>
     <button class="btn" id="bHere" hidden>現在地へ</button>
     <div id="walkbox" aria-live="polite"></div>
     <div id="dpad" aria-label="十字キー"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="rgba(15,59,58,.35)" stroke="rgba(243,233,210,.7)" stroke-width="3"/><g fill="rgba(243,233,210,.85)"><path d="M60 12 L72 30 H48z"/><path d="M60 108 L72 90 H48z"/><path d="M12 60 L30 48 V72z"/><path d="M108 60 L90 48 V72z"/></g><circle id="dknob" cx="60" cy="60" r="18" fill="rgba(243,233,210,.55)" stroke="rgba(43,42,30,.6)" stroke-width="2"/></svg></div>
@@ -696,6 +698,16 @@ const spawns=[];let center=null;const trail=[]; // 仲間がたどる足あと
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 /* 朝 5〜10時、昼 10〜17時、夜 17〜5時（この端末の時刻）。「つよさ」の画面で固定もできる */
 const PH={morning:'朝',day:'昼',night:'夜'};
+// フィールドの時計：いまの時刻と、次の時間帯までの のこり時間
+function clockTxt(){
+  const d=new Date(),hh=d.getHours(),mm=d.getMinutes(),now=`${hh}:${String(mm).padStart(2,'0')}`,ph=phase();
+  if(S.tmode&&S.tmode!=='auto')return `<b>${now}</b><br>${PH[ph]}に固定中`;
+  const nx=ph==='morning'?[10,'昼']:ph==='day'?[17,'夜']:[5,'朝'];
+  let left=(nx[0]*60-(hh*60+mm)+1440)%1440||1440;
+  return `<b>${now}</b> ${PH[ph]}<br>${nx[1]}まで ${Math.floor(left/60)}時間${String(left%60).padStart(2,'0')}分`;
+}
+function clockTick(){const e=document.getElementById('clock');if(e)e.innerHTML=clockTxt()}
+setInterval(clockTick,15000);
 function phase(){const o=S.tmode;if(o&&o!=='auto')return o;const h=new Date().getHours();return h>=5&&h<10?'morning':h>=10&&h<17?'day':'night'}
 const PAL={
   morning:{city:'#b8b0c4',sky:['#86b9e6','#ffd9ad'],haze:'255,222,186',ridge:['#b9a9c9','#7fa878'],cloud:'rgba(255,236,220,.9)',tint:'rgba(255,170,90,.13)',dark:0},
@@ -706,7 +718,7 @@ const okNow=m=>!m.rare&&(m.t?m.t===phase():true);
 const wNow=m=>m.t?m.w:phase()==='night'?m.w*.6:m.w; // 夜は夜のモンスターが中心で、共通モンスターは少し
 function pickMon(){const L=MONS.filter(okNow);let t=L.reduce((s,m)=>s+wNow(m),0)*Math.random();for(const m of L){if((t-=wNow(m))<0)return m}return L[0]}
 const ELITE={morning:['iwainoshi','homura','ishikure','soratokage'],day:['iwainoshi','homura','ishikure','soratokage'],night:['tsukiookami','doronuma','honekaburi','yomifukurou','kageboushi']};
-const RARE_P=.025;
+const RARE_P=.018;
 function addSpawn(){
   for(let k=0;k<8;k++){
     const a=Math.random()*Math.PI*2,d=rnd(35,170),x=me.x+Math.cos(a)*d,y=me.y+Math.sin(a)*d;
@@ -716,7 +728,7 @@ function addSpawn(){
     // 希少モンスター：野原に出ているのは同時に1体まで。7体のうち1体が入れかわるたびに約2.5%
     if(!spawns.some(s=>s.m.rare)&&Math.random()<RARE_P){const R=MONS.filter(m=>m.rare&&avg>=m.minLv);let t=R.reduce((a,m)=>a+m.rw,0)*Math.random(),m=R[0];for(const r of R)if((t-=r.rw)<0){m=r;break}
       spawns.push({m,lv:avg,x,y,ph:Math.random()*6});return}
-    if(!spawns.some(s=>s.elite)&&Math.random()<(phase()==='night'?.06:.03)){const EL_=ELITE[phase()],eid=EL_[rnd(0,EL_.length-1)],m=MONS.find(x=>x.id===eid);spawns.push({m,lv:avg+rnd(6,9),elite:1,x,y,ph:Math.random()*6});return}
+    if(!spawns.some(s=>s.elite)&&Math.random()<(phase()==='night'?.045:.022)){const EL_=ELITE[phase()],eid=EL_[rnd(0,EL_.length-1)],m=MONS.find(x=>x.id===eid);spawns.push({m,lv:avg+rnd(6,9),elite:1,x,y,ph:Math.random()*6});return}
     spawns.push({m:pickMon(),lv:Math.max(1,avg+rnd(-1,1)),x,y,ph:Math.random()*6});return;
   }
 }
@@ -824,7 +836,7 @@ function refill(){
     lastPh=ph;spawns.length=0;center={...me};
   }
   if(!center||dist(center,me)>120){center={...me};for(let i=spawns.length-1;i>=0;i--)if(dist(spawns[i],me)>260)spawns.splice(i,1)}
-  while(spawns.length<7)addSpawn();
+  while(spawns.length<10)addSpawn();
 }
 // add: GPSで数えた距離(m)。デモでは省略し、足あとの間かくで数える
 function moved(np,add){
@@ -1070,7 +1082,7 @@ function loop(t){
 function begin(m){
   mode=m;$('title').classList.remove('on');
   $('mode').textContent=m==='gps'?'GPS':'デモ歩行（地面をタップ）';
-  resize();refill();hud();roadBadge();requestAnimationFrame(loop);
+  resize();refill();hud();roadBadge();clockTick();requestAnimationFrame(loop);
   if(S.autoLast&&!S.autoLast.seen&&!S.auto)setTimeout(askRun,800);
 }
 $('bDemo').onclick=()=>begin('demo');
@@ -1119,7 +1131,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ===== バトル（モンスターは1〜3体。仲間が1人ずつ行動し、最後にモンスター全員が動く） ===== */
 let B=null;
 const blog=t=>{const e=$('blog'),d=document.createElement('div');d.textContent=t;e.append(d);while(e.children.length>4)e.firstChild.remove()};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const MSGK={slow:1.6,normal:1,fast:.5};const spd=()=>MSGK[S.msgSpeed]||1; // メッセージの速さ（設定で変える）
+const wait=ms=>new Promise(r=>setTimeout(r,ms*spd()));
 function gear(m){const r=new Set,g=new Set;let el=null;for(const s in m.eq){const it=itemAt(m.eq[s]);if(!it)continue;const d=ITEMS[it.k];(d.res||[]).forEach(x=>r.add(x));(d.guard||[]).forEach(x=>g.add(x));if(s==='weapon')el=d.el||null}return {res:r,guard:g,el}}
 function bst(m){const s=statsOf(m);if(B?.pb.atkup)s.atk=Math.round(s.atk*1.3);if(B?.pb.defup)s.def=Math.round(s.def*1.4);return s}
 const edef=f=>f.st.def*(f.es.defdown?.6:1);
@@ -1451,8 +1464,8 @@ function autoField(t){
 function autoSched(v){
   clearTimeout(autoT);
   if(!S.auto||!$('battle').classList.contains('on'))return;
-  if(v==='main'&&B.cur&&!B.busy)autoT=setTimeout(()=>{if(S.auto&&B.cur&&!B.busy)autoAct()},650);
-  else if(v==='end')autoT=setTimeout(()=>{if(!S.auto)return;const n=document.querySelector('#cmds [data-a=dnext]');act(n&&B.won?'dnext':'end')},1600);
+  if(v==='main'&&B.cur&&!B.busy)autoT=setTimeout(()=>{if(S.auto&&B.cur&&!B.busy)autoAct()},650*spd());
+  else if(v==='end')autoT=setTimeout(()=>{if(!S.auto)return;const n=document.querySelector('#cmds [data-a=dnext]');act(n&&B.won?'dnext':'end')},1600*spd());
 }
 function autoPlan(){
   const m=B.cur,up=foesUp(),down=party().filter(x=>x.hp<=0);
@@ -1533,7 +1546,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/24 23:05'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 00:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -1571,6 +1584,7 @@ function settings(pb){
       <h2>時間帯（いまは${PH[phase()]}）</h2><div class="shops">${['auto','morning','day','night'].map(k=>`<button class="btn" data-tm="${k}" aria-pressed="${(S.tmode||'auto')===k}">${k==='auto'?'時計どおり':PH[k]}</button>`).join('')}</div><p><small>ふだんは iPhoneの時計で 朝5〜10時・昼10〜17時・夜17〜5時に変わります。夜はアンデッドやゴースト、夜行性のモンスターが中心になります。強敵は朝・昼・夜のどれでも ときどき出ます。</small></p>
       <h2>実在の地名・建物</h2><div class="shops">${[[true,'取り寄せる'],[false,'取り寄せない']].map(([v,t])=>`<button class="btn" data-an="${v}" aria-pressed="${(S.anno!==false)===v}">${t}</button>`).join('')}</div><p><small>GPSで遊ぶとき、国土地理院の地図サービスから まわりの地名や駅・神社などを取り寄せ、看板で出します。送るのは 約1km四方の区画の番号だけで、正確な現在地は送りません。取ったものは この端末に保存します。川崎〜市川の沿線のおもな場所は、取り寄せなくても出ます。位置はおおよそです。</small></p>
       <h2>画面の操作でも動く（GPSのとき）</h2><div class="shops">${[[true,'動けるようにする'],[false,'歩いたときだけ動く']].map(([v,t])=>`<button class="btn" data-fm="${v}" aria-pressed="${S.freeMove===v}">${t}</button>`).join('')}</div><p><small>オンにすると、実際に歩いていないときも 地面をタップして動けます。画面の操作で動いた分は、歩いた距離にも一本道の進み具合にも 加算されません。</small></p>
+      <h2>バトルの メッセージの速さ</h2><div class="shops">${[['slow','おそい'],['normal','ふつう'],['fast','はやい']].map(([k,t])=>`<button class="btn" data-ms="${k}" aria-pressed="${(S.msgSpeed||'normal')===k}">${t}</button>`).join('')}</div><p><small>オートの戦闘にも 効きます。はじめは「ふつう」です。</small></p>
       <h2>全滅したときの お金</h2><div class="shops">${[['half','半分'],['p80','8割のこる'],['none','へらない']].map(([k,t])=>`<button class="btn" data-lm="${k}" aria-pressed="${S.lossMode===k}">${t}</button>`).join('')}</div><p><small>「半分」にすると、モンスターから もらえるお金が 10% ふえます。はじめは「8割のこる」です。</small></p>
     </div>
     ${S.autoLast?`<div class="card"><h3><span>前回のオートの結果</span></h3><p><small>${stamp(S.autoLast.t0)} から。戦闘 ${S.autoLast.battles}回</small></p><button class="btn" id="bRun">結果を見る</button></div>`:''}
@@ -1587,9 +1601,10 @@ function settings(pb){
     restart(o);save();toast('読み込みました');settings(pb);
   };
   pb.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{S.anno=b.dataset.an==='true';lmDirty=true;hud();settings(pb)});
+  pb.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{S.msgSpeed=b.dataset.ms;save();settings(pb)});
   pb.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{S.lossMode=b.dataset.lm;hud();settings(pb)});
   pb.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{S.freeMove=b.dataset.fm==='true';if(!S.freeMove&&(off.x||off.y))backHere();hud();settings(pb)});
-  pb.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.tmode=b.dataset.tm;refill();hud();settings(pb)});
+  pb.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.tmode=b.dataset.tm;refill();hud();clockTick();settings(pb)});
   if($('bRun'))$('bRun').onclick=()=>{$('panel').classList.remove('on');showRun()};
   $('bReset').onclick=e=>{if(e.target.dataset.c){restart(null);save();toast('最初からに もどしました');settings(pb)}else{e.target.dataset.c=1;e.target.textContent='もう一度押すと すべて消えます'}};
 }
