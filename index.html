@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #clock{position:absolute;right:8px;top:62px;z-index:500;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:1px 8px;font-size:12px;line-height:1.25;text-align:right;pointer-events:none}#clock b{font-weight:400;font-size:16px;color:#ffd36b}
 #bHere{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:500;min-height:36px;font-size:13px;padding:2px 10px}#bSet{position:absolute;right:8px;top:8px;z-index:500;min-height:46px;font-size:18px;font-weight:700;padding:4px 16px;background:#ffb02e;color:#2b1a05;border:3px solid #fff3d6;box-shadow:0 2px 0 #7a4a00,0 0 10px rgba(255,176,46,.55)}#panel .sethead{display:none;margin:0;flex:1;align-self:center;font-size:18px}#panel.setmode .tabs{display:none}#panel.setmode .sethead{display:block}#pbody .row2{display:flex;gap:8px;flex-wrap:wrap}#pbody .row2 .btn{flex:1;min-width:140px}#pbody textarea{width:100%;margin:6px 0;font:12px monospace;background:#071f1e;color:var(--paper);border:2px solid #2e6966;border-radius:4px;padding:6px}
 #dpad{position:absolute;right:10px;bottom:12px;width:128px;height:128px;z-index:460;touch-action:none;-webkit-user-select:none;user-select:none}#dpad svg{width:100%;height:100%;display:block}
-#walkbox{position:absolute;left:6px;bottom:28px;z-index:450;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:150px}#walkbox b{font-weight:400;color:#ffd36b;font-size:15px}#walkbox small{display:block;font-size:10px;opacity:.85}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:2px;padding-top:2px;font-size:12px}
+#walkbox{position:absolute;left:6px;bottom:28px;z-index:450;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:150px}#walkbox b{font-weight:400;color:#ffd36b;font-size:15px}#walkbox small{display:block;font-size:10px;opacity:.85}#walkbox small.inn{font-size:12px;opacity:1;color:#ffc9a8}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:2px;padding-top:2px;font-size:12px}
 #attr{position:absolute;left:6px;bottom:6px;white-space:nowrap;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:600;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:4px;padding:6px 12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
@@ -68,6 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .foe .ebar{width:90%;margin:4px auto 6px}.foe svg{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto}
 .foe.boss{max-width:230px;flex:1.6}.foe.boss svg{max-width:210px}@supports (height:1cqh){.foe svg,.foe.boss svg{max-height:calc(100cqh - 64px);width:auto;max-width:100%}}
 .rstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.rstats div{background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:4px 8px;font-size:13px}.rstats b{display:block;font-weight:400;font-size:18px;color:#ffd36b}.rstats small{display:block;font-size:11px;opacity:.8}.rmon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:40vh;overflow:auto}.rk{background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:2px;text-align:center;font-size:11px;line-height:1.2}.rk.rare{border-color:#e8e2cf}.rk svg{width:100%;max-width:56px;aspect-ratio:1;display:block;margin:0 auto}.rk b{display:block;font-weight:400;color:#ffd36b;font-size:14px}
+#skname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:7;max-width:calc(100% - 170px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,18,30,.88);border:2px solid #ffd36b;border-radius:8px;padding:3px 14px;font-size:18px;color:#fff;opacity:0;pointer-events:none}#skname.on{animation:skn 1.5s ease-out forwards}@keyframes skn{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}@media (max-width:360px){#skname{font-size:14px;padding:3px 8px;max-width:calc(100% - 156px)}}
 .foe,#bpl .pm{position:relative}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
 .fx .sl{stroke-dasharray:120;stroke-dashoffset:120;animation:fxsl .32s ease-out forwards}@keyframes fxsl{to{stroke-dashoffset:0}}
 .fx .pop{transform-origin:50px 50px;transform-box:view-box;animation:fxpop .55s ease-out forwards}@keyframes fxpop{0%{transform:scale(.2);opacity:1}70%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
@@ -192,7 +193,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 <section class="ov" id="battle">
   <div class="stage" id="stage">
-    <div class="foes" id="foes"></div>
+    <div class="foes" id="foes"></div><div id="skname"></div>
     <button class="btn" id="bAutoB" aria-pressed="false">オート</button>
   </div>
   <div id="bpl"></div>
@@ -718,6 +719,8 @@ const PX=.42; // フィールドの絵のドットの細かさ
 const OL='stroke="#2b2a1e" stroke-width="2.5" stroke-linejoin="round"';
 const house=(roof,win='#9fd8f5')=>`<g ${OL}><rect x="70" y="14" width="10" height="22" fill="#b5654a"/><rect x="14" y="48" width="72" height="46" fill="#f6ecd2"/><path d="M4 52 L50 12 L96 52z" fill="${roof}"/><rect x="42" y="66" width="16" height="28" fill="#8a5a3a"/><rect x="21" y="60" width="14" height="13" fill="${win}"/><rect x="65" y="60" width="14" height="13" fill="${win}"/></g><path d="M50 18 L88 51" stroke="rgba(255,255,255,.35)" stroke-width="4"/>`;
 const LIT='#ffd36b';
+const innSvg=win=>`<g stroke="#2b2a1e" stroke-width="3" stroke-linejoin="round"><rect x="10" y="44" width="80" height="52" fill="#f0e2c0"/><path d="M2 48 L50 12 L98 48z" fill="#7a4fa0"/><rect x="62" y="16" width="9" height="20" fill="#8a5a3a"/><rect x="40" y="66" width="20" height="30" fill="#8a5a3a"/><rect x="16" y="56" width="17" height="15" fill="${win}"/><rect x="67" y="56" width="17" height="15" fill="${win}"/><rect x="28" y="26" width="44" height="20" rx="3" fill="#ffe9a8"/></g><path d="M45 29 a8 8 0 1 0 8 13 a6.5 6.5 0 1 1 -8 -13z" fill="#e0a020"/><circle cx="60" cy="33" r="1.8" fill="#e0a020"/><circle cx="36" cy="38" r="1.5" fill="#e0a020"/><path d="M12 84 h16 M72 84 h16" stroke="#c9b48a" stroke-width="3"/>`;
+
 const shopB=(aw,win)=>`<g ${OL}><rect x="6" y="20" width="88" height="74" fill="#efe4cc"/><rect x="2" y="12" width="96" height="12" fill="#6b5a4a"/><path d="M4 40 L96 40 L92 52 L8 52z" fill="${aw}"/><path d="M20 40 L18 52 M36 40 L35 52 M52 40 L52 52 M68 40 L69 52 M84 40 L86 52" stroke="#fff" stroke-width="5"/><rect x="12" y="58" width="34" height="28" fill="${win}"/><rect x="56" y="58" width="30" height="36" fill="#7a5a3a"/><rect x="14" y="26" width="20" height="10" fill="${win}"/><rect x="40" y="26" width="20" height="10" fill="${win}"/><rect x="66" y="26" width="20" height="10" fill="${win}"/></g>`;
 const apt=(wall,win)=>{let w='';for(let r=0;r<5;r++)for(let c=0;c<3;c++)w+=`<rect x="${14+c*26}" y="${14+r*26}" width="16" height="14" fill="${(r*3+c)%4===1&&win!==LIT?'#7fb8d8':win}"/>`;return `<g ${OL}><rect x="6" y="4" width="88" height="152" fill="${wall}"/>${w}<rect x="40" y="136" width="20" height="20" fill="#5a4a3a"/></g><rect x="6" y="4" width="10" height="152" fill="rgba(0,0,0,.12)"/>`};
 const peak=(a,b,c)=>`<g stroke="#2b2a1e" stroke-width="3" stroke-linejoin="round"><path d="M4 92 L52 8 L100 92z" fill="${a}"/><path d="M52 8 L100 92 L58 92 L60 50z" fill="${b}"/></g><path d="M52 8 L40 30 L46 28 L52 36 L58 26 L64 30z" fill="${c}"/><path d="M30 60 L40 52 M70 58 L78 66 M22 80 L30 72 M60 70 L66 80" stroke="#2b2a1e" stroke-width="2.5"/>`;
@@ -747,6 +750,7 @@ const PROPS={
   house1:{w:10,h:10,c:bake(house('#3d7bd9'),'0 0 100 100',100,100,PX),bld:1},
   house2:{w:10,h:10,c:bake(house('#4aa35a'),'0 0 100 100',100,100,PX),bld:1}
 };
+const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(LIT),'0 0 100 100',100,100,PX)};
 const MIMG={};for(const m of MONS)MIMG[m.id]=bake(sprite(m),'0 0 100 100',100,100,.4);
 const OPAL=['#7fd6c8','#c89be8','#f3a6a0','#a8d878'].map(c=>bake(sprite({shape:'cham',c}),'0 0 100 100',100,100,.4));
 const WEAPON={sword:'<path d="M46 30 L52 4" stroke="#e8eef2" stroke-width="4"/><path d="M42 30 L52 32" stroke="#c9a03a" stroke-width="4"/>',staff:'<path d="M48 64 L50 6" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#8fe3ff"/>',mace:'<path d="M48 60 L50 18" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="14" r="7" fill="#c9cfd4"/>',bow:'<path d="M46 8 Q60 32 46 56" stroke="#8a5a3a" stroke-width="4" fill="none"/><path d="M46 8 L46 56" stroke="#eee" stroke-width="1.5"/>'};
@@ -834,7 +838,7 @@ const LMB=[ // [名前, 種類, 緯度, 経度]（おおよその位置）
  ['亀戸天神社','社',35.7030,139.8229],['亀戸駅','駅',35.6973,139.8264],['大島小松川公園','園',35.6889,139.8486],
  ['小岩駅','駅',35.7331,139.8823],['市川橋','道',35.7330,139.9005],['市川駅','駅',35.7290,139.9076]
 ];
-const LMC={駅:'#2f8f5b',社:'#d0473a',寺:'#7a5aa8',園:'#3f9a3a',校:'#3a6fb0',役:'#5a6470',塔:'#e07a2e',建:'#8a6a4a',道:'#6b7d3a',川:'#2f78c4',地:'#3b3b3b'};
+const LMC={宿:'#c4572a',駅:'#2f8f5b',社:'#d0473a',寺:'#7a5aa8',園:'#3f9a3a',校:'#3a6fb0',役:'#5a6470',塔:'#e07a2e',建:'#8a6a4a',道:'#6b7d3a',川:'#2f78c4',地:'#3b3b3b'};
 function lmCat(t){
   return /駅$/.test(t)?'駅':/(神社|大社|宮|稲荷)$/.test(t)?'社':/(寺|院|大師|堂)$/.test(t)?'寺':/(公園|庭園|緑地|霊園)$/.test(t)?'園':
     /(学校|大学|高校|中学校|小学校|学園)$/.test(t)?'校':/(役所|区役所|市役所|庁|署|郵便局)$/.test(t)?'役':/(タワー|ツリー)$/.test(t)?'塔':
@@ -883,6 +887,40 @@ function annoNeed(){
   }
 }
 let lmCache=[],lmAt=null,lmDirty=true;
+// 12-25 NAKAI: 500mごとに宿屋（HP・MP全回復）。緯度経度の500mます目に1けん、場所はます目ごとに決まる（端末の中で計算）
+const INN_D=500;let INNS=[];
+function innsAround(){
+  const ll=toLL(me),dla=INN_D/111320,dln=INN_D/(111320*Math.cos(35.6*Math.PI/180)),a0=Math.floor(ll.lat/dla),b0=Math.floor(ll.lng/dln),out=[];
+  for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++){
+    const lat=(a+.3+hash(a,b+911)*.4)*dla,lng=(b+.3+hash(b+37,a)*.4)*dln;let q=toXY({lat,lng});
+    const T1=rdOn()?tilesNear(q.x-1,q.y-1,q.x+1,q.y+1):null;
+    if(T1&&T1.length){ // 実際の道路があるところ：いちばん近い道（高速道路はのぞく）の ふちから3mの所へ。水の上はさける。近くに道がなければ 宿屋は出さない
+      const T=tilesNear(q.x-150,q.y-150,q.x+150,q.y+150)||T1;let best=null,bd=150;
+      for(const t of T)for(const g of t.seg){if(g[4]>=6)continue;const d=segD(q.x,q.y,g);if(d>=bd)continue;
+        const dx=g[2]-g[0],dy=g[3]-g[1],l=Math.hypot(dx,dy)||1;let u=((q.x-g[0])*dx+(q.y-g[1])*dy)/(l*l);u=Math.min(1,Math.max(0,u));
+        const cx_=g[0]+dx*u,cy_=g[1]+dy*u,nx=-dy/l,ny=dx/l,sd=Math.sign((q.x-cx_)*nx+(q.y-cy_)*ny)||1;
+        for(const sg of [sd,-sd]){const x=cx_+nx*sg*(g[4]+3),y=cy_+ny*sg*(g[4]+3);
+          if(T.some(t2=>t2.wat.some(w=>inPoly(x,y,w))||t2.riv.some(r=>segD(x,y,r)<8)))continue;
+          if(T.some(t2=>t2.seg.some(h=>h[4]>=6&&segD(x,y,h)<h[4]+2)))continue;best={x,y};bd=d;break}}
+      if(!best)continue;q=best;
+    }else{ // 自動の地形では 道のそばの 水でない所へ
+      let best=null;for(let r=0;r<=60&&!best;r+=6)for(let k=0;k<12&&!best;k++){const x=q.x+Math.cos(k*.5236)*r,y=q.y+Math.sin(k*.5236)*r,rd=roadD(x,y);if(rd>6&&rd<11&&fbm(x/55,y/55)>=.36&&!(mtnN(x,y)>.64&&townN(x,y)<=.55))best={x,y}}
+      if(best)q=best}
+    const l2=toLL(q);out.push({n:'宿屋',c:'宿',inn:a+'_'+b,lat:l2.lat,lng:l2.lng,x:q.x,y:q.y,d:dist(q,me)});
+  }
+  return out.sort((p,q)=>p.d-q.d);
+}
+function innNear(){return INNS.length?INNS.reduce((p,q)=>dist(q,me)<dist(p,me)?q:p):null}
+let innHere=null;
+function innCheck(){
+  const o=innNear();if(!o)return;const d=dist(o,me);
+  if(innHere===o.inn){if(d>60)innHere=null;return}
+  if(d>22||$('battle').classList.contains('on'))return;
+  innHere=o.inn;const cost=10*party().length;
+  if(S.auto){const need=party().some(m=>{const st=statsOf(m);return m.hp<st.hp*.7||m.mp<st.mp*.5});
+    if(need&&S.gold>=cost)inn();else toast('宿屋を 通りすぎた（オート中）');return}
+  dialog('宿屋に着いた',`<p>${cost} G で 泊まると、HPとMPが 全回復します。<br><small>いまの所持金 ${S.gold} G</small></p>`,[{id:'inn',t:`泊まる（${cost} G）`,hot:1,fn:inn},{id:'x',t:'泊まらない'}]);
+}
 // 近くの看板（多くても18こ）
 function landmarks(){
   if(!lmDirty&&lmAt&&dist(lmAt,me)<40)return lmCache;
@@ -893,19 +931,20 @@ function landmarks(){
   const list=[];
   for(const o of out){const q=toXY(o),d=dist(q,me);if(d>MAXD+40)continue;
     const key=o.n;if(names.has(key))continue;names.add(key);list.push({...o,x:q.x,y:q.y,d})}
-  list.sort((a,b)=>a.d-b.d);lmCache=list.slice(0,18);
+  list.sort((a,b)=>a.d-b.d);INNS=innsAround();lmCache=[...list.slice(0,18),...INNS.filter(o=>o.d<MAXD+40)];
   attrUpd();
   return lmCache;
 }
 const lmSeen=new Set;
 function attrUpd(){const a=lmCache.some(o=>o.g),r=MM.real;const e=$('attr');e.hidden=!a&&!r;e.textContent=r?'出典：国土地理院（地理院タイル）を加工':'地名の一部：国土地理院（地理院タイル 注記）を加工'}
-function lmNear(){for(const o of lmCache)if(!lmSeen.has(o.n)&&dist(o,me)<25){lmSeen.add(o.n);toast(`「${o.n}」の そばに来た`);break}}
+function lmNear(){for(const o of lmCache)if(!o.inn&&!lmSeen.has(o.n)&&dist(o,me)<25){lmSeen.add(o.n);toast(`「${o.n}」の そばに来た`);break}}
 function drawSign(o,sx,sy,k,t){
   const col=LMC[o.c]||LMC.地;
   if(o.c==='社'){ // 鳥居
     const w=3.2*k,h=3.4*k,x=sx+2.4*k;cx.fillStyle='#d0473a';cx.fillRect(x-w/2,sy-h,w*.14,h);cx.fillRect(x+w/2-w*.14,sy-h,w*.14,h);
     cx.fillRect(x-w*.65,sy-h-.35*k,w*1.3,.35*k);cx.fillRect(x-w*.5,sy-h*.78,w,.25*k);
   }else if(o.c==='塔'){const w=1.6*k,h=9*k,x=sx+2.6*k;cx.fillStyle=o.n.includes('ツリー')?'#d8e2ee':'#e05a2e';cx.beginPath();cx.moveTo(x-w,sy);cx.lineTo(x-w*.12,sy-h);cx.lineTo(x+w*.12,sy-h);cx.lineTo(x+w,sy);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-w*.5,sy-h*.55,w,.4*k)}
+  else if(o.c==='宿'){const w=11*k,img=PAL[phase()].dark?INNIMG.n:INNIMG.d;cx.drawImage(img,sx+.6*k,sy-w,w,w)}
   else if(o.c==='駅'){const w=4.4*k,h=2.6*k,x=sx+3*k;cx.fillStyle='#e8e2cf';cx.fillRect(x-w/2,sy-h,w,h);cx.fillStyle='#2f8f5b';cx.fillRect(x-w*.6,sy-h-.5*k,w*1.2,.6*k);cx.fillStyle='#5a7a9a';cx.fillRect(x-w*.35,sy-h*.7,w*.7,h*.35)}
   // 看板
   const ph=2.6*k,fs=Math.max(10,Math.min(22,1.25*k)),tw=(cx.font=`${fs}px "DotGothic16",sans-serif`,cx.measureText(o.n).width),bw=tw+fs*1.9,bh=fs*1.55,top=sy-ph-bh;
@@ -917,7 +956,7 @@ function drawSign(o,sx,sy,k,t){
 }
 let lastPh=null;
 function refill(){
-  annoNeed();rdNeed();lmNear();destCheck();
+  annoNeed();rdNeed();lmNear();innCheck();destCheck();
   const ph=phase();
   if(ph!==lastPh){ // 時間帯が変わったら、その時間に出ないモンスターは帰っていく
     if(lastPh&&mode)toast(ph==='night'?'夜になった… 強いモンスターに 気をつけて':ph==='morning'?'朝になった':'昼になった');
@@ -941,7 +980,9 @@ function moved(np,add){
   if(d>0){
     S.dist+=d;if(add!==undefined)walkAdd(d);advanceRoad(d);
     const before=Math.floor((S.dist-d)/10),after=Math.floor(S.dist/10);
-    if(after>before)for(const m of party()){const st=statsOf(m);m.hp=Math.min(st.hp,m.hp+(after-before));if(after%3===0)m.mp=Math.min(st.mp,m.mp+1)}
+    if(after>before)for(const m of party()){const st=statsOf(m),n=after-before; // 12-25 NAKAI: 歩くと少しずつ回復（100mで HP10%・MP6%）
+      m._rh=(m._rh||0)+st.hp*.01*n;m._rm=(m._rm||0)+st.mp*.006*n;const ah=Math.floor(m._rh),am=Math.floor(m._rm);m._rh-=ah;m._rm-=am;
+      m.hp=Math.min(st.hp,m.hp+ah);m.mp=Math.min(st.mp,m.mp+am)}
     hud();
   }
   refill();
@@ -1073,7 +1114,7 @@ async function rdLoad(x,y){
       if(!r.ok)throw Error(r.status);
       buf=await r.arrayBuffer();try{cache&&await cache.put(RD_URL(x,y),new Response(buf.slice(0)))}catch(e){}
     }
-    RD.tiles[k]=rdParse(buf,x,y);RD.dirty=true;delete RXY.t[k];for(const [ck,c] of chunks)if(!c.real)chunks.delete(ck);tc=null;
+    RD.tiles[k]=rdParse(buf,x,y);RD.dirty=true;lmDirty=true;delete RXY.t[k];for(const [ck,c] of chunks)if(!c.real)chunks.delete(ck);tc=null;
   }catch(e){RD.fail[k]=(RD.fail[k]||0)+1}
   finally{RD.busy.delete(k)}
 }
@@ -1126,7 +1167,7 @@ function drawMini(t){
   const px=(me.x-MM.at.x)/MM.S,py=-(me.y-MM.at.y)/MM.S;g.drawImage(MM.c,-n/2-px,-n/2-py,n,n);
   const P2=(x,y)=>[(x-me.x)/MM.S,-(y-me.y)/MM.S];
   if(PAL[phase()].dark){g.fillStyle='rgba(8,16,52,.4)';g.fillRect(-n,-n,n*2,n*2)}
-  for(const o of lmCache){const [a,b]=P2(o.x,o.y);g.fillStyle=LMC[o.c]||LMC.地;g.fillRect(a-1.6,b-1.6,3.2,3.2)}
+  for(const o of lmCache){const [a,b]=P2(o.x,o.y);if(o.inn){g.fillStyle='#fff';g.fillRect(a-3,b-3,6,6);g.fillStyle=LMC.宿;g.fillRect(a-2.2,b-2.2,4.4,4.4);continue}g.fillStyle=LMC[o.c]||LMC.地;g.fillRect(a-1.6,b-1.6,3.2,3.2)}
   for(const s of spawns){const [a,b]=P2(s.x,s.y);g.fillStyle=s.elite?'#ff3a3a':s.m.rare?'#ffffff':'#ff9a3a';g.beginPath();g.arc(a,b,s.elite||s.m.rare?1.8:1.3,0,7);g.fill()}
   const dv=destView();
   if(dv){let [a,b]=P2(dv.q.x,dv.q.y);const r=Math.hypot(a,b),lim=30;if(r>lim){a*=lim/r;b*=lim/r}
@@ -1140,19 +1181,20 @@ function drawMini(t){
   const na=-heading;g.fillStyle='#ff6b4a';g.font='bold 10px sans-serif';g.fillText('北',Wm/2+Math.sin(na)*46,Wm/2-Math.cos(na)*46);
 }
 /* --- 目的地：一本道の次の場所、またはナビマップからえらんだ場所 --- */
-function destNow(){if(S.dest)return S.dest;const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();return {n:b.name,lat:b.lat,lng:b.lng,road:1}}return null}
+function destNow(){if(S.dest){if(S.dest.inn){const q=INNS.find(x=>x.inn===S.dest.inn);if(q){S.dest.lat=q.lat;S.dest.lng=q.lng}}return S.dest}const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();return {n:b.name,lat:b.lat,lng:b.lng,road:1}}return null}
 function destView(){const d=destNow();if(!d)return null;const q=toXY(d),dx=q.x-me.x,dy=q.y-me.y;return {d,q,dist:Math.hypot(dx,dy),brg:Math.atan2(dx,dy)}}
 function destCheck(){const v=destView();if(v&&S.dest&&v.dist<30){toast(`目的地「${S.dest.n}」に 着いた！`);S.dest=null;save()}}
 function pickDest(){
   const here=toLL(me),seen=new Set,list=[];
-  const add=(n,lat,lng,tag)=>{if(seen.has(n))return;const q=toXY({lat,lng}),d=dist(q,me);if(d<40)return;seen.add(n);list.push({n,lat,lng,d,tag})};
+  const add=(n,lat,lng,tag,inn)=>{if(seen.has(n))return;const q=toXY({lat,lng}),d=dist(q,me);if(d<40)return;seen.add(n);list.push({n,lat,lng,d,tag,inn})};
   const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();add(b.name,b.lat,b.lng,'一本道の次')}
-  [...lmCache].sort((a,b)=>a.d-b.d).slice(0,5).forEach(o=>add(o.n,o.lat,o.lng,'近く'));
+  {const o=innNear();if(o)add('宿屋',o.lat,o.lng,'いちばん近い宿屋',o.inn)}
+  [...lmCache].filter(o=>!o.inn).sort((a,b)=>a.d-b.d).slice(0,5).forEach(o=>add(o.n,o.lat,o.lng,'近く'));
   LMB.map(a=>({n:a[0],lat:a[2],lng:a[3]})).sort((a,b)=>dist(toXY(a),me)-dist(toXY(b),me)).slice(0,4).forEach(o=>add(o.n,o.lat,o.lng,'名所'));
   FAR.forEach(o=>add(o.n,o.lat,o.lng,'名所'));
   const k=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
   dialog('目的地を えらぶ',`<p>えらぶと、景色の中と ナビマップに 方角と距離が出ます。${S.dest?`<br>いまの目的地：<b>${S.dest.n}</b>`:''}</p><p><small>位置は おおよそです。計算は この端末の中だけで行います。</small></p>`,
-    [...list.slice(0,10).map((o,i)=>({id:'d'+i,t:`${o.n}（${o.tag}・${k(o.d)}）`,fn:()=>{S.dest=o.tag==='一本道の次'?null:{n:o.n,lat:o.lat,lng:o.lng};save();toast(`目的地：${o.n}`)}})),
+    [...list.slice(0,10).map((o,i)=>({id:'d'+i,t:`${o.n}（${o.tag}・${k(o.d)}）`,fn:()=>{S.dest=o.tag==='一本道の次'?null:o.inn?{n:o.n,lat:o.lat,lng:o.lng,inn:o.inn}:{n:o.n,lat:o.lat,lng:o.lng};save();toast(`目的地：${o.n}`)}})),
      ...(S.dest?[{id:'clr',t:'目的地を 消す',fn:()=>{S.dest=null;save();toast('目的地を 消しました')}}]:[]),{id:'x',t:'とじる',hot:1}]);
 }
 mcv.addEventListener('click',e=>{e.stopPropagation();if(mode)pickDest()});
@@ -1227,7 +1269,7 @@ function draw(t){
   // 立っているもの（奥から順に）
   const L=[];
   for(let i=Math.floor((me.x-240)/CH);i<=Math.floor((me.x+240)/CH);i++)for(let j=Math.floor((me.y-240)/CH);j<=Math.floor((me.y+240)/CH);j++)
-    for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;const pr=PROPS[o.t],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
+    for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;if(!PROPS[o.t].small&&INNS.some(n=>Math.abs(n.x+6-o.x)<10&&Math.abs(n.y-o.y)<9))continue;const pr=PROPS[o.t],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
   for(const v of farView())if(v.o.n!=='富士山'&&v.d<MAXD+40){const q=toXY(v.o),hh=v.o.n==='東京タワー'?70:110,img=pl.dark?v.o.img.n:v.o.img.d;L.push({x:q.x,y:q.y,p:{w:hh*v.o.ar,h:hh,c:img,bld:1}})}
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   for(const s of spawns)L.push({x:s.x,y:s.y,s});
@@ -1416,7 +1458,7 @@ function startBattle(s){
   const cnt={};foes.forEach(f=>cnt[f.m.name]=(cnt[f.m.name]||0)+1);const seen={};
   foes.forEach(f=>{f.name=cnt[f.m.name]>1?f.m.name+ABC[seen[f.m.name]=(seen[f.m.name]??-1)+1]:f.m.name;if(f.elite)f.name='強敵 '+f.name});
   {const r=AR();if(r)r.battles++}
-  B={mp0:Object.fromEntries(party().map(m=>[m.id,m.mp])),s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null,t0:performance.now()};wantFight=null;
+  B={mp0:Object.fromEntries(party().map(m=>[m.id,m.mp])),hp0:Object.fromEntries(party().map(m=>[m.id,m.hp])),joined:new Set(S.active),s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null,t0:performance.now()};wantFight=null;
   $('stage').classList.toggle('cave',!!s.dg);$('stage').classList.toggle('night',!s.dg&&phase()==='night');$('stage').classList.toggle('morning',!s.dg&&phase()==='morning');
   $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''} ${f.m.rare?'rare':''}" data-f="${i}"><div class="fn">${f.name}<small>Lv${f.lv}${f.m.kd?' '+f.m.kd:''}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100" class="${f.m.shape==='cham'?'opal':''}">${sprite(f.m)}</svg></div>`).join('');
   if(foes.some(f=>f.m.rare))setTimeout(()=>blog('かたくて ほとんど ダメージが通らない。すぐ にげるかも！'),300);
@@ -1429,7 +1471,7 @@ function ebar(){
 }
 function pbar(){
   $('bpl').innerHTML=party().map(m=>{const st=statsOf(m),x=[...Object.keys(B.ps[m.id]||{}),...Object.keys(B.pb)].map(k=>STN[k]).join(' ');
-    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">たおれた</span>':x?` <span class="st">${x}</span>`:''}</div>
+    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">戦闘不能</span>':x?` <span class="st">${x}</span>`:''}</div>
       <div class="gl"><span>HP</span><span class="gv">${m.hp}/${st.hp}</span></div><div class="gb hp ${m.hp/st.hp<.25?'lo':m.hp/st.hp<.5?'mid':''}"><i style="width:${100*Math.max(0,m.hp)/st.hp}%"></i></div>
       <div class="gl"><span>MP</span><span class="gv">${m.mp}/${st.mp}</span></div><div class="gb mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i></div></div>`}).join('');
 }
@@ -1453,12 +1495,14 @@ function cmds(v){
   const c=$('cmds');c.scrollTop=0;c.classList.toggle('two',v==='sk'||v==='it'||v==='tg');
   $('foes').classList.toggle('picking',v==='tg');
   const m=B.cur,head=m?`<div class="cmdh">${nm(m)}（${JOBS[m.job].name}）は どうする？</div>`:'';
-  if(v==='main')c.innerHTML=head+`<button class="cmd" data-a="atk">こうげき</button><button class="cmd" data-a="sk">とくぎ</button><button class="cmd" data-a="it">どうぐ</button><button class="cmd" data-a="def">ぼうぎょ</button><button class="cmd" data-a="run">にげる</button>`;
+  if(v==='main')c.innerHTML=head+`<button class="cmd" data-a="atk">こうげき</button><button class="cmd" data-a="sk">とくぎ</button><button class="cmd" data-a="it">どうぐ</button><button class="cmd" data-a="def">ぼうぎょ</button><button class="cmd" data-a="run">にげる</button><button class="cmd" data-a="sw" ${benchUp().length?'':'disabled'}>交代</button>`;
   else if(v==='it'){const has=Object.keys(CONS).filter(k=>S.bag[k]>0);c.innerHTML=head+`<button class="cmd" data-a="back">もどる</button>`+has.map(k=>`<button class="cmd" data-a="i:${k}" ${CONS[k].revive&&!canRevive()?'disabled':''}>${CONS[k].name}<small>×${S.bag[k]}</small></button>`).join('')+(has.length?'':'<button class="cmd" disabled>なにもない</button>')}
   else if(v==='sk'){
     const cb=Object.keys(COMBOS).map(comboBtn).join('');
     c.innerHTML=head+`<button class="cmd" data-a="back">もどる</button>`+skillsOf(m).map(id=>skBtn(m,id)).join('')+(cb?`<div class="cmdh">合体技</div>`+cb:'');
   }
+  else if(v==='sw')c.innerHTML=`<div class="cmdh">だれを 控えと 交代する？</div><button class="cmd" data-a="back">もどる</button>`+party().map(x=>`<button class="cmd" data-a="so:${x.id}" ${x.id==='hero'?'disabled':''}>${nm(x)}<small>${x.id==='hero'?'主人公':x.hp<=0?'戦闘不能':`HP ${x.hp}/${statsOf(x).hp}`}</small></button>`).join('');
+  else if(v==='swi')c.innerHTML=`<div class="cmdh">${nm(mem(B.swOut))}の かわりに 出るのは？</div><button class="cmd" data-a="sw">もどる</button>`+benchUp().map(x=>`<button class="cmd" data-a="si:${x.id}">${nm(x)}<small>${JOBS[x.job].name}${lvOf(x)} HP ${x.hp}/${statsOf(x).hp}</small></button>`).join('');
   else if(v==='tg')c.innerHTML=`<div class="cmdh">だれを ねらう？（モンスターをタップしても えらべます）</div><button class="cmd" data-a="back">もどる</button>`+B.foes.map((f,i)=>f.hp>0?`<button class="cmd" data-a="t:${i}">${f.name}</button>`:'').join('');
   else if(v==='end'&&!(B.dgNext==='next'||B.dgNext==='boss')){B.endAt=performance.now();c.innerHTML=`<div class="tapback">${S.auto?'3秒で フィールドに もどります':B.dgNext==='clear'?'ダンジョンを出て 先へ進みます<br>画面をタップ':'フィールドに戻るには<br>画面をタップ'}</div>`}
   else if(v==='end')c.innerHTML=B.dgNext==='next'||B.dgNext==='boss'?`<button class="cmd wide" data-a="dnext">${B.dgNext==='boss'?'ボスに挑む':'奥へ進む'}</button><button class="cmd" data-a="end" style="grid-column:1/-1">いったん外に出る</button>`:`<button class="cmd wide" data-a="end">${B.dgNext==='clear'?'ダンジョンを出て先へ進む':'地図にもどる'}</button>`;
@@ -1469,6 +1513,29 @@ function cmds(v){
 // 戦闘が終わったら、画面のどこをタップしても フィールドへ（オートの切りかえボタンは のぞく）
 $('battle').addEventListener('click',e=>{if(!B||!B.endAt||!$('battle').classList.contains('on')||e.target.closest('#bAutoB')||e.target.closest('button.cmd'))return;if(performance.now()-B.endAt<500)return;B.endAt=0;clearTimeout(autoT);act('end')});
 $('cmds').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()-(B?.t0||0)<400)return;act(b.dataset.a)};
+/* --- 12-25 NAKAI: 戦闘中に 控えの仲間と交代（戦闘不能の仲間も）。交代は 合図した仲間の1回分の行動を使い、出てきた仲間は 次の番から動く --- */
+const benchUp=()=>S.party.filter(x=>!S.active.includes(x.id)&&x.hp>0);
+function swapIn(out,inn){
+  const i=S.active.indexOf(out.id);if(i<0)return;S.active[i]=inn.id;delete B.ps[out.id];B.joined.add(inn.id);
+  if(B.hp0[inn.id]===undefined)B.hp0[inn.id]=inn.hp;if(B.mp0[inn.id]===undefined)B.mp0[inn.id]=inn.mp;B.acted.add(inn);FOL.length=0;
+}
+async function doSwap(out,inn){
+  const m=B.cur;B.busy=true;cmds('wait');swapIn(out,inn);
+  blog(out===m?`${nm(out)}は 控えの ${nm(inn)}と 交代した！`:`${nm(m)}の 合図で、${nm(out)}が さがり ${nm(inn)}が 出てきた！`);
+  if(out!==m)B.acted.add(m);pbar();hud();await wait(450);nextActor();
+}
+// 出ている仲間が 全員 戦闘不能になったら、控えが かけつける
+function rescue(){
+  let ok=false;for(const out of party().filter(x=>x.hp<=0&&x.id!=='hero')){const inn=benchUp()[0];if(!inn)break;swapIn(out,inn);B.acted.delete(inn);blog(`控えの ${nm(inn)}が かけつけた！`);ok=true}
+  if(ok){pbar();hud()}return ok;
+}
+// オート：戦闘不能の仲間や、HPが2割を切った仲間を 元気な控えと交代
+function autoSwap(){
+  const bench=benchUp().filter(x=>x.hp>=statsOf(x).hp*.4).sort((a,b)=>b.hp/statsOf(b).hp-a.hp/statsOf(a).hp);if(!bench.length)return false;
+  const down=party().find(x=>x.hp<=0&&x.id!=='hero');if(down){doSwap(down,bench[0]);return true}
+  const m=B.cur;if(m.id!=='hero'&&m.hp<statsOf(m).hp*.2&&bench[0].hp>=statsOf(bench[0]).hp*.7){doSwap(m,bench[0]);return true}
+  return false;
+}
 $('foes').onclick=e=>{const f=e.target.closest('.foe');if(!f||!B?.pend||B.busy||B.foes[+f.dataset.f].hp<=0)return;act('t:'+f.dataset.f)};
 // a=攻める力 d=守る力 mag=呪文か el=属性 spd=会心の出やすさ
 function dmg(f,a,d,pow,mag,el,spd=0){
@@ -1525,7 +1592,9 @@ const needsTarget=a=>{
   if(a.startsWith('i:'))return !!CONS[a.slice(2)].hit;
   return false;
 };
+function skName(t){const e=$('skname');if(!e)return;e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 async function useSkill(m,id,t){
+  skName(SKILLS[id].name);
   B.fx={kind:SKILLS[id].kind==='mag'?'mag':'phys',el:SKILLS[id].el||(SKILLS[id].kind==='mag'?null:gear(m).el)};
   const k=SKILLS[id],st=bst(m),g=gear(m),n=k.hits||1;m.mp-=k.mp;
   if(k.revive){blog(`${nm(m)}は ${k.name}を となえた！`);revive(k.revive);return}
@@ -1546,7 +1615,7 @@ async function useSkill(m,id,t){
   }
 }
 async function useCombo(id,t){
-  B.fx={kind:'mag',el:COMBOS[id].el};
+  B.fx={kind:'mag',el:COMBOS[id].el};skName('合体技 '+COMBOS[id].name);
   const k=COMBOS[id],team=comboTeam(id,alive().filter(x=>!B.acted.has(x)&&!ps(x).sleep),B.cur);
   team.forEach(x=>{x.mp-=k.mp;B.acted.add(x)});
   blog(`${team.map(nm).join('と')}の 合体技「${k.name}」！`);
@@ -1562,6 +1631,9 @@ async function act(a){
   if(a==='sk')return cmds('sk');
   if(a==='it')return cmds('it');
   if(a==='back'){B.pend=null;return cmds('main')}
+  if(a==='sw')return cmds('sw');
+  if(a.startsWith('so:')){if(a==='so:hero')return;B.swOut=a.slice(3);const b=benchUp();if(b.length===1)return doSwap(mem(B.swOut),b[0]);return cmds('swi')}
+  if(a.startsWith('si:'))return doSwap(mem(B.swOut),mem(a.slice(3)));
   if(a==='dnext')return dungeonBattle();
   if(a==='end'){if(DG){DG=null;toast('ダンジョンの外に出た。一本道の画面から入りなおせます')}$('battle').classList.remove('on');hud();refill();nextDialog();return}
   let t=null;
@@ -1580,7 +1652,7 @@ async function act(a){
   }else if(a.startsWith('i:')){
     const k=a.slice(2),c=CONS[k];S.bag[k]--;
     if(c.run){blog(`${nm(m)}は ${c.name}を なげた！ すがたを くらまして にげた。`);return endBattle()}
-    if(c.hit){B.fx={kind:'mag',el:c.el};const f=pickT(t),mo=f.m,w=(mo.weak||[]).includes(c.el),rs=(mo.res||[]).includes(c.el);hitE(f,{x:Math.round(c.hit*(w?1.5:1)*(rs?.5:1)),weak:w,resist:rs},`${nm(m)}は ${c.name}を なげた！`)}
+    if(c.hit){B.fx={kind:'mag',el:c.el};skName(c.name);const f=pickT(t),mo=f.m,w=(mo.weak||[]).includes(c.el),rs=(mo.res||[]).includes(c.el);hitE(f,{x:Math.round(c.hit*(w?1.5:1)*(rs?.5:1)),weak:w,resist:rs},`${nm(m)}は ${c.name}を なげた！`)}
     else{
       blog(`${nm(m)}は ${c.name}を つかった。`);
       if(c.revive)revive(c.revive);
@@ -1598,7 +1670,7 @@ async function act(a){
 }
 async function enemyTurn(){
   B.busy=true;cmds('wait');
-  if(!alive().length)return lose();
+  if(!alive().length&&!rescue())return lose();
   for(const f of B.foes){
     if(f.hp<=0)continue;
     await wait(550);
@@ -1615,20 +1687,20 @@ async function enemyTurn(){
     tg.hp=Math.max(0,tg.hp-x);
     $('stage').classList.remove('shake');void $('stage').offsetWidth;$('stage').classList.add('shake');
     blog(`${f.name}の ${el?EL[el]+'の':''}こうげき！ ${crit?'つうこん！ ':''}${cut?'装備が防いだ！ ':''}${nm(tg)}に ${x} のダメージ`);
-    if(tg.hp<=0){await wait(300);blog(`${nm(tg)}は たおれた…`)}
+    if(tg.hp<=0){await wait(300);blog(`${nm(tg)}は 戦闘不能に なった…`)}
     else if(mo.inflict&&!ps(tg)[mo.inflict]&&Math.random()<mo.ich){
       await wait(350);
       if(g.guard.has(mo.inflict))blog(`装備のおかげで ${nm(tg)}は ${STN[mo.inflict]}を防いだ！`);
       else{ps(tg)[mo.inflict]=mo.inflict==='sleep'?rnd(1,2):99;blog(`${nm(tg)}は ${mo.inflict==='sleep'?'ねむってしまった！':'どくに おかされた！'}`)}
     }
     pbar();hud();
-    if(!alive().length)return lose();
+    if(!alive().length&&!rescue())return lose();
   }
   for(const m of alive())if(ps(m).poison){await wait(300);const p=Math.max(1,Math.round(statsOf(m).hp*.06));m.hp=Math.max(0,m.hp-p);blog(`${nm(m)}は どくで ${p} のダメージ`);if(m.hp<=0)blog(`${nm(m)}は たおれた…`)}
   for(const k in B.pb)if(--B.pb[k]<=0){delete B.pb[k];blog(`${STN[k]}の効果が切れた。`)}
   for(const f of B.foes)if(f.es.defdown&&--f.es.defdown<=0)delete f.es.defdown;
   ebar();pbar();hud();
-  if(!alive().length)return lose();
+  if(!alive().length&&!rescue())return lose();
   await wait(400);
   B.acted=new Set;B.guard=new Set;nextActor();
 }
@@ -1678,9 +1750,11 @@ async function win(){
   B.won=true;clamp();endBattle();
 }
 async function endBattle(){await wait(300);if(!B.won)B.s.fled=true;autoCD=performance.now()+2500;// 戦闘のあとは HPぜんかいふく、MPは この戦闘で使った分の半分がもどる
-  let back=0;for(const m of party()){const st=statsOf(m);m.hp=st.hp;const used=Math.max(0,(B.mp0?.[m.id]??m.mp)-m.mp),r=Math.min(st.mp-m.mp,Math.floor(used/2));m.mp+=r;back+=r}
-  B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();blog(back?'みんなの HPが ぜんかいふく、使ったMPの 半分が もどった！':'みんなの HPが ぜんかいふくした！');B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
+  // 12-25 NAKAI: HPは この戦闘で受けたダメージの8割がもどる。戦闘不能のままの仲間は 最大HPの50%で復活（全滅のときは 全回復）
+  let back=0,hb=0,rv=[];for(const m of S.party.filter(x=>B.joined?B.joined.has(x.id):S.active.includes(x.id))){const st=statsOf(m),h0=B.hp0?.[m.id]??st.hp;if(B.wiped)m.hp=st.hp;else if(m.hp<=0){m.hp=Math.max(1,Math.round(st.hp*.5));rv.push(nm(m))}else{const lost=Math.max(0,h0-m.hp),r=Math.min(st.hp-m.hp,Math.ceil(lost*.8));m.hp+=r;hb+=r}const used=Math.max(0,(B.mp0?.[m.id]??m.mp)-m.mp),r=Math.min(st.mp-m.mp,Math.floor(used/2));m.mp+=r;back+=r}
+  B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();if(rv.length&&!B.wiped)blog(`${rv.join('と')}は HP半分で 復活した。`);{const t_=B.wiped?'みんなの HPが ぜんかいふくした。':hb&&back?'受けたダメージの 8割と、使ったMPの 半分が もどった！':hb?'受けたダメージの 8割が もどった！':back?'使ったMPの 半分が もどった！':'';if(t_)blog(t_)};B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
 async function lose(){
+  B.wiped=true;
   await wait(400);
   const keep=S.lossMode==='half'?.5:S.lossMode==='none'?1:.8,lost=S.gold-Math.floor(S.gold*keep);
   blog(keep<1?`全員 ちからつきた… ${lost} G 落としてしまった。`:'全員 ちからつきた…');
@@ -1817,6 +1891,7 @@ function score(k,up,tgt,mul){
   return k.pow*n*e*(k.rand?1:1)/(mul>1?1.4:1);
 }
 function autoAct(){
+  if(autoSwap())return;
   const [a,t]=autoPlan();
   if(needsTarget(a)){B.pend=a;act('t:'+B.foes.indexOf(t&&t.hp>0?t:foesUp()[0]))}
   else act(a);
@@ -1833,6 +1908,7 @@ function walkBox(){
     if(g&&Math.abs(R.km-g.km)<1e-6)h+=`<div class="nx">${g.name}の入口</div>`;
     else{const left=(n.km-R.km)*1000,real=left/R.scale;h+=`<div class="nx">${n.name}まで ${km(left)}<small>歩くのは あと約${km(real)}（×${R.scale}）</small></div>`}}
   else if(R&&R.on&&R.done)h+=`<div class="nx">一本道 クリア！</div>`;
+  {const o=innNear();if(o)h+=`<small class="inn">宿屋まで ${km(dist(o,me))}</small>`}
   e.innerHTML=h;
 }
 function walkTxt(){
@@ -1841,7 +1917,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 09:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 10:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
