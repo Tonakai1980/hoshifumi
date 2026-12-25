@@ -163,7 +163,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
   #nav{gap:3px;padding-left:4px;padding-right:4px}#nav .btn{font-size:11px;letter-spacing:-.06em}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
   #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:80px}#bpl .gl{font-size:10px}
-  #battle{--pw:50px;--pwho:44px;--pch:78px}#battle .stage{padding-bottom:136px}#bpl .who,#bpl .who svg{height:44px}#bpl .who svg{width:33px}#bpl .card{height:78px;padding:2px 4px 3px}#battle #bpl .pm:nth-child(2){transform:translateY(-8px)}
+  #battle{--pw:50px;--pwho:44px;--pch:78px}#battle #petbox b{font-size:10px!important;letter-spacing:-.5px}#battle #petbox>div{padding:2px 2px 4px}#battle #petbox .pl{justify-content:flex-end}#battle #petbox .pl span:first-child{display:none}#battle .stage{padding-bottom:136px}#bpl .who,#bpl .who svg{height:44px}#bpl .who svg{width:33px}#bpl .card{height:78px;padding:2px 4px 3px}#battle #bpl .pm:nth-child(2){transform:translateY(-8px)}
   #blog{font-size:14px;line-height:21px;height:116px}.box{margin:6px 4px;padding:8px}
   #cmds{height:min(30vh,170px);gap:6px;padding:0 4px 6px}.cmd{font-size:15px;min-height:44px;padding:4px 8px}
 }
@@ -260,6 +260,7 @@ const WT = {sword:'剣',staff:'杖',bow:'弓',mace:'鎚'};
 const SLOT = {weapon:'武器',head:'頭',armor:'からだ',acc:'装飾品'};
 const EL = {fire:'火',ice:'氷',bolt:'雷',wind:'風',light:'光'};
 const STN = {poison:'どく',sleep:'ねむり',defdown:'しゅびダウン',atkup:'こうげきアップ',defup:'しゅびアップ'};
+const STS = {poison:'毒',sleep:'眠',defdown:'守↓',atkup:'攻↑',defup:'守↑'}; /* 味方の欄に2つ以上つくときの短い名前 */
 
 /* 技と呪文
    kind: phys=こうげき力で攻める技 / mag=まりょくで攻める呪文 / heal=回復 / buff=自分を強化 / debuff=敵を弱める
@@ -1617,7 +1618,7 @@ function ebar(){
   B.foes.forEach((f,i)=>{const e=$('foes').children[i];e.classList.toggle('dead',f.hp<=0);e.querySelector('i').style.width=(100*Math.max(0,f.hp)/f.st.hp)+'%';e.querySelector('span').textContent=Object.keys(f.es).map(k=>STN[k]).join(' ')});
 }
 function pbar(){
-  $('bpl').innerHTML=party().map(m=>{const st=statsOf(m),x=[...Object.keys(B.ps[m.id]||{}),...Object.keys(B.pb)].map(k=>STN[k]).join(' ');
+  $('bpl').innerHTML=party().map(m=>{const st=statsOf(m),ks=[...Object.keys(B.ps[m.id]||{}),...Object.keys(B.pb)].filter(k=>STN[k]),x=ks.length===1&&STN[ks[0]].length<=3?STN[ks[0]]:ks.map(k=>STS[k]).join('');
     return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="who"><svg viewBox="0 0 60 80">${heroInner(m.job,'back',0,MEMBERS[m.id])}</svg></div><div class="card"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">戦闘不能</span>':x?` <span class="st">${x}</span>`:''}</div>
       <div class="gl"><span>HP</span><span class="gv">${m.hp}/${st.hp}</span></div><div class="gb hp ${m.hp/st.hp<.25?'lo':m.hp/st.hp<.5?'mid':''}"><i style="width:${100*Math.max(0,m.hp)/st.hp}%"></i></div>
       <div class="gl"><span>MP</span><span class="gv">${m.mp}/${st.mp}</span></div><div class="gb mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i></div><div class="gb at"><i style="width:${B.G?Math.min(100,gOf(m)):0}%"></i></div></div></div>`}).join('');
@@ -2137,7 +2138,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 15:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 15:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
