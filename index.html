@@ -72,6 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #petbox{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;align-items:center;gap:3px;background:rgba(8,18,30,.7);border:2px solid #8fd0a0;border-radius:8px;padding:2px 6px 2px 2px;width:100px}#petbox .gb{height:5px;background:#0b2020;border-radius:3px;overflow:hidden;border:1px solid #2b2a1e}#petbox .gb i{display:block;height:100%;background:#4cd06a}#petbox .gb.mid i{background:#e8c33a}#petbox .gb.lo i{background:#e0483a}#petbox b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#petbox[hidden]{display:none}#battle .stage{padding-top:calc(env(safe-area-inset-top) + 46px)}@media (max-width:360px){#battle #petbox{width:64px}#battle #petbox b{display:none}}#petbox svg{width:30px;height:30px;flex:none}#petbox div{min-width:0;flex:1;font-size:12px;line-height:1.2}#petbox b{font-weight:400;display:block}#petbox .gb{height:5px;margin-top:2px}#petbox small.out{font-size:10px;color:#ffc9a8;white-space:nowrap;display:block}#petbox.out svg{opacity:.4}
 #skname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);z-index:7;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,18,30,.88);border:2px solid #ffd36b;border-radius:8px;padding:3px 14px;font-size:18px;color:#fff;opacity:0;pointer-events:none}#skname.on{animation:skn 1.5s ease-out forwards}@keyframes skn{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}@media (max-width:360px){#skname{font-size:16px;padding:3px 10px}}
 .foe,#bpl .pm{position:relative}
+.foe{--sz:.85}#battle .foe .ebar{width:clamp(44px,calc(104px*var(--sz)),92%);height:7px;margin:3px auto 5px}#battle .foe svg,#battle .foe.boss svg{height:calc(min(150px,100cqh - 64px)*var(--sz));min-height:34px;width:auto;max-width:100%;max-height:none}
 /* 12-25 NAKAI：フィールドの上で戦う（クロノトリガー風の見せ方）。うしろにフィールドを映し、味方は手前に立つ */
 #bfield{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
 #battle .stage{background:#2c6a3f;padding-bottom:164px}#battle .stage>.foes{position:relative;z-index:2}
@@ -161,7 +162,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 }
 /* 低い画面（iPhoneのSafariのバーなど）：敵が60px以上見えて、味方と重ならないように */
 @media (max-height:720px){#blog{height:100px;font-size:14px;line-height:20px}#cmds{height:128px;gap:6px}.cmd{min-height:40px;font-size:15px;padding:3px 8px}.cmdh{font-size:12px;padding-top:0}
-  #battle .stage{padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:124px}#bpl .who,#bpl .who svg{height:38px}#bpl .who svg{width:29px}#bpl .card{height:76px}#battle #bpl .pm:nth-child(2){transform:translateY(-6px)}#skname{top:calc(env(safe-area-inset-top) + 42px)}}
+  #battle .stage{padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:130px}#bpl .who,#bpl .who svg{height:38px}#bpl .who svg{width:29px}#bpl .card{height:82px}#battle #bpl .pm:nth-child(2){transform:translateY(-6px)}#skname{top:calc(env(safe-area-inset-top) + 42px)}}
 @media (max-height:600px){#blog{height:80px;font-size:13px;line-height:19px}#cmds{height:112px}.cmd{min-height:36px;font-size:14px}.box{margin:4px;padding:6px 8px}
   #battle .stage{padding-bottom:110px}#bpl .who,#bpl .who svg{height:32px}#bpl .who svg{width:24px}#bpl .card{height:70px;font-size:10px}#bpl b{font-size:12px}#bpl .gl{font-size:9px;margin-top:1px}#bpl .gb{height:5px}}
 </style>
@@ -805,6 +806,10 @@ const PROPS={
 };
 const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(LIT),'0 0 100 100',100,100,PX)};
 const PIMG={};for(const k in PETS)PIMG[k]=bake(petSvg(k),'-2 -4 64 64',64,64,.5);
+// 12-25 NAKAI要望：モンスターの大きさに大小（全体に少し小さく、ボスは大きく）。形ごとの大きさ（1=いちばん大きい ふつうの敵）
+const MSZ={worm:.62,bat:.7,shroom:.66,boar:.9,fox:.82,rock:.84,wisp:.6,shade:.9,wolf:1,bones:.92,ghost:.85,zombie:1,owl:.74,
+  hedge:.55,abee:.5,bcrab:.6,turtle:.7,rliz:.6,mbfly:.55,mole:.6,cham:.64,idrake:.86,drake:1};
+const mSize=(m,boss,elite)=>{const b=MSZ[m.shape]||.85;return boss?Math.min(1.45,Math.max(1.25,b*1.5)):elite?Math.min(1.25,b*1.15):b};
 const MIMG={};for(const m of MONS)MIMG[m.id]=bake(sprite(m),'0 0 100 100',100,100,.4);
 const OPAL=['#7fd6c8','#c89be8','#f3a6a0','#a8d878'].map(c=>bake(sprite({shape:'cham',c}),'0 0 100 100',100,100,.4));
 const WEAPON={sword:'<path d="M46 30 L52 4" stroke="#e8eef2" stroke-width="4"/><path d="M42 30 L52 32" stroke="#c9a03a" stroke-width="4"/>',staff:'<path d="M48 64 L50 6" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#8fe3ff"/>',mace:'<path d="M48 60 L50 18" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="14" r="7" fill="#c9cfd4"/>',bow:'<path d="M46 8 Q60 32 46 56" stroke="#8a5a3a" stroke-width="4" fill="none"/><path d="M46 8 L46 56" stroke="#eee" stroke-width="1.5"/>'};
@@ -1424,7 +1429,7 @@ function draw(t){
     if(o.lm){drawSign(o.lm,sx,sy,k,t);continue}
     let img,w,hh,bob=0,flip=false;
     if(o.p){img=pl.dark&&o.p.n?o.p.n:o.p.c;w=o.p.w;hh=o.p.h}
-    else if(o.s){img=o.s.m.shape==='cham'?OPAL[Math.floor(t/500)%4]:MIMG[o.s.m.id];w=hh=o.s.elite?8.4:o.s.m.rare?5.6:7;bob=Math.sin(t/300+o.s.ph)*.35}
+    else if(o.s){img=o.s.m.shape==='cham'?OPAL[Math.floor(t/500)%4]:MIMG[o.s.m.id];w=hh=8*mSize(o.s.m,0,o.s.elite);bob=Math.sin(t/300+o.s.ph)*.35}
     else if(o.pet){const sn=Math.sin(heading),cs=Math.cos(heading),la=o.f.x*cs-o.f.y*sn,walking=performance.now()-lastMove<600;img=PIMG[o.pet];w=hh=2.5;flip=la<-.05;bob=walking?Math.abs(Math.sin(walkT*9*Math.PI))*.22:0}
     else{ // 進む向きを画面上の向きに直して、絵を選ぶ
       const fc=o.hm===party()[0]||Math.hypot(o.f.x,o.f.y)<.01?face:o.f,sn=Math.sin(heading),cs=Math.cos(heading),la=fc.x*cs-fc.y*sn,fw=fc.x*sn+fc.y*cs;
@@ -1595,7 +1600,7 @@ function startBattle(s){
   {const r=AR();if(r)r.battles++}
   B={mp0:Object.fromEntries(party().map(m=>[m.id,m.mp])),hp0:Object.fromEntries(party().map(m=>[m.id,m.hp])),joined:new Set(S.active),pet:petStart(),s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null,t0:performance.now()};wantFight=null;
   $('stage').classList.toggle('cave',!!s.dg);$('stage').classList.toggle('night',!s.dg&&phase()==='night');$('stage').classList.toggle('morning',!s.dg&&phase()==='morning');
-  $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''} ${f.m.rare?'rare':''}" data-f="${i}"><div class="fn">${f.name}<small>Lv${f.lv}${f.m.kd?' '+f.m.kd:''}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100" class="${f.m.shape==='cham'?'opal':''}">${sprite(f.m)}</svg></div>`).join('');
+  $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''} ${f.m.rare?'rare':''}" data-f="${i}" style="--sz:${mSize(f.m,f.boss,f.elite).toFixed(2)}"><div class="fn">${f.name}<small>Lv${f.lv}${f.m.kd?' '+f.m.kd:''}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100" class="${f.m.shape==='cham'?'opal':''}">${sprite(f.m)}</svg></div>`).join('');
   if(foes.some(f=>f.m.rare))setTimeout(()=>blog('かたくて ほとんど ダメージが通らない。すぐ にげるかも！'),300);
   $('blog').innerHTML='';
   blog(foes.length>1?`${foes.map(f=>f.name).join('、')}が あらわれた！`:`${foes[0].name}が あらわれた！`);
@@ -2125,7 +2130,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 14:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 14:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
