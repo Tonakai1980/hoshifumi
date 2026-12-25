@@ -1264,10 +1264,10 @@ function goalPanel(){
 const KEY='hoshifumi.v1';
 // 仲間（見た目と最初のジョブ）
 const MEMBERS={
-  hero:{name:'あなた',hair:'#4a3426',sex:'m',hs:'spiky',eye:'#3a2a1a',job:'swordsman',start:['wood_sword','cloth']},
-  rio:{name:'リオ',hair:'#e0a43a',sex:'f',hs:'pony',eye:'#2a5aa8',job:'starcaster',start:['oak_staff','cloth'],talk:'星の呪文なら まかせて！'},
-  mina:{name:'ミナ',hair:'#c2476b',long:1,sex:'f',hs:'long',eye:'#7a2a4a',job:'mender',start:['pray_mace','cloth'],talk:'けがをしたら すぐ言ってね。'},
-  kai:{name:'カイ',hair:'#2f3a4a',sex:'m',hs:'messy',eye:'#1a3a2a',skin:'#e9bd94',job:'ranger',start:['hunt_bow','cloth'],talk:'弓の腕は だれにも負けない。'}
+  hero:{name:'あなた',fc:'brave',hair:'#4a3426',sex:'m',hs:'spiky',eye:'#3a2a1a',job:'swordsman',start:['wood_sword','cloth']},
+  rio:{name:'リオ',fc:'bright',hair:'#e0a43a',sex:'f',hs:'pony',eye:'#2a5aa8',job:'starcaster',start:['oak_staff','cloth'],talk:'星の呪文なら まかせて！'},
+  mina:{name:'ミナ',fc:'gentle',hair:'#c2476b',long:1,sex:'f',hs:'long',eye:'#7a2a4a',job:'mender',start:['pray_mace','cloth'],talk:'けがをしたら すぐ言ってね。'},
+  kai:{name:'カイ',fc:'cool',hair:'#2f3a4a',sex:'m',hs:'messy',eye:'#1a3a2a',skin:'#e9bd94',job:'ranger',start:['hunt_bow','cloth'],talk:'弓の腕は だれにも負けない。'}
 };
 const PMAX=3; // いっしょに歩ける人数
 /* 12-25 NAKAI要望：動物の相棒（7種から1体を連れていく。戦闘では 指示なしで 自分の判断で動く。名前と絵はオリジナル）
@@ -1776,11 +1776,20 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   if(hs==='long'){const t={front:`<path d="M16 24 Q11 42 17 48 L21 26z M44 24 Q49 42 43 48 L39 26z" fill="${HR}"/>`,fdiag:`<path d="M18 24 Q12 42 18 48 L22 26z" fill="${HR}"/>`,side:`<path d="M21 26 Q13 44 22 50 L28 30z" fill="${HR}"/>`,bdiag:`<path d="M16 28 Q14 48 30 49 Q43 48 43 30z" fill="${HR}"/>`,back:`<path d="M16 28 Q14 49 30 50 Q46 49 44 28z" fill="${HR}"/>`}[dir];hairF+=t}
   // 顔（男はまゆ、女はまつ毛とほお）
   let fc='';
-  if(face){const E=dir==='front'?[[25,27],[35,27]]:dir==='fdiag'?[[31,27],[39,27]]:[[40,26]];
-    for(const [x,y] of E){fc+=`<ellipse cx="${x}" cy="${y}" rx="${F?2.3:2}" ry="${F?2.8:2.2}" fill="${EY}"/><circle cx="${x+.7}" cy="${y-.9}" r=".8" fill="#fff"/>`;
-      fc+=F?`<path d="M${x-2.6} ${y-2.6} L${x+2.4} ${y-3.4}" stroke="#2b2a1e" stroke-width="1.3"/>`:`<path d="M${x-2.8} ${y-4.2} L${x+2.6} ${y-4.6}" stroke="${HR}" stroke-width="2" stroke-linecap="round"/>`}
-    const mx=dir==='front'?30:dir==='fdiag'?35:41;fc+=`<path d="M${mx-2} 33 Q${mx} ${F?35:34.2} ${mx+2} 33" stroke="#7a3a2a" stroke-width="1.3" fill="none"/>`;
-    if(F)fc+=E.map(([x,y])=>`<ellipse cx="${x-(dir==='side'?-1:x<30?1:-1)}" cy="${y+4.5}" rx="2.4" ry="1.3" fill="#ff8a9a" opacity=".55"/>`).join('');}
+  // 12-25 NAKAI: 4人とも ちがう顔に（look.fc: brave=あなた / cool=カイ / bright=リオ / gentle=ミナ）
+  if(face){const E=dir==='front'?[[25,27],[35,27]]:dir==='fdiag'?[[31,27],[39,27]]:[[40,26]],T=look.fc||(F?'bright':'brave'),BR='#2b2a1e';
+    E.forEach(([x,y],i)=>{const o=E.length===2?(i?1:-1):1; // o=外がわの向き
+      if(T==='brave'){fc+=`<ellipse cx="${x}" cy="${y}" rx="2" ry="2.5" fill="${EY}"/><circle cx="${x+.7}" cy="${y-1}" r=".85" fill="#fff"/><path d="M${x-2.8*o} ${y-3.6} L${x+2.6*o} ${y-5}" stroke="${HR}" stroke-width="2.2" stroke-linecap="round"/>`}
+      if(T==='cool'){fc+=`<ellipse cx="${x}" cy="${y+.3}" rx="2.4" ry="1.4" fill="${EY}"/><path d="M${x-2.8} ${y-.9} L${x+2.8} ${y-1.3}" stroke="${BR}" stroke-width="1.4"/><circle cx="${x+.8}" cy="${y}" r=".6" fill="#fff"/><path d="M${x-3*o} ${y-3.6} L${x+2.6*o} ${y-3.8}" stroke="${HR}" stroke-width="2.6" stroke-linecap="round"/>`}
+      if(T==='bright'){fc+=`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.2" fill="${EY}"/><circle cx="${x+.9}" cy="${y-1.2}" r="1.1" fill="#fff"/><circle cx="${x-.8}" cy="${y+1.2}" r=".55" fill="#fff"/><path d="M${x-2.4*o} ${y-3} L${x+2.6*o} ${y-3.4} L${x+3.8*o} ${y-4.8}" stroke="${BR}" stroke-width="1.3" fill="none"/><path d="M${x-2.4} ${y-6} Q${x} ${y-7} ${x+2.4} ${y-6}" stroke="${HR}" stroke-width="1.2" fill="none"/>`}
+      if(T==='gentle'){fc+=`<ellipse cx="${x}" cy="${y+.6}" rx="2.2" ry="2.3" fill="${EY}"/><circle cx="${x+.6}" cy="${y-.1}" r=".7" fill="#fff"/><path d="M${x-2.8*o} ${y-1.6} Q${x} ${y-2.8} ${x+3*o} ${y-.4}" stroke="${BR}" stroke-width="1.5" fill="none"/><path d="M${x-2.2*o} ${y-5} Q${x} ${y-5.8} ${x+2.4*o} ${y-4.4}" stroke="${HR}" stroke-width="1.2" fill="none"/>`}
+    });
+    const mx=dir==='front'?30:dir==='fdiag'?35:41;
+    if(T==='brave')fc+=`<path d="M${mx-2.4} 33 Q${mx} 35.4 ${mx+2.4} 33" stroke="#7a3a2a" stroke-width="1.4" fill="none"/>`;
+    if(T==='cool')fc+=`<path d="M${mx-2} 33.6 L${mx+1} 33.6 Q${mx+2.4} 33.4 ${mx+2.8} 32.6" stroke="#7a3a2a" stroke-width="1.3" fill="none"/>`+(dir==='side'?'':`<g transform="translate(${dir==='front'?20:24} 31) rotate(-20)"><rect x="-3" y="-1.3" width="6" height="2.6" rx="1" fill="#f2d2a8" stroke="${BR}" stroke-width=".7"/><path d="M-1 -1.3 L-1 1.3 M1 -1.3 L1 1.3" stroke="#c9a37a" stroke-width=".5"/></g>`);
+    if(T==='bright')fc+=`<path d="M${mx-2.6} 32.6 Q${mx} 32.2 ${mx+2.6} 32.6 Q${mx+1.6} 36.6 ${mx} 36.6 Q${mx-1.6} 36.6 ${mx-2.6} 32.6z" fill="#b0403a" stroke="${BR}" stroke-width=".8"/><path d="M${mx-1.3} 35.6 Q${mx} 34.8 ${mx+1.3} 35.6" fill="#ff8a9a"/>`;
+    if(T==='gentle')fc+=`<path d="M${mx-2} 33.4 Q${mx-1} 34.6 ${mx} 33.6 Q${mx+1} 34.6 ${mx+2} 33.4" stroke="#7a3a2a" stroke-width="1.1" fill="none"/>`+(E.length===2?`<circle cx="${E[1][0]+1.8}" cy="${E[1][1]+3.4}" r=".7" fill="#5a3a2a"/>`:`<circle cx="${E[0][0]+1.5}" cy="${E[0][1]+3.4}" r=".7" fill="#5a3a2a"/>`);
+    if(F)fc+=E.map(([x,y])=>`<ellipse cx="${x-(dir==='side'?-1:x<30?1:-1)}" cy="${y+4.5}" rx="2.4" ry="1.3" fill="#ff8a9a" opacity="${T==='gentle'?.7:.5}"/>`).join('');}
   // かぶり物
   let hat='',hatB='';
   if(job==='swordsman'){hat=back?`<path d="M17 22 Q30 17 43 22" stroke="#d9b84a" stroke-width="3" fill="none"/>`:side?`<path d="M20 20 Q32 14 45 19" stroke="#d9b84a" stroke-width="3" fill="none"/><circle cx="44" cy="19" r="2.2" fill="#e0302e" ${OL}/>`:`<path d="M${hx-13} 20 Q${hx} 13 ${hx+13} 20" stroke="#d9b84a" stroke-width="3" fill="none"/><path d="M${hx} 12 L${hx+3} 16 L${hx} 20 L${hx-3} 16z" fill="#e0302e" ${OL}/>`}
@@ -3263,7 +3272,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 10:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 10:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
