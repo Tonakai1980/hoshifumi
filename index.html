@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cmd.wide{grid-column:1/-1;text-align:center;background:var(--accent);color:#1c0d08;border-color:#1c0d08}
 /* panel */
 #panel header{display:flex;align-items:center;gap:8px;padding:8px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:3px solid var(--line)}
-#panel header .tabs{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#panel header .tabs{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#panel header .tabs .btn{padding-left:2px;padding-right:2px;white-space:nowrap}.bks{display:grid;gap:8px}.bk{display:flex;gap:10px;background:#0b302f;border:2px solid #2e6966;border-radius:8px;padding:8px}.bk.rare{border-color:#c9b6ff}.bk>svg{width:76px;height:76px;flex:none;background:radial-gradient(circle at 50% 70%,#2c6a3f,#163a2a);border-radius:6px}.bk.no>svg{background:radial-gradient(circle at 50% 70%,#3f8a58,#1f5a3c)}@media (max-width:360px){#panel header .tabs{gap:3px}#panel header .tabs .btn{font-size:12px;padding:0}}.bk.no{opacity:.8}.bk>div{min-width:0;flex:1}.bk b{display:block;font-weight:400;font-size:17px;color:#ffd36b}.bk small{color:#a8c8c0;font-size:12px}.bk p{margin:4px 0;font-size:13px;line-height:1.5}.bk dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:0;font-size:12px}.bk dt{color:#a8c8c0}.bk dd{margin:0;overflow-wrap:anywhere}
 #panel header .btn[aria-selected=true]{background:var(--paper);color:var(--ink)}
 #pbody{flex:1;overflow-y:auto;padding:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .vol{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:14px}.vol input{flex:1;accent-color:#ffd36b}
@@ -267,6 +267,7 @@ svg[data-an="a-hurt"]{animation-name:ahurt!important;animation-duration:.45s!imp
       <button class="btn" role="tab" data-t="job">ジョブ</button>
       <button class="btn" role="tab" data-t="shop">おみせ</button>
       <button class="btn" role="tab" data-t="road">一本道</button>
+      <button class="btn" role="tab" data-t="book">図鑑</button>
     </div>
     <button class="btn" id="bClose" aria-label="とじる">✕</button>
   </header>
@@ -663,6 +664,78 @@ function applyAnim(id){
   if(!e)return;e.removeAttribute('data-an');void e.getBoundingClientRect();e.dataset.an=a.cls;e.dataset.el=a.el;e.style.animationDelay=`-${Math.round(performance.now()-a.t)}ms`}
 function foeAnim(f,cls){const w=$('foes')?.children[B.foes.indexOf(f)]?.querySelector('.mv');if(!w)return;w.classList.remove(cls);void w.offsetWidth;w.classList.add(cls);setTimeout(()=>w.classList.remove(cls),600)}
 const FLY=new Set(['bat','wisp','ghost','shade','abee','mbfly','drake','idrake','owl']);
+/* ===== 12-25 NAKAI要望：モンスター図鑑（絵・説明・倒した数・倒した場所・初めて倒した日など）
+   場所は「東京駅」のような おおよその名前だけを残す（緯度経度は残さない。書き出しコードにも正確な位置は入らない） ===== */
+const MDESC={
+  kokemushi:'しめった石のすきまに すむ、こけ色のイモムシ。のんびり屋だが、ふまれると 体を丸めて 体当たりしてくる。',
+  yorubane:'夜空を ひらひら飛ぶ 紫のコウモリ。羽音で ねむけを さそう。明るい光が 大の苦手。',
+  dokukasa:'道ばたに生える 赤い毒きのこ。かさの白い点から 毒の胞子を ふきだす。火に よく燃える。',
+  iwainoshi:'岩のように かたい毛の イノシシ。まっすぐ 突進してくる。冷えると 動きが にぶる。',
+  homura:'しっぽの先に 炎をともす キツネ。すばしこく、火の息を はく。氷に 弱い。',
+  ishikure:'道ばたの石に 心が宿った すがた。とても かたく、ゆっくり動く。雷が よく効く。',
+  yamibotaru:'夜にだけ 光る 大きなホタル。ふれると しびれる 光を まとっている。',
+  kageboushi:'夕方の長い影が 夜に ひとり歩きしたもの。目だけが 黄色く光る。光に とけて消える。',
+  tsukiookami:'満月の夜に 遠ぼえする 青白いオオカミ。氷のような キバで かみつく。',
+  honekaburi:'古い骨に 錆びた剣を持たせた アンデッド。カタカタ鳴りながら 近づいてくる。',
+  yurameki:'ゆらゆら ただよう 白いおばけ。悲しい歌で ねむらせる。光が 苦手。',
+  doronuma:'沼の泥から 起きあがった アンデッド。泥に 毒がまざっている。火と光に 弱い。',
+  yomifukurou:'夜の森の 見張り役の フクロウ。風を おこして 羽ばたく。雷に 弱い。',
+  suzunoko:'錫（すず）の トゲを持つ 小さなハリネズミ。鈴のような音で すぐ にげだす。経験値が とても多い。',
+  kohakubachi:'琥珀の体を持つ ハチ。体の中に 古い樹液の しずくが 光っている。お金を たくさん持っている。',
+  bismasugani:'ビスマスの 虹色の階段模様の こうらを持つ カニ。お金を たくさん落とす。',
+  chitangame:'チタンの こうらの カメ。どんな攻撃も ほとんど はじく。経験値が 多い。',
+  rubytokage:'背中に ルビーの トゲが並ぶ トカゲ。すぐ にげるが、お金を たくさん持っている。',
+  suiginchou:'水銀のように 銀色に光る チョウ。とても すばやい。経験値が とても多い。',
+  platinamogura:'プラチナの毛なみの モグラ。地面から ちょっとだけ 顔を出す。お金を たくさん持っている。',
+  opalchameleon:'オパールのように 色が 次々に変わる カメレオン。めったに 見られない。',
+  iridiumryu:'イリジウムの うろこの 小さな竜。めったに出ないが、経験値も お金も 多い。',
+  soratokage:'空を飛ぶ 竜のなかま。雷を まとって 舞いおりる。光に 弱い。'
+};
+const BDESC={
+  d_rokugo:'六郷の霧の洞くつの 主。何百年も こけを食べつづけて 大きくなった コケムシ。',
+  d_omori:'海鳴りの地下道の 主。波の音にまぎれて 飛ぶ 大コウモリ。',
+  d_ginza:'レンガの迷宮を 守る 石の王。古いレンガを 鎧のように まとう。',
+  d_ryogoku:'隅田の水底に すむ 青い大きのこ。水の中でも 毒の胞子を ふく。',
+  d_komatsu:'荒川の風穴の 主。炎ではなく 風を まとう 大ギツネ。',
+  d_ichikawa:'江戸川の星門を 守る 金色の竜。この道の さいごに 立ちはだかる。'
+};
+const bossKey=f=>{const p=ROAD.find(x=>x.boss&&x.boss.name===f.m.name);return p?'B:'+p.id:null};
+// いまいる場所の おおよその名前（近くの駅・名所・ダンジョン）。緯度経度は 残さない
+function placeNow(){
+  if(DG&&DG.p)return DG.p.name;
+  let best=null,bd=1e9;for(const o of lmCache){if(o.inn)continue;const d=dist(o,me);if(d<bd){bd=d;best=o}}
+  if(best&&bd<1500)return best.n+(bd<300?'':' のあたり');
+  return '名もない 野原';
+}
+function bookAdd(won){
+  S.book??={};const pl=placeNow(),day=today();
+  for(const f of won){const k=f.boss?bossKey(f)||f.m.id:f.m.id,e=S.book[k]??={n:0,pl:{}};e.n++;e.first??=day;e.last=day;
+    e.pl[pl]=(e.pl[pl]||0)+1;const ks=Object.keys(e.pl);if(ks.length>8){ks.sort((a,b)=>e.pl[a]-e.pl[b]);delete e.pl[ks[0]]}}
+}
+function bookList(){
+  const L=MONS.filter(m=>!m.rare).map(m=>({k:m.id,m,d:MDESC[m.id]}));
+  const R=MONS.filter(m=>m.rare).map(m=>({k:m.id,m,d:MDESC[m.id],rare:1}));
+  const Bs=ROAD.filter(p=>p.boss).map(p=>{const base=MONS.find(m=>m.id===p.boss.from);return {k:'B:'+p.id,m:{...base,...p.boss},d:BDESC[p.id],boss:1,where:p.name}});
+  return [['ふつうの モンスター',L],['希少モンスター',R],['ボス',Bs]];
+}
+function bookPanel(pb){
+  S.book??={};const G=bookList(),all=G.flatMap(g=>g[1]),seen=all.filter(x=>S.book[x.k]),tot=Object.values(S.book).reduce((a,e)=>a+e.n,0);
+  const tl=m=>m.t==='night'?'夜だけ':'朝・昼・夜';
+  const els=a=>(a||[]).map(e=>EL[e]).join('・')||'なし';
+  const card=x=>{const e=S.book[x.k],m=x.m;
+    if(!e)return `<div class="bk no"><svg viewBox="0 0 100 100"><defs><filter id="sil"><feColorMatrix type="matrix" values="0 0 0 0 .04  0 0 0 0 .08  0 0 0 0 .07  0 0 0 .75 0"/></filter></defs><g filter="url(#sil)">${spriteBase(m)}</g></svg><div><b>？？？</b><small>${x.rare?'希少モンスター':x.boss?'ボス（'+x.where+'）':'まだ たおしていない'}</small></div></div>`;
+    const ps=Object.entries(e.pl||{}).sort((a,b)=>b[1]-a[1]).slice(0,3),rest=e.n-ps.reduce((a,p)=>a+p[1],0);
+    const dr=x.rare?(m.rd||[]).map(([k])=>ITEMS[k]?.name).filter(Boolean):(m.drops||[]).map(k=>ITEMS[k]?.name).filter(Boolean);
+    return `<div class="bk${x.rare?' rare':''}"><svg viewBox="0 0 100 100">${sprite(m)}</svg><div><b>${m.name}</b><small>${[m.kd||(x.boss?'ボス':''),x.boss?x.where:tl(m)].filter(Boolean).join('／')}</small>
+      <p>${x.d||''}</p>
+      <dl><dt>たおした数</dt><dd>${e.n}</dd><dt>はじめて</dt><dd>${e.first||'記録なし'}</dd>
+      ${x.rare?'':`<dt>弱点</dt><dd>${els(m.weak)}</dd><dt>効きにくい</dt><dd>${els(m.res)}</dd>`}
+      <dt>落とす物</dt><dd>${dr.join('・')||'なし'}</dd>
+      <dt>場所</dt><dd>${ps.map(([n,c])=>`${n}（${c}）`).join('・')}${rest>0?`${ps.length?'・':''}記録なし（${rest}）`:''}</dd></dl></div></div>`};
+  pb.innerHTML=`<h3>モンスター図鑑</h3><p>見つけた種類 <b>${seen.length}</b> / ${all.length}　たおした数（図鑑に記録した分） <b>${tot}</b></p>
+    <p><small>場所は 近くの駅や名所の おおよその名前だけを 残します（正確な位置は 残しません）。図鑑ができる前に たおした分は、わかる数だけ 引きついでいます。</small></p>
+    ${G.map(([t,l])=>`<h2>${t}（${l.filter(x=>S.book[x.k]).length}/${l.length}）</h2><div class="bks">${l.map(card).join('')}</div>`).join('')}`;
+}
 /* ===== 状態 ===== */
 const KEY='hoshifumi.v1';
 // 仲間（見た目と最初のジョブ）
@@ -812,6 +885,7 @@ const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
 function upgrade(){
   if(S.pet===undefined||S.pet==='fox')S.pet='dog';
   S.bag??={yakusou:3};S.learned??=[];S.snd??={bgm:true,se:true,bv:.45,sv:.7};
+  if(!S.book){S.book={};const old={...(S.autoLast?.kills||{})};for(const [k,n] of Object.entries(S.rareKills||{}))old[k]=Math.max(old[k]||0,n);for(const [k,n] of Object.entries(old))if(n>0)S.book[k]={n,pl:{}}} // 図鑑の前の分は わかる数だけ（場所の記録なし）
   S.walk??={total:0,today:0,day:today(),since:today(),log:{}};
   S.lossMode??='p80'; // 全滅したときの所持金: half=半分(かわりにお金+10%) p80=8割のこる none=へらない
   if(!S.party){ // 1人旅のデータを、主人公として引きつぐ
@@ -2214,7 +2288,7 @@ async function win(){B.over=true;AU.se('win');
   gold=Math.round(gold*(1+.3*(party().length-1)));
   if(S.lossMode==='half')gold=Math.round(gold*1.1);
   blog(`モンスターを やっつけた！ みんな ${exp} の経験値、${gold} G${S.party.length>S.active.length?`（控えは ${Math.round(exp*.75)}）`:''}`);
-  S.gold+=gold;S.kills+=won.length;{const r=AR();if(r){r.exp+=exp;r.gold+=gold;r.streak=0;for(const f of won)r.kills[f.m.id]=(r.kills[f.m.id]||0)+1}}S.rareKills??={};for(const f of won)if(f.m.rare)S.rareKills[f.m.id]=(S.rareKills[f.m.id]||0)+1;
+  S.gold+=gold;S.kills+=won.length;bookAdd(won);{const r=AR();if(r){r.exp+=exp;r.gold+=gold;r.streak=0;for(const f of won)r.kills[f.m.id]=(r.kills[f.m.id]||0)+1}}S.rareKills??={};for(const f of won)if(f.m.rare)S.rareKills[f.m.id]=(S.rareKills[f.m.id]||0)+1;
   const ready=new Set(Object.keys(COMBOS).filter(id=>comboTeam(id,party())));
   for(const m of party()){
     const p=m.jobs[m.job];p.exp+=exp;
@@ -2412,7 +2486,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 17:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 17:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2433,7 +2507,8 @@ function restart(o){
   for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
 }
 function settings(pb){
-  pb.innerHTML=`<div class="card"><h3><span>セーブ</span></h3>
+  pb.innerHTML=`<div class="card"><h3><span>モンスター図鑑</span></h3><p>たおしたモンスターの 絵・説明・数・場所を 見られます。</p><button class="btn hot" id="bBook">図鑑を見る</button></div>
+    <div class="card"><h3><span>セーブ</span></h3>
       <p>このゲームは 自動でセーブしています。最後のセーブ：<b id="savedAt">${stamp(S.savedAt)}</b></p>
       <div class="row2"><button class="btn hot" id="bSave">いま セーブする</button><button class="btn" id="bTitle">セーブして タイトルにもどる</button></div></div>
     <div class="card"><h3><span>更新</span></h3>
@@ -2471,6 +2546,7 @@ function settings(pb){
   };
   pb.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{S.realRoad=b.dataset.rr==='true';MM.at=null;chunks.clear();tc=null;save();settings(pb)});
   pb.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{S.anno=b.dataset.an==='true';lmDirty=true;hud();settings(pb)});
+  pb.querySelector('#bBook').onclick=()=>openPanel('book');
   pb.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{S.msgSpeed=b.dataset.ms;save();settings(pb)});
   pb.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{AU.unlock();AU.cfg().bgm=b.dataset.bgm==='true';AU.vol();save();settings(pb)});
   pb.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{AU.unlock();AU.cfg().se=b.dataset.se==='true';AU.vol();save();if(AU.cfg().se)setTimeout(()=>AU.se('heal'),50);settings(pb)});
@@ -2507,6 +2583,7 @@ function panel(){
   if(tab==='shop'){if(shopOK()){shop(pb);return}const o=shopNear();
     pb.innerHTML=`<h3>お店</h3><p>お店は、宿屋のある<b>集落</b>（約1000mごと。看板は「宿屋・お店」）、一本道の町、ダンジョンの入口にあります。そこに着いたら 使えます。</p>${o?`<p>いちばん近いお店まで <b>${km(dist(o,me))}</b>。ナビマップを タップすると 目的地に えらべます。</p>`:''}`;return}
   if(tab==='road'){roadPanel(pb);return}
+  if(tab==='book'){bookPanel(pb);return}
   let h=chips();
   if(tab==='status'){
     const inP=S.active.includes(m.id);
