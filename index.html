@@ -68,7 +68,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .foe .ebar{width:90%;margin:4px auto 6px}.foe svg{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto}
 .foe.boss{max-width:230px;flex:1.6}.foe.boss svg{max-width:210px}@supports (height:1cqh){.foe svg,.foe.boss svg{max-height:calc(100cqh - 64px);width:auto;max-width:100%}}
 .rstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.rstats div{background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:4px 8px;font-size:13px}.rstats b{display:block;font-weight:400;font-size:18px;color:#ffd36b}.rstats small{display:block;font-size:11px;opacity:.8}.rmon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:40vh;overflow:auto}.rk{background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:2px;text-align:center;font-size:11px;line-height:1.2}.rk.rare{border-color:#e8e2cf}.rk svg{width:100%;max-width:56px;aspect-ratio:1;display:block;margin:0 auto}.rk b{display:block;font-weight:400;color:#ffd36b;font-size:14px}
-#skname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:7;max-width:calc(100% - 170px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,18,30,.88);border:2px solid #ffd36b;border-radius:8px;padding:3px 14px;font-size:18px;color:#fff;opacity:0;pointer-events:none}#skname.on{animation:skn 1.5s ease-out forwards}@keyframes skn{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}@media (max-width:360px){#skname{font-size:14px;padding:3px 8px;max-width:calc(100% - 156px)}}
+.pets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.pet{display:flex;align-items:center;gap:6px;background:#0b302f;border:2px solid #2e6966;border-radius:8px;padding:4px 6px;text-align:left;color:inherit;font:inherit}.pet[aria-pressed=true]{border-color:#ffd36b;background:#1d4a3a}.pet svg{width:40px;height:40px;flex:none}.pet b{font-weight:400;display:block}.pet small{font-size:11px;opacity:.85}
+#petbox{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;align-items:center;gap:3px;background:rgba(8,18,30,.7);border:2px solid #8fd0a0;border-radius:8px;padding:2px 6px 2px 2px;width:100px}#petbox .gb{height:5px;background:#0b2020;border-radius:3px;overflow:hidden;border:1px solid #2b2a1e}#petbox .gb i{display:block;height:100%;background:#4cd06a}#petbox .gb.mid i{background:#e8c33a}#petbox .gb.lo i{background:#e0483a}#petbox b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#petbox[hidden]{display:none}#battle .stage{padding-top:calc(env(safe-area-inset-top) + 46px)}@media (max-width:360px){#battle #petbox{width:64px}#battle #petbox b{display:none}}#petbox svg{width:30px;height:30px;flex:none}#petbox div{min-width:0;flex:1;font-size:12px;line-height:1.2}#petbox b{font-weight:400;display:block}#petbox .gb{height:5px;margin-top:2px}#petbox small.out{font-size:10px;color:#ffc9a8;white-space:nowrap;display:block}#petbox.out svg{opacity:.4}
+#skname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);z-index:7;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,18,30,.88);border:2px solid #ffd36b;border-radius:8px;padding:3px 14px;font-size:18px;color:#fff;opacity:0;pointer-events:none}#skname.on{animation:skn 1.5s ease-out forwards}@keyframes skn{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}@media (max-width:360px){#skname{font-size:16px;padding:3px 10px}}
 .foe,#bpl .pm{position:relative}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
 .fx .sl{stroke-dasharray:120;stroke-dashoffset:120;animation:fxsl .32s ease-out forwards}@keyframes fxsl{to{stroke-dashoffset:0}}
 .fx .pop{transform-origin:50px 50px;transform-box:view-box;animation:fxpop .55s ease-out forwards}@keyframes fxpop{0%{transform:scale(.2);opacity:1}70%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
@@ -193,7 +195,7 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 <section class="ov" id="battle">
   <div class="stage" id="stage">
-    <div class="foes" id="foes"></div><div id="skname"></div>
+    <div class="foes" id="foes"></div><div id="skname"></div><div id="petbox" hidden></div>
     <button class="btn" id="bAutoB" aria-pressed="false">オート</button>
   </div>
   <div id="bpl"></div>
@@ -465,6 +467,31 @@ const MEMBERS={
   kai:{name:'カイ',hair:'#2f3a4a',sex:'m',hs:'messy',eye:'#1a3a2a',skin:'#e9bd94',job:'ranger',start:['hunt_bow','cloth'],talk:'弓の腕は だれにも負けない。'}
 };
 const PMAX=3; // いっしょに歩ける人数
+/* 12-25 NAKAI要望：動物の相棒（7種から1体を連れていく。戦闘では 指示なしで 自分の判断で動く。名前と絵はオリジナル）
+   HPが0になると 3ターン 休んで（離脱）、HP半分で もどる。戦闘のあとは 全回復 */
+const PETS={
+  dog:{name:'コタロウ',sp:'犬',role:'こうげき・かばう',desc:'がんばりやの子犬。かみついて攻め、敵に ねらわれやすく 仲間を守る。'},
+  cat:{name:'ノラ',sp:'猫',role:'こうげき',desc:'気まぐれな猫。すばやい ひっかきで、会心が出やすい。'},
+  rabbit:{name:'ルル',sp:'ウサギ',role:'サポート',desc:'耳の長いウサギ。守りの おどりで しゅびを上げ、眠りの歌で 敵を ねむらせる。'},
+  guinea:{name:'プイ',sp:'モルモット',role:'かいふく',desc:'三毛のモルモット。プイプイ鳴いて、弱った仲間の HPを いやす。'},
+  hamster:{name:'クルミ',sp:'ハムスター',role:'MPかいふく',desc:'ほお袋の大きいハムスター。ためた ひまわりの種で 仲間の MPを もどす。'},
+  capy:{name:'ユズ',sp:'カピバラ',role:'みんなを かいふく',desc:'のんびり屋のカピバラ。ぽかぽかの湯気で みんなを 少しずつ いやし、どくも なおす。'},
+  marmot:{name:'ピーク',sp:'マーモット',role:'じゃま',desc:'立ちあがって 見張るマーモット。大声で 敵の しゅびを下げ、石を 投げる。'}
+};
+function petSvg(id){
+  const O='stroke="#2b2a1e" stroke-width="2.5" stroke-linejoin="round"';
+  const eyes=(a,b,y,c='#222',r=2.4)=>`<circle cx="${a}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${b}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${a+.8}" cy="${y-.8}" r=".8" fill="#fff"/><circle cx="${b+.8}" cy="${y-.8}" r=".8" fill="#fff"/>`;
+  const blush=(a,b,y)=>`<ellipse cx="${a}" cy="${y}" rx="2.2" ry="1.3" fill="#ff8a9a" opacity=".6"/><ellipse cx="${b}" cy="${y}" rx="2.2" ry="1.3" fill="#ff8a9a" opacity=".6"/>`;
+  switch(id){
+  case 'dog':return `<g ${O}><path d="M44 42 Q54 36 52 28" fill="none" stroke-width="5" stroke="#2b2a1e"/><path d="M44 42 Q54 36 52 28" fill="none" stroke-width="2.5" stroke="#e8c48a"/><ellipse cx="30" cy="44" rx="13" ry="10" fill="#e8c48a"/><rect x="20" y="49" width="6" height="8" rx="2" fill="#e8c48a"/><rect x="34" y="49" width="6" height="8" rx="2" fill="#e8c48a"/><circle cx="30" cy="25" r="14" fill="#f2d6a6"/><path d="M16 18 Q8 26 13 36 Q19 32 20 22z M44 18 Q52 26 47 36 Q41 32 40 22z" fill="#a86a3a"/><ellipse cx="30" cy="31" rx="7" ry="5.5" fill="#fff6e6"/><path d="M19 38 Q30 43 41 38 L41 42 Q30 47 19 42z" fill="#e0302e"/><circle cx="30" cy="44" r="2.4" fill="#ffd34a"/></g>${eyes(24,36,24)}<ellipse cx="30" cy="28.5" rx="2.4" ry="1.8" fill="#222"/><path d="M28 33 Q30 37 32 33" fill="#ff7a8a" stroke="#2b2a1e" stroke-width="1"/>`;
+  case 'cat':return `<g ${O}><path d="M42 46 Q56 46 52 30 Q50 24 46 26 Q50 34 42 40z" fill="#3a3a44"/><ellipse cx="30" cy="45" rx="12" ry="9" fill="#f4efe6"/><path d="M20 40 Q24 36 30 40 Q26 46 20 44z" fill="#e0902e"/><rect x="21" y="50" width="5" height="7" rx="2" fill="#f4efe6"/><rect x="34" y="50" width="5" height="7" rx="2" fill="#f4efe6"/><path d="M15 20 L16 4 L27 13z M45 20 L44 4 L33 13z" fill="#f4efe6"/><circle cx="30" cy="25" r="14" fill="#f4efe6"/><path d="M17 20 Q18 10 28 11 L26 20z" fill="#e0902e"/><path d="M43 20 Q42 10 33 11 L35 18 Q40 18 43 20z" fill="#3a3a44"/></g><path d="M18 8 L20 13 M42 8 L40 13" stroke="#ff9aaa" stroke-width="2"/><ellipse cx="24" cy="25" rx="2.4" ry="3" fill="#3a8a3a"/><ellipse cx="36" cy="25" rx="2.4" ry="3" fill="#3a8a3a"/><path d="M24 22.6 L24 27.4 M36 22.6 L36 27.4" stroke="#111" stroke-width="1.2"/><path d="M29 30 L31 30 L30 31.5z" fill="#ff7a8a"/><path d="M27 33 Q30 35 30 32 Q30 35 33 33" stroke="#2b2a1e" stroke-width="1.2" fill="none"/><path d="M10 28 L20 30 M10 33 L20 32 M50 28 L40 30 M50 33 L40 32" stroke="#2b2a1e" stroke-width="1"/>`;
+  case 'rabbit':return `<g ${O}><path d="M20 18 Q14 0 22 -2 Q28 4 26 18z M40 18 Q46 0 38 -2 Q32 4 34 18z" fill="#f4f0ea"/><ellipse cx="30" cy="46" rx="13" ry="10" fill="#f4f0ea"/><circle cx="44" cy="49" r="4" fill="#fff"/><rect x="21" y="51" width="6" height="6" rx="2" fill="#f4f0ea"/><rect x="33" y="51" width="6" height="6" rx="2" fill="#f4f0ea"/><circle cx="30" cy="27" r="13" fill="#f4f0ea"/><path d="M22 14 L26 10 L28 16z M38 14 L34 10 L32 16z" fill="#ffd34a"/></g><path d="M22 14 Q21 6 22 2 M38 14 Q39 6 38 2" stroke="#f4a8b8" stroke-width="3" stroke-linecap="round"/>${eyes(25,35,27,'#c0304a')}<path d="M28 32 L30 34 L32 32" stroke="#7a3a2a" stroke-width="1.4" fill="none"/>${blush(22,38,31)}`;
+  case 'guinea':return `<g ${O}><path d="M6 44 Q4 26 22 24 Q44 20 54 34 Q58 48 44 52 L14 52 Q6 50 6 44z" fill="#fbf6ee"/><path d="M26 23 Q40 20 50 28 Q46 40 34 38 Q28 34 26 23z" fill="#c8823a"/><path d="M42 40 Q52 38 55 40 Q56 48 46 51z" fill="#3a2a22"/><ellipse cx="14" cy="53" rx="4" ry="2.4" fill="#f4b8a8"/><ellipse cx="40" cy="53" rx="4" ry="2.4" fill="#f4b8a8"/><ellipse cx="20" cy="38" rx="12" ry="11" fill="#fbf6ee"/><path d="M12 30 Q8 24 13 22 Q18 24 16 30z" fill="#c8823a"/><path d="M26 28 Q30 22 34 26 Q32 31 28 31z" fill="#c8823a"/></g>${eyes(15,24,37,'#222',2.2)}<ellipse cx="11" cy="42" rx="1.6" ry="1.2" fill="#e07a7a"/><path d="M10 45 Q12 47 14 45" stroke="#7a3a2a" stroke-width="1.2" fill="none"/>${blush(17,27,42)}`;
+  case 'hamster':return `<g ${O}><circle cx="30" cy="38" r="17" fill="#f0a848"/><ellipse cx="30" cy="44" rx="11" ry="10" fill="#fff6e6"/><circle cx="17" cy="23" r="5" fill="#f0a848"/><circle cx="43" cy="23" r="5" fill="#f0a848"/><ellipse cx="17" cy="38" rx="7" ry="6" fill="#fff6e6"/><ellipse cx="43" cy="38" rx="7" ry="6" fill="#fff6e6"/><ellipse cx="30" cy="47" rx="4.5" ry="6" fill="#3a3a3a"/><ellipse cx="24" cy="54" rx="3.5" ry="2" fill="#f4b8a8"/><ellipse cx="36" cy="54" rx="3.5" ry="2" fill="#f4b8a8"/></g><circle cx="17" cy="23" r="2.4" fill="#f4a8b8"/><circle cx="43" cy="23" r="2.4" fill="#f4a8b8"/><path d="M30 42 L30 52" stroke="#eee" stroke-width="1.2"/><circle cx="26" cy="49" r="2" fill="#f4b8a8" stroke="#2b2a1e" stroke-width="1"/><circle cx="34" cy="49" r="2" fill="#f4b8a8" stroke="#2b2a1e" stroke-width="1"/>${eyes(24,36,32,'#222',2.6)}<circle cx="30" cy="37" r="1.4" fill="#e07a7a"/><path d="M28 39 Q30 41 32 39" stroke="#7a3a2a" stroke-width="1.2" fill="none"/>`;
+  case 'capy':return `<g ${O}><path d="M6 52 Q4 34 18 30 L46 28 Q56 30 56 42 Q56 54 46 55 L12 55 Q6 55 6 52z" fill="#9a6a44"/><rect x="12" y="20" width="26" height="22" rx="10" fill="#a87650"/><rect x="4" y="27" width="16" height="15" rx="7" fill="#8a5c3a"/><circle cx="33" cy="20" r="3.5" fill="#8a5c3a"/><circle cx="31" cy="12" r="6" fill="#ffd23a"/><path d="M31 6 q2 -4 5 -3 q-1 3 -5 3z" fill="#5aa83a"/><rect x="14" y="52" width="6" height="5" rx="2" fill="#6a4a30"/><rect x="40" y="52" width="6" height="5" rx="2" fill="#6a4a30"/></g><path d="M18 28 Q22 26 26 28" stroke="#2b2a1e" stroke-width="2" fill="none"/><ellipse cx="8" cy="32" rx="1.6" ry="1.2" fill="#3a2a1e"/><path d="M8 38 Q12 39 15 37" stroke="#2b2a1e" stroke-width="1.2" fill="none"/><ellipse cx="20" cy="34" rx="2.4" ry="1.3" fill="#ff8a9a" opacity=".5"/>`;
+  case 'marmot':return `<g ${O}><path d="M40 52 Q54 52 52 40 Q48 46 42 46z" fill="#7a5a3e"/><path d="M16 56 Q12 36 18 24 Q30 14 42 24 Q48 36 44 56z" fill="#a88462"/><ellipse cx="30" cy="44" rx="9" ry="11" fill="#d8c0a0"/><circle cx="30" cy="20" r="12" fill="#a88462"/><circle cx="20" cy="11" r="3.5" fill="#7a5a3e"/><circle cx="40" cy="11" r="3.5" fill="#7a5a3e"/><ellipse cx="30" cy="26" rx="6" ry="4.5" fill="#d8c0a0"/><ellipse cx="26" cy="35" rx="3.5" ry="2.6" fill="#7a5a3e"/><ellipse cx="34" cy="35" rx="3.5" ry="2.6" fill="#7a5a3e"/><ellipse cx="22" cy="57" rx="4" ry="2" fill="#7a5a3e"/><ellipse cx="38" cy="57" rx="4" ry="2" fill="#7a5a3e"/></g>${eyes(25,35,19,'#222',2.1)}<ellipse cx="30" cy="24" rx="2" ry="1.4" fill="#3a2a1e"/><path d="M28 28 L28 30.5 L32 30.5 L32 28" fill="#fff" stroke="#2b2a1e" stroke-width="1"/>`;
+  }return '';
+}
 function newJobs(){const j={};for(const k in JOBS)j[k]={lv:1,exp:0};return j}
 function giveStart(m){m.eq={weapon:null,head:null,armor:null,acc:null};for(const k of MEMBERS[m.id].start){const u=S.nu++;S.inv.push({u,k});m.eq[ITEMS[k].slot]=u}}
 function fresh(){
@@ -482,6 +509,7 @@ function walkDay(){const w=S.walk,t=today();if(w.day!==t){if(w.today>0)w.log[w.d
 function walkAdd(m){walkDay();S.walk.today+=m;S.walk.total+=m}
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
 function upgrade(){
+  if(S.pet===undefined||S.pet==='fox')S.pet='dog';
   S.bag??={yakusou:3};S.learned??=[];
   S.walk??={total:0,today:0,day:today(),since:today(),log:{}};
   S.lossMode??='p80'; // 全滅したときの所持金: half=半分(かわりにお金+10%) p80=8割のこる none=へらない
@@ -753,6 +781,7 @@ const PROPS={
   house2:{w:10,h:10,c:bake(house('#4aa35a'),'0 0 100 100',100,100,PX),bld:1}
 };
 const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(LIT),'0 0 100 100',100,100,PX)};
+const PIMG={};for(const k in PETS)PIMG[k]=bake(petSvg(k),'-2 -4 64 64',64,64,.5);
 const MIMG={};for(const m of MONS)MIMG[m.id]=bake(sprite(m),'0 0 100 100',100,100,.4);
 const OPAL=['#7fd6c8','#c89be8','#f3a6a0','#a8d878'].map(c=>bake(sprite({shape:'cham',c}),'0 0 100 100',100,100,.4));
 const WEAPON={sword:'<path d="M46 30 L52 4" stroke="#e8eef2" stroke-width="4"/><path d="M42 30 L52 32" stroke="#c9a03a" stroke-width="4"/>',staff:'<path d="M48 64 L50 6" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#8fe3ff"/>',mace:'<path d="M48 60 L50 18" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="14" r="7" fill="#c9cfd4"/>',bow:'<path d="M46 8 Q60 32 46 56" stroke="#8a5a3a" stroke-width="4" fill="none"/><path d="M46 8 L46 56" stroke="#eee" stroke-width="1.5"/>'};
@@ -1347,13 +1376,13 @@ function draw(t){
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   for(const s of spawns)L.push({x:s.x,y:s.y,s});
   L.push({x:me.x,y:me.y,hm:party()[0],f:face});
-  party().slice(1).forEach((m,i)=>{ // 仲間は 足あとの線を 主人公から2.8mおきに なめらかにたどる
+  [...party().slice(1),...(petOn()?[{pet:S.pet}]:[])].forEach((m,i)=>{ // 仲間（と相棒）は 足あとの線を 主人公から2.8mおきに なめらかにたどる
     const want=2.8*(i+1),pts=[me,...trail.slice().reverse()];let left=want,p=null,q=null;
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L_=dist(a,b);if(L_<1e-6)continue;if(left<=L_){const u=left/L_;p={x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};q=a;break}left-=L_}
     if(!p){const a=pts[pts.length-1]||me,b=pts[pts.length-2]||me,dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
       if(l>1e-6){p={x:a.x+dx/l*left,y:a.y+dy/l*left};q=a}else{p={x:me.x+(i?1.6:-1.6),y:me.y-2.5};q=me}}
     const sm=FOL[i]||(FOL[i]={...p});sm.x+=(p.x-sm.x)*.35;sm.y+=(p.y-sm.y)*.35;if(dist(sm,p)>8){sm.x=p.x;sm.y=p.y}
-    L.push({x:sm.x,y:sm.y,hm:m,f:{x:q.x-p.x,y:q.y-p.y}});
+    L.push(m.pet?{x:sm.x,y:sm.y,pet:m.pet,f:{x:q.x-p.x,y:q.y-p.y}}:{x:sm.x,y:sm.y,hm:m,f:{x:q.x-p.x,y:q.y-p.y}});
   });
   const items=[];
   for(const o of L){const q=P.cam(o.x,o.y),dz=q.dz;if(dz<dzMin*.8||dz>MAXD)continue;const k=f/dz,sx=W/2+q.lat*k;if(sx<-200||sx>W+200)continue;items.push({o,dz,k,sx,sy:hz+h*k})}
@@ -1365,6 +1394,7 @@ function draw(t){
     let img,w,hh,bob=0,flip=false;
     if(o.p){img=pl.dark&&o.p.n?o.p.n:o.p.c;w=o.p.w;hh=o.p.h}
     else if(o.s){img=o.s.m.shape==='cham'?OPAL[Math.floor(t/500)%4]:MIMG[o.s.m.id];w=hh=o.s.elite?8.4:o.s.m.rare?5.6:7;bob=Math.sin(t/300+o.s.ph)*.35}
+    else if(o.pet){const sn=Math.sin(heading),cs=Math.cos(heading),la=o.f.x*cs-o.f.y*sn,walking=performance.now()-lastMove<600;img=PIMG[o.pet];w=hh=2.5;flip=la<-.05;bob=walking?Math.abs(Math.sin(walkT*9*Math.PI))*.22:0}
     else{ // 進む向きを画面上の向きに直して、絵を選ぶ
       const fc=o.hm===party()[0]||Math.hypot(o.f.x,o.f.y)<.01?face:o.f,sn=Math.sin(heading),cs=Math.cos(heading),la=fc.x*cs-fc.y*sn,fw=fc.x*sn+fc.y*cs;
       const sec=Math.round(Math.atan2(la,fw)/(Math.PI/4)),walking=performance.now()-lastMove<600;
@@ -1531,13 +1561,13 @@ function startBattle(s){
   const cnt={};foes.forEach(f=>cnt[f.m.name]=(cnt[f.m.name]||0)+1);const seen={};
   foes.forEach(f=>{f.name=cnt[f.m.name]>1?f.m.name+ABC[seen[f.m.name]=(seen[f.m.name]??-1)+1]:f.m.name;if(f.elite)f.name='強敵 '+f.name});
   {const r=AR();if(r)r.battles++}
-  B={mp0:Object.fromEntries(party().map(m=>[m.id,m.mp])),hp0:Object.fromEntries(party().map(m=>[m.id,m.hp])),joined:new Set(S.active),s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null,t0:performance.now()};wantFight=null;
+  B={mp0:Object.fromEntries(party().map(m=>[m.id,m.mp])),hp0:Object.fromEntries(party().map(m=>[m.id,m.hp])),joined:new Set(S.active),pet:petStart(),s,foes,busy:false,ps:{},pb:{},acted:new Set,guard:new Set,cur:null,pend:null,t0:performance.now()};wantFight=null;
   $('stage').classList.toggle('cave',!!s.dg);$('stage').classList.toggle('night',!s.dg&&phase()==='night');$('stage').classList.toggle('morning',!s.dg&&phase()==='morning');
   $('foes').innerHTML=foes.map((f,i)=>`<div class="foe ${f.boss||f.elite?'boss':''} ${f.m.rare?'rare':''}" data-f="${i}"><div class="fn">${f.name}<small>Lv${f.lv}${f.m.kd?' '+f.m.kd:''}</small></div><div class="bar ebar"><i></i><span></span></div><svg viewBox="0 0 100 100" class="${f.m.shape==='cham'?'opal':''}">${sprite(f.m)}</svg></div>`).join('');
   if(foes.some(f=>f.m.rare))setTimeout(()=>blog('かたくて ほとんど ダメージが通らない。すぐ にげるかも！'),300);
   $('blog').innerHTML='';
   blog(foes.length>1?`${foes.map(f=>f.name).join('、')}が あらわれた！`:`${foes[0].name}が あらわれた！`);
-  $('battle').classList.add('on');ebar();nextActor();
+  $('battle').classList.add('on');ebar();petBar();nextActor();
 }
 function ebar(){
   B.foes.forEach((f,i)=>{const e=$('foes').children[i];e.classList.toggle('dead',f.hp<=0);e.querySelector('i').style.width=(100*Math.max(0,f.hp)/f.st.hp)+'%';e.querySelector('span').textContent=Object.keys(f.es).map(k=>STN[k]).join(' ')});
@@ -1559,7 +1589,7 @@ async function nextActor(){
     }
     B.cur=m;pbar();cmds('main');return;
   }
-  B.cur=null;pbar();await enemyTurn();
+  B.cur=null;pbar();if(await petTurn())return;await enemyTurn();
 }
 const canRevive=()=>party().some(m=>m.hp<=0);
 function skBtn(m,id){const k=SKILLS[id];const dis=m.mp<k.mp||(k.revive&&!canRevive());return `<button class="cmd" data-a="s:${id}" ${dis?'disabled':''}>${k.name}<small>${k.all?'全体 ':''}MP${k.mp}</small></button>`}
@@ -1587,6 +1617,45 @@ function cmds(v){
 $('battle').addEventListener('click',e=>{if(!B||!B.endAt||!$('battle').classList.contains('on')||e.target.closest('#bAutoB')||e.target.closest('button.cmd'))return;if(performance.now()-B.endAt<500)return;B.endAt=0;clearTimeout(autoT);act('end')});
 $('cmds').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()-(B?.t0||0)<400)return;act(b.dataset.a)};
 /* --- 12-25 NAKAI: 戦闘中に 控えの仲間と交代（戦闘不能の仲間も）。交代は 合図した仲間の1回分の行動を使い、出てきた仲間は 次の番から動く --- */
+const petOn=()=>S.pet&&PETS[S.pet];
+const petLv=()=>{const h=mem('hero');return h?lvOf(h):1};
+function petStart(){if(!petOn())return null;const L=Math.max(...S.party.map(lvOf)),mx=18+L*7;return {id:S.pet,hp:mx,max:mx,pow:6+L*2.4,def:(S.pet==='dog'?7:4)+L*(S.pet==='dog'?2.2:1.5),out:0}}
+function petBar(){const e=$('petbox');if(!e)return;const P=B&&B.pet;if(!P){e.hidden=true;return}e.hidden=false;const k=PETS[P.id];
+  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id)}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}</div>`;e.classList.toggle('out',!!P.out)}
+// 相棒の番（仲間のあと、敵の前）。勝ったら true
+async function petTurn(){
+  const P=B.pet;if(!P||!foesUp().length)return false;const k=PETS[P.id];
+  if(P.out){if(--P.out<=0){P.hp=Math.round(P.max*.5);await wait(300);blog(`${k.name}が もどってきた！`)}petBar();return false}
+  await wait(380);const up=foesUp(),f=up[rnd(0,up.length-1)],hit=(mul,nm_,crit=0)=>{B.fx={kind:'phys',el:null};hitE(f,dmg(f,P.pow*mul,edef(f),1,false,null,crit),`${k.name}の ${nm_}！`)};
+  const hurt=alive().filter(m=>m.hp<statsOf(m).hp*.6).sort((a,b)=>a.hp/statsOf(a).hp-b.hp/statsOf(b).hp),pz=alive().find(m=>ps(m).poison);
+  if(P.id==='dog')hit(1.05,'かみつき');
+  else if(P.id==='cat'){if(Math.random()<.3){skName('れんぞくひっかき');for(let i=0;i<2&&f.hp>0;i++){hit(.6,'れんぞくひっかき',20);await wait(220)}}else hit(.95,'ひっかき',30)}
+  else if(P.id==='rabbit'){
+    if(!B.pb.defup&&Math.random()<.7){skName('まもりのおどり');setTimeout(()=>alive().forEach(x=>fxPm(x,'buff')),30);B.pb.defup=3;blog(`${k.name}の まもりのおどり！ みんなの しゅびアップ！`)}
+    else if(!f.es.sleep&&!f.m.rare&&Math.random()<.45){skName('ねむりの歌');blog(`${k.name}の ねむりの歌！`);applyE(f,'sleep',.5)}
+    else hit(.7,'けりあげ')}
+  else if(P.id==='guinea'){if(hurt.length){skName('プイプイヒール');blog(`${k.name}の プイプイヒール！`);heal(hurt[0],Math.round(P.pow*1.8+rnd(0,4)))}else hit(.5,'たいあたり')}
+  else if(P.id==='hamster'){const lo=alive().filter(m=>statsOf(m).mp&&m.mp<statsOf(m).mp*.6).sort((a,b)=>a.mp/statsOf(a).mp-b.mp/statsOf(b).mp)[0];
+    if(lo&&Math.random()<.8){const mm=Math.min(statsOf(lo).mp-lo.mp,Math.max(2,Math.round(P.pow*.35)));lo.mp+=mm;skName('ひまわりの種');setTimeout(()=>fxPm(lo,'heal'),30);blog(`${k.name}は ほお袋から ひまわりの種を 出した！ ${nm(lo)}の MPが ${mm} もどった`)}
+    else hit(.55,'まえばかじり')}
+  else if(P.id==='capy'){if(pz){skName('ぽかぽか湯');blog(`${k.name}の ぽかぽか湯！`);delete ps(pz).poison;blog(`${nm(pz)}の どくが 消えた。`)}
+    else if(alive().some(m=>m.hp<statsOf(m).hp*.85)){skName('ぽかぽか湯');blog(`${k.name}の ぽかぽか湯！ あたたかい湯気が みんなを つつむ`);for(const m of alive())heal(m,Math.round(P.pow*.7+rnd(0,2)))}
+    else hit(.5,'ずつき')}
+  else if(P.id==='marmot'){const tg=up.find(x=>!x.es.defdown&&!x.m.rare);
+    if(tg&&Math.random()<.55){skName('おおごえ');blog(`${k.name}の おおごえ！`);for(const x of up)if(!x.es.defdown)applyE(x,'defdown',.6)}
+    else{B.fx={kind:'phys',el:null};skName('いしなげ');hitE(f,dmg(f,P.pow*.9,edef(f),1,false,null),`${k.name}は 石を 投げた！`)}}
+  pbar();hud();petBar();
+  if(!foesUp().length){await wait(300);win();return true}
+  return false;
+}
+// 敵が 相棒をねらう（およそ5回に1回）
+function petHit(f){
+  const P=B.pet,k=PETS[P.id];let x=Math.max(1,Math.round(f.st.atk-P.def*.5+rnd(-2,2)));P.hp=Math.max(0,P.hp-x);
+  $('stage').classList.remove('shake');void $('stage').offsetWidth;$('stage').classList.add('shake');
+  blog(`${f.name}の こうげき！ ${k.name}に ${x} のダメージ`);
+  if(P.hp<=0){P.out=3;blog(`${k.name}は つかれて うしろに さがった…（3ターン 休む）`)}
+  petBar();
+}
 const benchUp=()=>S.party.filter(x=>!S.active.includes(x.id)&&x.hp>0);
 function swapIn(out,inn){
   const i=S.active.indexOf(out.id);if(i<0)return;S.active[i]=inn.id;delete B.ps[out.id];B.joined.add(inn.id);
@@ -1754,6 +1823,7 @@ async function enemyTurn(){
       if(--f.es.sleep<=0||Math.random()<.25){delete f.es.sleep;blog(`${f.name}は 目をさました！`)}else blog(`${f.name}は ねむっている…`);
       ebar();continue;
     }
+    if(B.pet&&!B.pet.out&&Math.random()<(B.pet.id==='dog'?.38:.18)){petHit(f);pbar();continue}
     const tg=alive()[rnd(0,alive().length-1)],st=bst(tg),g=gear(tg),el=mo.el||null,cut=el&&g.res.has(el);
     let x=Math.max(1,Math.round(f.st.atk-st.def*0.5+rnd(-2,2)));const crit=Math.random()<.05;
     if(crit)x=Math.round(x*1.6);if(cut)x=Math.max(1,Math.round(x/2));if(B.guard.has(tg))x=Math.max(1,Math.round(x/2));
@@ -1825,7 +1895,7 @@ async function win(){
 async function endBattle(){await wait(300);if(!B.won)B.s.fled=true;autoCD=performance.now()+2500;// 戦闘のあとは HPぜんかいふく、MPは この戦闘で使った分の半分がもどる
   // 12-25 NAKAI: HPは この戦闘で受けたダメージの8割がもどる。戦闘不能のままの仲間は 最大HPの50%で復活（全滅のときは 全回復）
   let back=0,hb=0,rv=[];for(const m of S.party.filter(x=>B.joined?B.joined.has(x.id):S.active.includes(x.id))){const st=statsOf(m),h0=B.hp0?.[m.id]??st.hp;if(B.wiped)m.hp=st.hp;else if(m.hp<=0){m.hp=Math.max(1,Math.round(st.hp*.5));rv.push(nm(m))}else{const lost=Math.max(0,h0-m.hp),r=Math.min(st.hp-m.hp,Math.ceil(lost*.8));m.hp+=r;hb+=r}const used=Math.max(0,(B.mp0?.[m.id]??m.mp)-m.mp),r=Math.min(st.mp-m.mp,Math.floor(used/2));m.mp+=r;back+=r}
-  B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();if(rv.length&&!B.wiped)blog(`${rv.join('と')}は HP半分で 復活した。`);{const t_=B.wiped?'みんなの HPが ぜんかいふくした。':hb&&back?'受けたダメージの 8割と、使ったMPの 半分が もどった！':hb?'受けたダメージの 8割が もどった！':back?'使ったMPの 半分が もどった！':'';if(t_)blog(t_)};B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
+  if(B.pet){B.pet.hp=B.pet.max;B.pet.out=0;petBar()}B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();if(rv.length&&!B.wiped)blog(`${rv.join('と')}は HP半分で 復活した。`);{const t_=B.wiped?'みんなの HPが ぜんかいふくした。':hb&&back?'受けたダメージの 8割と、使ったMPの 半分が もどった！':hb?'受けたダメージの 8割が もどった！':back?'使ったMPの 半分が もどった！':'';if(t_)blog(t_)};B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
 async function lose(){
   B.wiped=true;
   await wait(400);
@@ -1990,7 +2060,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 12:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 12:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2091,10 +2161,12 @@ function panel(){
       <p>パーティ ${S.active.length}/${PMAX}人：${party().map(nm).join('・')}</p></div>
       <h2>おぼえた とくぎ</h2>${JOBS[m.job].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>p.lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join('')}${S.learned.map(id=>{const k=SKILLS[id];return `<div class="item"><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}　本で覚えた</small></span></div>`}).join('')}
       <h2>合体技（条件のジョブの仲間が パーティにそろうと使える）</h2>${comboList()}
+      <h2>相棒（1体だけ 連れていける。戦闘では 自分の判断で動く）</h2><div class="pets">${Object.entries(PETS).map(([id,k])=>`<button class="pet" data-pet="${id}" aria-pressed="${S.pet===id}"><svg viewBox="-2 -4 64 64">${petSvg(id)}</svg><span><b>${k.name}</b><small>${k.sp}・${k.role}</small></span></button>`).join('')}<button class="pet" data-pet="none" aria-pressed="${!petOn()}"><span><b>連れていかない</b></span></button></div>${petOn()?`<p><small>${PETS[S.pet].desc} HPが0になると 3ターン 休み、HP半分で もどる。戦闘のあとは 全回復。</small></p>`:''}
       <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（テント以外は バトル中に使えます）</p>${S.bag.tent>0?`<button class="btn" id="bTent">テントを使う（あと ${S.bag.tent}こ）</button>`:''}
       <h2>歩いた距離（GPSで実際に歩いた分）</h2>${walkTxt()}
       <p>ゲームの中で進んだ距離（デモ歩行もふくむ） ${km(S.dist)}　／　たおした数 ${S.kills}</p>`;
     pb.innerHTML=h;
+    pb.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{S.pet=b.dataset.pet==='none'?null:b.dataset.pet;save();toast(S.pet?`${PETS[S.pet].name}を 連れていく`:'相棒は お留守番');openPanel('status')});
     $('bTent')?.addEventListener('click',()=>{if(!(S.bag.tent>0))return;S.bag.tent--;
       for(const m of S.party){const st=statsOf(m);m.hp=Math.max(m.hp,Math.round(st.hp*.85));m.mp=Math.max(m.mp,Math.round(st.mp*.85))}
       save();hud();toast('テントで ひと休み。HPとMPが 85%まで もどった');openPanel('status')});
