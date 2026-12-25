@@ -125,6 +125,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* panel */
 #panel header{display:flex;align-items:center;gap:8px;padding:8px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:3px solid var(--line)}
 #panel header .tabs{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#panel header .tabs .btn{padding-left:2px;padding-right:2px;white-space:nowrap}.stamps{display:grid;gap:4px}.stp{display:flex;gap:8px;align-items:center;background:#0b302f;border:2px solid #24504d;border-radius:6px;padding:4px 8px;opacity:.6}.stp.on{opacity:1;border-color:#c9a03a}.stp i{font-style:normal;width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid #4a6a66;color:#6a8a86;font-size:15px}.stp.on i{border-color:#e0302e;color:#e0302e;background:#fff3e0;transform:rotate(-12deg)}.stp b{display:block;font-weight:400}.stp small{font-size:11px;color:#a8c8c0}h2.sep{margin-top:22px;border-top:2px solid #2e6966;padding-top:12px}
+svg.scn{display:block;width:100%;max-width:320px;height:auto;margin:6px auto;border-radius:8px;border:2px solid #2e6966}
 .bks{display:grid;gap:8px}.bk{display:flex;gap:10px;background:#0b302f;border:2px solid #2e6966;border-radius:8px;padding:8px}.bk.rare{border-color:#c9b6ff}.bk>svg{width:76px;height:76px;flex:none;background:radial-gradient(circle at 50% 70%,#2c6a3f,#163a2a);border-radius:6px}.bk.no>svg{background:radial-gradient(circle at 50% 70%,#3f8a58,#1f5a3c)}@media (max-width:360px){#panel header .tabs{gap:3px}#panel header .tabs .btn{font-size:12px;padding:0}}.bk.no{opacity:.8}.bk>div{min-width:0;flex:1}.bk b{display:block;font-weight:400;font-size:17px;color:#ffd36b}.bk small{color:#a8c8c0;font-size:12px}.bk p{margin:4px 0;font-size:13px;line-height:1.5}.bk dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:0;font-size:12px}.bk dt{color:#a8c8c0}.bk dd{margin:0;overflow-wrap:anywhere}
 #panel header .btn[aria-selected=true]{background:var(--paper);color:var(--ink)}
 #pbody{flex:1;overflow-y:auto;padding:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
@@ -396,6 +397,14 @@ const ITEMS = {
   hama_cape:{name:'大磯の 浜風マント',slot:'armor',b:{def:9,spd:3},res:['wind'],r:2},
   kama_shield:{name:'小田原 梅干しの はちまき',slot:'head',b:{def:5,hp:12},guard:['poison'],r:2},
   yosegi_helm:{name:'箱根 寄木細工の よろい',slot:'armor',b:{def:17,spd:2},res:['bolt'],r:3},
+  sakura_ebi:{name:'由比 桜えびの お守り',slot:'acc',b:{atk:4,spd:4},r:2},
+  tororo_bowl:{name:'丸子 とろろ汁の わん',slot:'acc',b:{hp:20,mp:6},r:2},
+  tea_charm:{name:'牧之原 茶の葉の 護符',slot:'acc',b:{mag:6,mp:10},guard:['sleep'],r:3},
+  unagi_neck:{name:'浜名湖 うなぎの 首かざり',slot:'acc',b:{atk:6,spd:6,hp:15},r:3},
+  miso_helm:{name:'岡崎 八丁味噌の 鉄かぶと',slot:'head',b:{def:13,hp:20},r:3},
+  hamaguri_shield:{name:'桑名 はまぐりの よろい',slot:'armor',b:{def:22,mag:4},res:['ice','bolt'],r:3},
+  tsuchiyama_tea:{name:'土山茶の 護り袋',slot:'acc',b:{mag:8,def:4},guard:['poison'],r:3},
+  kyo_fan:{name:'京扇子の 杖',slot:'weapon',wt:'staff',b:{atk:6,mag:24,mp:12},el:'wind',r:3},
   iron_helm:{name:'鉄かぶと',slot:'head',b:{def:4},r:1,p:110},
   mage_hat:{name:'魔道士の帽子',slot:'head',b:{def:2,mag:4},r:2,p:240},
   dragon_helm:{name:'竜のかぶと',slot:'head',b:{def:9},res:['fire'],r:3},
@@ -494,6 +503,17 @@ const MONS = [
   {id:'hamakazebat',name:'ハマカゼコウモリ',kd:'ご当地',loc:1,shape:'bat',c:'#5aa0c8',b:{hp:28,atk:13,def:5,spd:16},exp:18,gold:13,w:0,weak:['bolt'],res:['wind'],el:'wind',drops:['wind_ring','robe']},
   {id:'kamabokoishi',name:'カマボコイシ',kd:'ご当地',loc:1,shape:'rock',c:'#f0cfd6',b:{hp:56,atk:15,def:15,spd:3},exp:26,gold:18,w:0,weak:['bolt'],res:['fire'],drops:['steel','life_neck']},
   {id:'yosegifukurou',name:'ヨセギフクロウ',kd:'ご当地',loc:1,shape:'owl',c:'#b07a44',b:{hp:36,atk:16,def:7,spd:17},exp:24,gold:17,w:0,weak:['fire'],res:['wind'],drops:['moon_bow','steel']},
+  {id:'yukifujigame',name:'ユキフジガメ',kd:'ご当地',loc:1,shape:'turtle',c:'#dfe8f0',b:{hp:60,atk:15,def:16,spd:5},exp:30,gold:20,w:0,weak:['fire'],res:['ice'],drops:['steel','iron_helm']},
+  {id:'mikanbouzu',name:'ミカンボウズ',kd:'ご当地',loc:1,shape:'shroom',c:'#f0a030',b:{hp:44,atk:16,def:8,spd:9},exp:30,gold:22,w:0,weak:['ice'],inflict:'poison',ich:.25,drops:['poison_ward','robe']},
+  {id:'chabatakemushi',name:'チャバタケムシ',kd:'ご当地',loc:1,shape:'worm',c:'#3f8a3a',b:{hp:48,atk:17,def:9,spd:8},exp:32,gold:22,w:0,weak:['fire'],res:['wind'],drops:['sage_staff','wake_bell']},
+  {id:'kawagiri',name:'カワギリ',kd:'ご当地',loc:1,shape:'ghost',c:'#b8d0e0',b:{hp:42,atk:18,def:7,spd:15},exp:34,gold:24,w:0,weak:['light','bolt'],res:['ice'],inflict:'sleep',ich:.25,drops:['wake_bell','robe']},
+  {id:'unagidrago',name:'ウナギドラゴ',kd:'ご当地',loc:1,shape:'idrake',c:'#4a5a3a',b:{hp:58,atk:20,def:10,spd:16},exp:38,gold:28,w:0,weak:['bolt'],res:['ice'],el:'ice',drops:['moon_bow','life_neck']},
+  {id:'misoishi',name:'ハッチョウイシ',kd:'ご当地',loc:1,shape:'rock',c:'#6a4a30',b:{hp:80,atk:20,def:20,spd:4},exp:40,gold:30,w:0,weak:['bolt'],res:['fire','wind'],drops:['steel','steel_sword']},
+  {id:'hamaguribou',name:'ハマグリボウ',kd:'ご当地',loc:1,shape:'hedge',c:'#e8d8c0',b:{hp:60,atk:21,def:16,spd:10},exp:40,gold:32,w:0,weak:['bolt','fire'],res:['ice'],drops:['life_neck','chain']},
+  {id:'suzukaookami',name:'スズカオオカミ',kd:'ご当地',loc:1,shape:'wolf',c:'#7a6a5a',b:{hp:66,atk:24,def:11,spd:18},exp:44,gold:32,w:0,weak:['fire'],drops:['moon_bow','steel_sword']},
+  {id:'tougebat',name:'トウゲコウモリ',kd:'ご当地',loc:1,shape:'bat',c:'#5a4a6a',b:{hp:50,atk:22,def:9,spd:20},exp:42,gold:30,w:0,weak:['light'],res:['wind'],inflict:'sleep',ich:.25,drops:['wind_ring','wake_bell']},
+  {id:'oumigitsune',name:'オウミギツネ',kd:'ご当地',loc:1,shape:'fox',c:'#c08a50',b:{hp:62,atk:25,def:12,spd:19},exp:46,gold:34,w:0,weak:['ice'],res:['fire'],el:'fire',drops:['flame_sword','flame_ring']},
+  {id:'mizuumibane',name:'ミズウミバネ',kd:'ご当地',loc:1,shape:'owl',c:'#4a8ac0',b:{hp:58,atk:24,def:11,spd:21},exp:46,gold:34,w:0,weak:['bolt'],res:['ice','wind'],el:'ice',drops:['moon_bow','frost_staff']},
   {id:'soratokage',name:'ソラトカゲ',shape:'drake',c:'#2bb3a3',b:{hp:80,atk:18,def:10,spd:10},exp:60,gold:45,w:2,weak:['light'],res:['bolt','ice'],el:'bolt',drops:['star_blade','star_staff','moon_bow','shine_mace','dragon_helm','dragon_mail']}
 ];
 
@@ -513,6 +533,27 @@ function spriteBase(m){
     case 'wolf':return `<g ${o}><path d="M10 54 Q2 40 18 44" fill="${c}"/><ellipse cx="42" cy="62" rx="28" ry="16" fill="${c}"/><rect x="22" y="70" width="8" height="18" fill="${c}"/><rect x="52" y="70" width="8" height="18" fill="${c}"/><path d="M62 40 L66 22 L74 36 L82 22 L84 42 L92 54 L80 62 L64 58z" fill="${c}"/></g><circle cx="76" cy="44" r="3.5" fill="#ffd36b"/><path d="M84 56 l4 4" stroke="#fff" stroke-width="2"/><circle cx="20" cy="18" r="9" fill="#f3e9d2" opacity=".8"/>`;
     case 'bones':return `<g ${o}><rect x="44" y="50" width="12" height="24" fill="${c}"/><path d="M32 54h36M34 62h32M36 70h28" stroke="${c}" stroke-width="5"/><path d="M44 74 L36 92 M56 74 L64 92" stroke="${c}" stroke-width="6"/><circle cx="50" cy="32" r="18" fill="${c}"/><path d="M30 28 Q50 4 70 28 L66 20 Q50 10 34 20z" fill="#6b4a2a"/><path d="M76 40 L88 78" stroke="#9aa6b2" stroke-width="5"/></g><circle cx="43" cy="34" r="5" fill="#1c1a16"/><circle cx="57" cy="34" r="5" fill="#1c1a16"/><circle cx="43" cy="34" r="1.8" fill="#ff6b4a"/><circle cx="57" cy="34" r="1.8" fill="#ff6b4a"/><path d="M42 44h16" stroke="#1c1a16" stroke-width="2" stroke-dasharray="3 2"/>`;
     case 'ghost':return `<g ${o}><path d="M26 86 Q20 60 26 40 Q34 14 54 16 Q78 18 76 46 Q76 66 86 84 Q74 78 66 88 Q58 78 48 90 Q40 80 26 86z" fill="${c}" opacity=".92"/><path d="M28 50 Q12 52 10 40 M74 50 Q90 54 92 42" fill="none"/></g><ellipse cx="44" cy="44" rx="5" ry="7" fill="#1c1a16"/><ellipse cx="62" cy="44" rx="5" ry="7" fill="#1c1a16"/><ellipse cx="53" cy="60" rx="6" ry="4" fill="#1c1a16"/>`;
+    case 'demon':{ /* 人の姿の悪魔族（ボス用）。dm で 角・翼・しっぽ・服・武器を 一人ずつ変える */
+      const D=m.dm||{},c2=D.c2||'#4a3a6a',hr=D.hair||'#2a2030',K='#1c1a16',f=D.g==='f',ey=D.eye||'#ffd34a';
+      const wing=D.wing==='bat'?`<path d="M40 40 Q18 14 4 22 Q12 30 8 40 Q16 40 14 50 Q24 46 28 56 Q34 46 40 48z M60 40 Q82 14 96 22 Q88 30 92 40 Q84 40 86 50 Q76 46 72 56 Q66 46 60 48z" fill="${D.wc||'#3a2a4a'}" ${o}/><path d="M38 44 L12 26 M38 46 L14 44 M62 44 L88 26 M62 46 L86 44" stroke="#6a5a8a" stroke-width="1.5"/>`
+        :D.wing==='crow'?`<path d="M40 42 Q22 22 6 30 L14 34 L4 40 L14 42 L6 50 L18 50 L12 58 Q30 54 40 50z M60 42 Q78 22 94 30 L86 34 L96 40 L86 42 L94 50 L82 50 L88 58 Q70 54 60 50z" fill="${D.wc||'#22222e'}" ${o}/>`:'';
+      const tail=D.tail?`<path d="M58 74 Q80 80 84 66 Q86 58 80 54" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 74 Q80 80 84 66 Q86 58 80 54" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 54 l-6 -2 l5 -6 l4 6z" fill="${c}" ${o}/>`:'';
+      const cape=D.cape?`<path d="M36 38 Q22 70 24 90 L76 90 Q78 70 64 38z" fill="${D.cape}" ${o}/><path d="M30 86 Q50 80 70 86" stroke="#c03040" stroke-width="2" fill="none"/>`:'';
+      const legs=f?'':`<g ${o}><rect x="40" y="72" width="8" height="16" fill="${D.leg||'#2a2a3a'}"/><rect x="52" y="72" width="8" height="16" fill="${D.leg||'#2a2a3a'}"/><path d="M38 88 h12 v3 h-12z M50 88 h12 v3 h-12z" fill="#1c1a16"/></g>`;
+      const body=f?`<path d="M40 38 Q50 34 60 38 L66 60 Q74 80 76 91 L24 91 Q26 80 34 60z" fill="${c2}" ${o}/><path d="M42 40 Q50 50 58 40" stroke="${D.trim||'#e8c060'}" stroke-width="2" fill="none"/><path d="M34 62 Q50 66 66 62" stroke="${D.trim||'#e8c060'}" stroke-width="2.5" fill="none"/>`
+        :`<path d="M36 40 Q50 34 64 40 L66 74 L34 74z" fill="${c2}" ${o}/><path d="M34 62 H66" stroke="${D.trim||'#c8a040'}" stroke-width="4"/><circle cx="50" cy="62" r="3" fill="#e05050" stroke="${K}" stroke-width="1.5"/>${D.armor?`<path d="M32 40 Q26 44 28 52 L38 50 L38 40z M68 40 Q74 44 72 52 L62 50 L62 40z" fill="${D.armor}" ${o}/><path d="M38 46 H62 M38 54 H62" stroke="${MDK(c2)}" stroke-width="1.5"/>`:''}`;
+      const arms=`<path d="M38 42 Q28 54 30 64 M62 42 Q74 52 74 60" stroke="${K}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M38 42 Q28 54 30 64 M62 42 Q74 52 74 60" stroke="${f||D.armor?c2:c}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="30" cy="65" r="3.5" fill="${c}" stroke="${K}" stroke-width="2"/><circle cx="74" cy="61" r="3.5" fill="${c}" stroke="${K}" stroke-width="2"/>`;
+      const wpn=D.wpn==='spear'?`<path d="M78 92 L78 10" stroke="${K}" stroke-width="5"/><path d="M78 92 L78 10" stroke="#8a5a30" stroke-width="2.5"/><path d="M78 2 L83 14 L78 20 L73 14z" fill="#d8dce8" ${o}/><path d="M70 22 h16" stroke="${K}" stroke-width="3"/>`
+        :D.wpn==='staff'?`<path d="M78 92 L76 22" stroke="${K}" stroke-width="5"/><path d="M78 92 L76 22" stroke="#5a3a6a" stroke-width="2.5"/><path d="M76 8 l3 7 7 1 -5 5 2 7 -7 -4 -6 4 1 -7 -5 -5 7 -1z" fill="${D.gem||'#9ae0ff'}" ${o}/>`
+        :D.wpn==='blade'?`<path d="M76 60 L92 14 Q94 10 92 18 L80 62z" fill="#d8dce8" ${o}/><path d="M70 60 L84 66" stroke="${K}" stroke-width="5"/><path d="M70 60 L84 66" stroke="#c8a040" stroke-width="2.5"/>`:'';
+      const back=f?`<path d="M37 30 Q34 12 50 12 Q66 12 63 30 Q68 46 62 54 L57 36 L43 36 L38 54 Q32 46 37 30z" fill="${hr}" ${o}/>`:'';
+      const hair=f?`<path d="M39 25 Q38 13 50 13 Q62 13 61 25 Q56 19 50 21 Q44 19 39 25z" fill="${hr}" ${o}/>`:`<path d="M39 24 Q38 12 50 12 Q62 12 61 24 L56 18 L50 22 L44 18z" fill="${hr}" ${o}/>`;
+      const horn=D.horn==='ox'?`<path d="M41 18 Q30 14 30 4 Q36 12 44 14z M59 18 Q70 14 70 4 Q64 12 56 14z" fill="#e8dcc4" ${o}/>`
+        :D.horn==='ram'?`<path d="M41 18 Q28 10 32 22 Q34 30 40 26 M59 18 Q72 10 68 22 Q66 30 60 26" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M41 18 Q28 10 32 22 Q34 30 40 26 M59 18 Q72 10 68 22 Q66 30 60 26" stroke="#b89a70" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+        :D.horn==='one'?`<path d="M47 14 L50 -2 L53 14z" fill="#f0e0b0" ${o}/>`
+        :D.horn==='crown'?`<path d="M40 16 L34 0 L44 12z M60 16 L66 0 L56 12z M46 13 L50 2 L54 13z" fill="#d8c070" ${o}/><path d="M40 16 Q50 10 60 16" stroke="#e05050" stroke-width="2.5" fill="none"/>`:'';
+      const face=back+`<circle cx="50" cy="27" r="11" fill="${c}" ${o}/>${hair}<path d="M43 26 l5 2 M57 26 l-5 2" stroke="${K}" stroke-width="2.2"/><path d="M42.5 28.5 l5 1 -1 2z M57.5 28.5 l-5 1 1 2z" fill="${ey}" stroke="${K}" stroke-width="1"/><path d="M45 34 Q50 37 55 34" stroke="${K}" stroke-width="1.8" fill="none"/><path d="M47 34.6 l1 2.4 1 -2.2z M51 34.8 l1 2.2 1 -2.4z" fill="#fff"/>${f?`<path d="M44 32 l-2 1 M56 32 l2 1" stroke="#e080a0" stroke-width="1.5"/>`:''}<path d="M38 26 l-5 -3 1 6z M62 26 l5 -3 -1 6z" fill="${c}" ${o}/>${horn}`;
+      return wing+tail+cape+legs+body+arms+wpn+face;}
     case 'zombie':return `<g ${o}><path d="M28 90 Q24 62 32 50 Q22 46 26 30 Q36 14 56 16 Q76 20 72 40 Q80 52 74 90z" fill="${c}"/><path d="M32 56 L8 52 M70 56 L94 50" stroke="${c}" stroke-width="8"/><path d="M8 52 L4 46 M94 50 L98 44" fill="none"/><path d="M36 74 Q50 68 64 76" fill="none" stroke="#4a5a3a"/></g><circle cx="42" cy="36" r="6" fill="#f3e9d2"/><circle cx="60" cy="38" r="4" fill="#f3e9d2"/><circle cx="43" cy="37" r="2.5" fill="#111"/><circle cx="60" cy="39" r="2" fill="#111"/><path d="M42 50 l4 3 4-3 4 3 4-3" stroke="#1c1a16" stroke-width="2" fill="none"/>`;
     case 'owl':return `<g ${o}><path d="M20 56 Q8 70 18 86 L34 70z M80 56 Q92 70 82 86 L66 70z" fill="#6b4f3a"/><ellipse cx="50" cy="58" rx="28" ry="32" fill="${c}"/><path d="M28 30 L34 16 L42 30 M72 30 L66 16 L58 30" fill="${c}"/><ellipse cx="50" cy="68" rx="16" ry="18" fill="#d9c2a0"/><path d="M40 90 v6 M60 90 v6" stroke="#ffd36b" stroke-width="3"/></g><circle cx="40" cy="44" r="10" fill="#ffd36b"/><circle cx="60" cy="44" r="10" fill="#ffd36b"/><circle cx="40" cy="44" r="4" fill="#111"/><circle cx="60" cy="44" r="4" fill="#111"/><path d="M46 52 L50 60 L54 52z" fill="#e08a2e"/>`;
     case 'hedge':return `<g ${o}><path d="M18 76 L12 62 L24 58 L18 44 L32 46 L32 30 L44 40 L50 24 L58 40 L70 30 L70 46 L82 44 L78 58 L90 62 L84 78z" fill="#9aa3ad"/><ellipse cx="54" cy="74" rx="26" ry="15" fill="${c}"/><circle cx="78" cy="70" r="11" fill="#e9e2d4"/></g><path d="M30 52 l6-6 M46 46 l4-8 M62 46 l4-6" stroke="#f4f7fa" stroke-width="3"/>${eyes(70,79,66,3.5)}<circle cx="89" cy="72" r="3" fill="#1c1a16"/>`;
@@ -710,7 +751,18 @@ const MDESC={
   matsunamigitsune:'東海道の 松並木に すむ キツネ。松風に のって すばやく走る。',
   hamakazebat:'海ぞいの 浜風に のって 飛ぶ コウモリ。風の羽で 切りつける。',
   kamabokoishi:'小田原の浜の 白と桃色の 石。かまぼこに そっくりだが、とても かたい。',
-  yosegifukurou:'箱根の山に すむ フクロウ。羽の もようが 寄木細工のように 細かい。'
+  yosegifukurou:'箱根の山に すむ フクロウ。羽の もようが 寄木細工のように 細かい。',
+  yukifujigame:'富士の 雪どけ水で 育った カメ。こうらに 雪の もようが ある。',
+  mikanbouzu:'駿河の みかん畑の そばに 生える きのこ。すっぱい 胞子を まく。',
+  chabatakemushi:'茶畑の 若葉を 食べて 育った イモムシ。いい香りが する。',
+  kawagiri:'大井川の 川霧から 生まれた おばけ。旅人を 川止めにして 足止めする。',
+  unagidrago:'浜名湖に すむ ウナギの 竜。ぬるぬるで 攻撃が すべる。',
+  misoishi:'岡崎の 味噌蔵の そばの 石。何年も 寝かせたように かたい。',
+  hamaguribou:'桑名の浜の はまぐりの トゲ玉。口を とじると 何も 通さない。',
+  suzukaookami:'鈴鹿峠に すむ オオカミ。峠を こえる 旅人を ねらう。',
+  tougebat:'峠の 洞穴に すむ コウモリ。羽音で ねむけを さそう。',
+  oumigitsune:'近江の 野に すむ キツネ。しっぽに 火を ともす。',
+  mizuumibane:'琵琶湖の 上を 飛ぶ 鳥。冷たい 湖の風を まとう。'
 };
 const BDESC={
   d_rokugo:'六郷の霧の洞くつの 主。何百年も こけを食べつづけて 大きくなった コケムシ。',
@@ -737,7 +789,7 @@ function bookList(){
   const L=MONS.filter(m=>!m.rare&&!m.loc).map(m=>({k:m.id,m,d:MDESC[m.id]})),LC=MONS.filter(m=>m.loc).map(m=>({k:m.id,m,d:MDESC[m.id]}));
   const R=MONS.filter(m=>m.rare).map(m=>({k:m.id,m,d:MDESC[m.id],rare:1}));
   const Bs=ROAD.filter(p=>p.boss).map(p=>{const base=MONS.find(m=>m.id===p.boss.from);return {k:'B:'+p.id,m:{...base,...p.boss},d:BDESC[p.id],boss:1,where:p.name}});
-  const TB=TOKAIDO.filter(p=>p.boss).map(p=>{const base=MONS.find(m=>m.id===p.boss.from);return {k:'T:'+p.id,m:{...base,...p.boss},d:p.t,boss:1,where:'東海道 '+p.name}});
+  const TB=TOKAIDO.filter(p=>p.boss).map(p=>{const base=MONS.find(m=>m.id===p.boss.from);return {k:'T:'+p.id,m:{...base,...p.boss},d:p.boss.d||p.t,boss:1,where:'東海道 '+p.name}});
   return [['ふつうの モンスター',L],['ご当地モンスター（東海道）',LC],['希少モンスター',R],['ボス',[...Bs,...TB]]];
 }
 function bookPanel(pb){
@@ -762,35 +814,101 @@ function bookPanel(pb){
    宿場の間の距離は「東海道宿村大概帳」の里・町（国交省 横浜国道事務所の資料）を 1里=3.927km・1町=109m で直したもの。
    数えるのは GPSで歩いた実距離だけ（乗り物とデモ・画面の操作は数えない）。ボスのいる宿場と関所では、勝つまで先へ進めない（その間に歩いた分は 貯めておき、勝つと進む） */
 const ROUTES=[
-  {id:'tokaido',name:'東海道',sub:'日本橋 → 箱根の関所（約98km・試作）',ready:1},
-  {id:'tokaido2',name:'東海道のつづき',sub:'箱根 → 新居の関所 → 京都（約400km）'},
+  {id:'tokaido',name:'東海道五十三次',sub:'日本橋 → 箱根・新居の関所 → 京・三条大橋（約496km・試行版）',ready:1},
+  {id:'nakasendo',name:'中山道',sub:'日本橋 → 京（約530km）'},
   {id:'henro',name:'四国お遍路',sub:'八十八か所（約1,100km）'},
   {id:'japan',name:'日本一周',sub:'海ぞいに ぐるりと'},
   {id:'camino',name:'スペインの巡礼路',sub:'サンティアゴへの道（約800km）'}
 ];
-const TOKAIDO=[ // km=日本橋からの道のり（おおよそ）, th=景色, g=名産（着くともらえる）
-  {id:'nihonbashi',name:'日本橋',km:0,th:'town',t:'旅のはじまり。五街道の起点。'},
-  {id:'shinagawa',name:'品川宿',km:7.9,th:'sea',t:'東海道 最初の宿場。目の前は江戸の海。',g:'nori_neck'},
-  {id:'kawasaki',name:'川崎宿',km:17.7,th:'town',t:'六郷川（多摩川）を 渡し船で こえた先。',g:'nashi_staff'},
-  {id:'kanagawa',name:'神奈川宿',km:27.5,th:'sea',t:'袖ヶ浦の海を見おろす 坂の宿場。',boss:{from:'yomifukurou',name:'袖ヶ浦の夜鳥 ソデミミズク',c:'#5a6a9a',el:'wind'},lv:7,rec:8,hint:'雷に弱いらしい。眠らされないよう 目覚めの鈴があると安心'},
-  {id:'hodogaya',name:'程ヶ谷宿（保土ヶ谷）',km:32.4,th:'pine',t:'ここから 権太坂の のぼりが はじまる。'},
-  {id:'totsuka',name:'戸塚宿',km:41.2,th:'pine',t:'江戸を朝に出た旅人が 最初に泊まることが多かった宿場。'},
-  {id:'fujisawa',name:'藤沢宿',km:49.1,th:'pine',t:'遊行寺の門前町。江の島への 入口でもある。',g:'shell_charm',boss:{from:'ishikure',name:'江の島の岩番 シマイワオ',c:'#8a9a8a'},lv:10,rec:11,hint:'とても かたい。雷がよく効き、火と風は 効きにくい'},
-  {id:'hiratsuka',name:'平塚宿',km:62.8,th:'pine',t:'相模川を わたった先の 宿場。'},
-  {id:'oiso',name:'大磯宿',km:65.7,th:'sea',t:'となりの平塚まで わずか27町。のちに日本で はじめての海水浴場が ひらかれた。',g:'hama_cape'},
-  {id:'odawara',name:'小田原宿',km:81.4,th:'sea',t:'城下町。箱根ごえの前に 旅人が とまった。',g:'kama_shield',boss:{from:'homura',name:'城下の炎ぎつね ホノカガリ',c:'#e0502e'},lv:13,rec:14,hint:'炎を はく。氷が弱点。火に強い防具があると楽になる'},
-  {id:'hakone',name:'箱根宿・箱根の関所',km:98.0,th:'mount',seki:1,t:'東海道で いちばんの難所。関所では 関守が 通る者を あらためる。',g:'yosegi_helm',boss:{from:'soratokage',name:'箱根の関守 セキモリリュウ',c:'#6a4a8a',el:'bolt'},lv:16,rec:17,final:1,hint:'雷を まとう 竜。光が弱点で、雷と氷は 効きにくい'}
+const TOKAIDO=[ // km=日本橋からの道のり（宿村大概帳）, th=景色, ll=おおよその位置（遠くの富士山などの見え方だけに使う）, g=名産, boat=渡し舟（歩いた距離の2倍で進む）
+  {id:'nihonbashi',name:'日本橋',km:0,th:'town',ll:[35.684,139.775],t:'旅のはじまり。五街道の起点。'},
+  {id:'shinagawa',name:'品川宿',km:7.9,th:'sea',ll:[35.622,139.74],t:'東海道 最初の宿場。目の前は江戸の海。',g:'nori_neck'},
+  {id:'kawasaki',name:'川崎宿',km:17.7,th:'town',ll:[35.533,139.703],t:'六郷川（多摩川）を 渡し船で こえた先。',g:'nashi_staff'},
+  {id:'kanagawa',name:'神奈川宿',km:27.5,th:'sea',ll:[35.476,139.633],t:'袖ヶ浦の海を見おろす 坂の宿場。',boss:{from:'yomifukurou',name:'袖ヶ浦の夜鳥 ソデミミズク',c:'#5a6a9a',el:'wind'},lv:7,rec:8,shard:1,hint:'雷に弱いらしい。眠らされないよう 目覚めの鈴があると安心'},
+  {id:'hodogaya',name:'程ヶ谷宿（保土ヶ谷）',km:32.4,th:'pine',ll:[35.445,139.598],t:'ここから 権太坂の のぼりが はじまる。'},
+  {id:'totsuka',name:'戸塚宿',km:41.2,th:'pine',ll:[35.4,139.533],t:'江戸を朝に出た旅人が 最初に泊まることが多かった宿場。'},
+  {id:'fujisawa',name:'藤沢宿',km:49.1,th:'pine',ll:[35.343,139.488],t:'遊行寺の門前町。江の島への 入口でもある。',g:'shell_charm',boss:{from:'ishikure',name:'江の島の岩番 シマイワオ',c:'#8a9a8a'},lv:10,rec:11,shard:1,hint:'とても かたい。雷がよく効き、火と風は 効きにくい'},
+  {id:'hiratsuka',name:'平塚宿',km:62.8,th:'pine',ll:[35.328,139.343],t:'相模川を わたった先の 宿場。'},
+  {id:'oiso',name:'大磯宿',km:65.8,th:'sea',ll:[35.31,139.312],t:'となりの平塚まで わずか27町。のちに日本で はじめての海水浴場が ひらかれた。',g:'hama_cape'},
+  {id:'odawara',name:'小田原宿',km:81.5,th:'sea',ll:[35.254,139.155],t:'城下町。箱根ごえの前に 旅人が とまった。',g:'kama_shield',boss:{from:'homura',name:'城下の炎ぎつね ホノカガリ',c:'#e0502e'},lv:13,rec:14,shard:1,hint:'炎を はく。氷が弱点。火に強い防具があると楽になる'},
+  {id:'hakone',name:'箱根宿・箱根の関所',km:98.1,th:'mount',ll:[35.191,139.026],seki:1,need:3,sc:'mount',t:'東海道で いちばんの難所。関所では 関守が 通る者を あらためる。',g:'yosegi_helm',boss:{from:'soratokage',name:'箱根の関守 カンヌキ',kd:'悪魔族',shape:'demon',c:'#5a7ab0',dm:{horn:'ox',c2:'#4a5a90',armor:'#a8b0c0',wpn:'spear',hair:'#2a2a3a',eye:'#ffe060'},el:'bolt',d:'星のかけらを うばった 悪魔族の ひとり。箱根の関所に いすわり、雷の 槍で 旅人を とおせんぼする。'},lv:16,rec:17,hint:'雷の槍を もつ 悪魔族。光が弱点で、雷と氷は 効きにくい'},
+  {id:'mishima',name:'三島宿',km:112.9,th:'fuji',ll:[35.119,138.918],sc:'fuji',t:'箱根を下りた先。三嶋大社の 門前町。富士の湧き水が 町を流れる。'},
+  {id:'numazu',name:'沼津宿',km:118.8,th:'fuji',ll:[35.098,138.866],t:'狩野川の河口の 宿場。'},
+  {id:'hara',name:'原宿',km:124.7,th:'fuji',ll:[35.124,138.795],sc:'fuji',t:'富士山が いちばん大きく見える と言われた 宿場。'},
+  {id:'yoshiwara',name:'吉原宿',km:136.5,th:'fuji',ll:[35.163,138.69],sc:'fuji',t:'道が 富士山を左に見る「左富士」の 名所。',boss:{from:'soratokage',name:'富士の裾野の山守 フジノオロチ',c:'#4a8a6a',el:'ice',weak:['fire'],res:['ice']},lv:19,rec:20,shard:1,hint:'氷の息を はく。火が弱点。氷に強い防具があると楽'},
+  {id:'kambara',name:'蒲原宿',km:147.7,th:'sea',ll:[35.118,138.597],t:'富士川を わたった先の 宿場。'},
+  {id:'yui',name:'由比宿',km:151.6,th:'sea',ll:[35.106,138.557],t:'海と山に はさまれた 宿場。この先は 薩埵峠。',g:'sakura_ebi'},
+  {id:'okitsu',name:'興津宿',km:160.8,th:'sea',ll:[35.05,138.52],t:'清見寺の そばの 海ぞいの宿場。'},
+  {id:'ejiri',name:'江尻宿',km:164.9,th:'town',ll:[35.017,138.493],t:'清水の湊の そば。'},
+  {id:'fuchu',name:'府中宿',km:175.5,th:'town',ll:[34.973,138.385],t:'駿府城の 城下町。いまの静岡市。'},
+  {id:'mariko',name:'鞠子宿（丸子）',km:181.2,th:'pine',ll:[34.946,138.343],t:'とろろ汁で 知られた 小さな宿場。',g:'tororo_bowl'},
+  {id:'okabe',name:'岡部宿',km:189.0,th:'mount',ll:[34.918,138.284],t:'宇津ノ谷峠を こえた先の 宿場。'},
+  {id:'fujieda',name:'藤枝宿',km:195.8,th:'pine',ll:[34.873,138.256],t:'田中城の 城下の 宿場。'},
+  {id:'shimada',name:'島田宿',km:204.5,th:'river',ll:[34.836,138.178],sc:'river',t:'大井川の 東岸。川越人足に かつがれて 渡った。雨で川止めになると 何日も 待った。',boss:{from:'kageboushi',name:'大井川の川主 カワドメノヌシ',c:'#3a6a8a',el:'ice',weak:['bolt'],res:['ice']},lv:21,rec:22,shard:1,hint:'川の水を まとう。雷がよく効く。眠りに気をつけて'},
+  {id:'kanaya',name:'金谷宿',km:208.4,th:'river',ll:[34.82,138.13],sc:'river',t:'大井川の 西岸。この先は 牧之原の 茶畑。',g:'tea_charm'},
+  {id:'nissaka',name:'日坂宿',km:215.0,th:'mount',ll:[34.786,138.069],t:'小夜の中山の 峠道の 宿場。'},
+  {id:'kakegawa',name:'掛川宿',km:222.1,th:'town',ll:[34.771,138.015],t:'掛川城の 城下町。'},
+  {id:'fukuroi',name:'袋井宿',km:231.7,th:'pine',ll:[34.746,137.928],t:'江戸からも 京からも 27番目の「どまん中」の宿場。'},
+  {id:'mitsuke',name:'見付宿',km:237.6,th:'river',ll:[34.718,137.851],t:'この先で 天竜川を 舟で わたる。'},
+  {id:'hamamatsu',name:'浜松宿',km:254.0,th:'town',ll:[34.708,137.733],t:'浜松城の 城下町。遠州の からっ風が ふく。',boss:{from:'homura',name:'遠州の からっ風 カラッカゼギツネ',c:'#c0a060',el:'wind',weak:['fire'],res:['wind']},lv:23,rec:24,shard:1,hint:'風を まとう。火がよく効き、風は 効きにくい'},
+  {id:'maisaka',name:'舞坂宿',km:265.1,th:'lake',ll:[34.686,137.611],sc:'lake',t:'浜名湖の 東の岸。ここから 今切の渡しで 舟に のる。'},
+  {id:'arai',name:'新居宿・新居の関所',km:271.0,th:'lake',ll:[34.693,137.562],boat:2,seki:1,need:6,sc:'lake',t:'浜名湖を 舟で渡った先の 関所。いまも 関所の建物が のこっている。',g:'unagi_neck',boss:{from:'honekaburi',name:'今切の魔女 ミオツクシ',kd:'悪魔族',shape:'demon',c:'#d8c8e8',dm:{g:'f',horn:'ram',wing:'bat',wc:'#5a3a6a',c2:'#8a3aa0',trim:'#e8c060',wpn:'staff',gem:'#c8a0ff',hair:'#2a1a3a',eye:'#ff6a8a'},d:'悪魔族の 魔女。新居の関所の 関守に なりすまし、渡し舟の 旅人から 星のかけらを まきあげていた。'},lv:25,rec:26,hint:'関守に なりすました 悪魔族の魔女。光と火が よく効く。氷は 効きにくい'},
+  {id:'shirasuka',name:'白須賀宿',km:277.5,th:'sea',ll:[34.696,137.493],t:'潮見坂から 遠州灘が 見わたせる 宿場。'},
+  {id:'futagawa',name:'二川宿',km:283.3,th:'town',ll:[34.723,137.437],t:'本陣が いまも のこる 宿場。'},
+  {id:'yoshida',name:'吉田宿',km:289.4,th:'town',ll:[34.769,137.392],t:'豊川に かかる 吉田大橋の 宿場。'},
+  {id:'goyu',name:'御油宿',km:299.7,th:'pine',ll:[34.836,137.32],t:'みごとな 松並木で 知られる。となりの赤坂まで わずか16町。'},
+  {id:'akasaka',name:'赤坂宿',km:301.4,th:'pine',ll:[34.851,137.304],t:'御油と ならぶ 宿場。'},
+  {id:'fujikawa',name:'藤川宿',km:310.2,th:'town',ll:[34.906,137.233],t:'むらさき麦で 知られた 宿場。'},
+  {id:'okazaki',name:'岡崎宿',km:316.9,th:'town',ll:[34.955,137.17],t:'岡崎城の 城下町。八丁味噌の ふるさと。',g:'miso_helm'},
+  {id:'chiryu',name:'池鯉鮒宿（知立）',km:331.9,th:'town',ll:[35.0,137.045],t:'馬の市で にぎわった 宿場。'},
+  {id:'narumi',name:'鳴海宿',km:343.0,th:'town',ll:[35.08,136.95],t:'有松・鳴海しぼりの ふるさと。'},
+  {id:'miya',name:'宮宿',km:349.5,th:'sea',ll:[35.12,136.906],sc:'sea',t:'熱田神宮の 門前町。ここから 七里の渡しで 桑名へ 海を わたる。',boss:{from:'yurameki',name:'七里の海霧 ウミギリ',c:'#9ab8d0',el:'ice'},lv:27,rec:28,shard:1,hint:'海の霧の おばけ。光が弱点。眠らされないよう 目覚めの鈴を'},
+  {id:'kuwana',name:'桑名宿',km:377.0,th:'sea',ll:[35.068,136.697],boat:2,sc:'sea',t:'七里の渡しの 着く 湊町。焼きはまぐりで 知られる。',g:'hamaguri_shield'},
+  {id:'yokkaichi',name:'四日市宿',km:389.7,th:'town',ll:[34.966,136.627],t:'市が ひらかれた 宿場町。'},
+  {id:'ishiyakushi',name:'石薬師宿',km:400.5,th:'pine',ll:[34.9,136.555],t:'石薬師寺の そばの 小さな宿場。'},
+  {id:'shono',name:'庄野宿',km:403.2,th:'pine',ll:[34.877,136.53],t:'東海道で いちばん あとに できた 宿場の ひとつ。'},
+  {id:'kameyama',name:'亀山宿',km:411.1,th:'town',ll:[34.856,136.452],t:'亀山城の 城下町。'},
+  {id:'seki',name:'関宿',km:417.0,th:'town',ll:[34.852,136.392],t:'古い町なみが いまも のこる 宿場。'},
+  {id:'sakashita',name:'坂下宿',km:423.5,th:'mount',ll:[34.882,136.335],sc:'pass',t:'鈴鹿峠の ふもと。この先が 東海道の 西の難所。',boss:{from:'doronuma',name:'鈴鹿峠の鬼武者 タチカゼ',kd:'悪魔族',shape:'demon',c:'#e0603e',dm:{horn:'one',wing:'crow',wc:'#3a3a50',c2:'#4a7a4a',armor:'#c04a3a',wpn:'blade',hair:'#e8e8e0',eye:'#ffe060'},d:'鈴鹿の 山に すむ 悪魔族の 武者。黒い 羽で 峠を 飛びまわり、星のかけらを 刀の つばに はめている。'},lv:30,rec:31,shard:1,hint:'力が とても強い。火と光が よく効く。毒に 気をつけて'},
+  {id:'tsuchiyama',name:'土山宿',km:433.3,th:'mount',ll:[34.935,136.282],sc:'pass',t:'鈴鹿峠を こえた先。近江の国に 入った。',g:'tsuchiyama_tea'},
+  {id:'minakuchi',name:'水口宿',km:443.9,th:'town',ll:[34.966,136.168],t:'水口城の 城下町。'},
+  {id:'ishibe',name:'石部宿',km:457.6,th:'town',ll:[35.003,136.07],t:'京を 朝に出た旅人が 最初に泊まる宿場。'},
+  {id:'kusatsu',name:'草津宿',km:469.4,th:'lake',ll:[35.022,135.962],sc:'lake2',t:'中山道と 東海道が 出会う 宿場。琵琶湖の そば。'},
+  {id:'otsu',name:'大津宿',km:483.8,th:'lake',ll:[35.004,135.866],sc:'lake2',t:'琵琶湖の 湖畔の 大きな宿場。逢坂山を こえると 京。',boss:{from:'unagidrago',name:'琵琶湖の主 オウミノタツ',c:'#3a7a9a',el:'bolt',weak:['ice'],res:['bolt']},lv:30,rec:33,shard:1,hint:'湖の 竜。雷を まとう。氷が よく効き、雷は 効きにくい。雷に強い防具を'},
+  {id:'kyoto',name:'京・三条大橋',km:495.6,th:'town',ll:[35.009,135.773],final:1,need:9,sc:'kyoto',t:'東海道の 終点。鴨川に かかる 三条大橋。',g:'kyo_fan',boss:{from:'soratokage',name:'星喰いの魔王 ホシクライ',kd:'悪魔族',shape:'demon',c:'#7a8ab8',dm:{horn:'crown',wing:'bat',wc:'#4a3a80',tail:1,cape:'#3a2a70',c2:'#6a4ab0',trim:'#e8c060',wpn:'staff',gem:'#ffe880',hair:'#c8d0e8',eye:'#ff4a4a'},el:'ice',d:'悪魔族の 王。空から 降った 星のかけらを 食べようと 集め、街道の ボスたちに 分けて 守らせていた。'},lv:34,rec:36,hint:'悪魔族の 王。凍てつく 星の力を 使う。光が弱点で、雷と氷は 効きにくい。氷に強い防具が あると楽'}
 ];
-const SHARDS=3; // 星のかけら（神奈川・藤沢・小田原のボスが持っている）。3つそろうと 関所の関守に 挑める
+/* 旅の景色の絵（宿場に着いたときと 旅の画面に出す。オリジナル） */
+function scSvg(k){
+  const sky='<rect width="160" height="90" fill="#bfe3f5"/>',O='stroke="#2b2a1e" stroke-width="1.5" stroke-linejoin="round"';
+  const fuji=(x,s)=>`<path d="M${x-60*s} 70 L${x-8*s} ${70-52*s} Q${x} ${70-58*s} ${x+8*s} ${70-52*s} L${x+60*s} 70z" fill="#6f86a8" ${O}/><path d="M${x-8*s} ${70-52*s} Q${x} ${70-58*s} ${x+8*s} ${70-52*s} L${x+17*s} ${70-40*s} L${x+8*s} ${70-43*s} L${x+2*s} ${70-37*s} L${x-5*s} ${70-43*s} L${x-17*s} ${70-40*s}z" fill="#f4f8fb"/>`;
+  const pine=(x,y,s=1)=>`<path d="M${x} ${y-16*s} L${x+7*s} ${y-6*s} L${x+3*s} ${y-6*s} L${x+9*s} ${y+2*s} L${x-9*s} ${y+2*s} L${x-3*s} ${y-6*s} L${x-7*s} ${y-6*s}z" fill="#2f7d4a" ${O}/><rect x="${x-1.5*s}" y="${y+2*s}" width="${3*s}" height="${5*s}" fill="#7a4e30"/>`;
+  const boat=(x,y)=>`<path d="M${x-12} ${y} L${x+12} ${y} L${x+8} ${y+5} L${x-8} ${y+5}z" fill="#8a5a3a" ${O}/><path d="M${x} ${y} V${y-14} L${x+9} ${y-3}z" fill="#f4efe2" ${O}/>`;
+  const wave=(y,c='#fff')=>`<path d="M0 ${y} q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="${c}" stroke-width="1.5" fill="none" opacity=".7"/>`;
+  switch(k){
+  case 'fuji':return sky+fuji(80,1)+`<rect y="70" width="160" height="20" fill="#7cc35a"/>`+pine(18,80)+pine(140,82,.9)+`<path d="M0 82 Q80 74 160 84" stroke="#e8d8a8" stroke-width="5" fill="none"/>`;
+  case 'river':return sky+fuji(120,.45)+`<rect y="48" width="160" height="42" fill="#7cc35a"/><path d="M0 60 Q80 52 160 62 L160 80 Q80 72 0 82z" fill="#5aa0d8"/>`+wave(66)+wave(74)+`<g ${O}><rect x="64" y="54" width="22" height="5" fill="#c9a06a"/><circle cx="68" cy="50" r="3" fill="#f6d2b0"/><circle cx="82" cy="50" r="3" fill="#f6d2b0"/><circle cx="75" cy="47" r="3" fill="#f6d2b0"/></g><path d="M68 53 v10 M82 53 v10" stroke="#2b2a1e" stroke-width="2"/>`;
+  case 'lake':return sky+`<path d="M0 50 Q40 44 80 50 T160 48 V90 H0z" fill="#4f8fd6"/>`+wave(60)+wave(72)+boat(60,62)+`<path d="M0 50 Q20 46 34 50 L34 56 L0 58z" fill="#7cc35a"/>`+pine(12,52,.7)+pine(146,52,.7)+`<rect x="118" y="38" width="26" height="12" fill="#e8dcc4" ${O}/><path d="M114 39 L131 30 L148 39z" fill="#5a4a3a" ${O}/>`;
+  case 'lake2':return sky+`<path d="M0 44 Q30 40 60 44 T160 42 V90 H0z" fill="#4a86c8"/>`+wave(54)+wave(66)+wave(78)+boat(100,58)+boat(40,70)+`<path d="M0 44 L22 30 L44 44z M30 44 L54 24 L78 44z" fill="#6a8aa8" ${O}/>`;
+  case 'pass':return `<rect width="160" height="90" fill="#cfe0d8"/><path d="M0 90 L0 40 L40 18 L80 36 L120 14 L160 34 L160 90z" fill="#4f8a4a" ${O}/><path d="M60 90 Q72 60 84 48 Q96 36 110 30" stroke="#e8d8a8" stroke-width="5" fill="none"/>`+pine(30,52)+pine(44,60)+pine(130,44)+pine(142,56)+`<path d="M8 70 l10 -8 l10 8z" fill="#8a8a7a" ${O}/>`;
+  case 'sea':return sky+`<rect y="46" width="160" height="44" fill="#4f8fd6"/>`+wave(54)+wave(64)+wave(76)+boat(70,58)+boat(120,70)+`<path d="M0 46 Q20 40 30 46z" fill="#7cc35a"/>`;
+  case 'mount':return `<rect width="160" height="90" fill="#cfe0e8"/><path d="M0 90 L0 30 L30 14 L60 30 L95 8 L130 26 L160 18 L160 90z" fill="#5a7a5a" ${O}/>`+pine(20,60)+pine(36,70)+pine(120,64)+pine(140,74)+`<g ${O}><rect x="66" y="56" width="36" height="16" fill="#e8dcc4"/><path d="M62 57 L84 44 L106 57z" fill="#4a3a2a"/><rect x="78" y="62" width="10" height="10" fill="#6a4a2a"/></g>`;
+  case 'kyoto':return sky+`<path d="M0 60 Q40 50 80 48 T160 46" stroke="#6a8aa8" stroke-width="18" fill="none" opacity=".5"/><rect y="62" width="160" height="28" fill="#5aa0d8"/>`+wave(72)+wave(82)+`<g ${O}><path d="M10 58 Q80 44 150 58 L150 62 Q80 48 10 62z" fill="#c08a50"/>${[24,52,80,108,136].map(x=>`<rect x="${x-2}" y="${55-(x>60&&x<100?6:2)}" width="4" height="22" fill="#8a5a3a"/>`).join('')}</g><path d="M14 54 Q80 40 146 54" stroke="#e0302e" stroke-width="2.5" fill="none"/>`;
+  }return '';
+}
+const SHARDS=9; // 星のかけら（宿場のボス9体が持っている）。箱根の関所は3つ、新居の関所は6つ、京の最後のボスは9つ そろうと 挑める
 const TRIP_LOCAL=[ // ご当地モンスターが出る区間（km）
-  ['noriwamushi',0,20],['nashibouzu',15,34],['matsunamigitsune',30,66],['hamakazebat',60,84],['kamabokoishi',78,99],['yosegifukurou',84,99]
+  ['noriwamushi',0,20],['nashibouzu',15,34],['matsunamigitsune',30,66],['hamakazebat',60,84],['kamabokoishi',78,99],['yosegifukurou',84,112],
+  ['yukifujigame',98,170],['mikanbouzu',150,200],['chabatakemushi',165,240],['kawagiri',195,245],['unagidrago',245,290],['misoishi',290,350],
+  ['hamaguribou',345,395],['suzukaookami',395,445],['tougebat',400,450],['oumigitsune',440,496],['mizuumibane',455,496]
 ];
-const tripOn=()=>S.trip&&S.trip.route==='tokaido'&&!S.trip.done;
+const tripOn=()=>{const T=S.trip;if(T&&T.route==='tokaido'&&!T.v2){T.v2=1;if(T.done&&T.km<495){T.done=false;delete T.doneAt}}return T&&T.route==='tokaido'&&!T.done};
 const tStop=i=>TOKAIDO[Math.min(i,TOKAIDO.length-1)];
 const tNextIdx=()=>{const T=S.trip;return TOKAIDO.findIndex(s=>s.km>T.km+1e-6)};
 const tGate=()=>{const T=S.trip;if(!T)return null;return TOKAIDO.find(s=>s.boss&&T.stamps[s.id]&&!T.bosses[s.id])||null}; // 着いたが まだ勝っていないボス
 const tTheme=()=>{if(!tripOn())return null;const T=S.trip;let th='town';for(const s of TOKAIDO)if(s.km<=T.km+1e-6)th=s.th;const n=TOKAIDO[tNextIdx()];if(n&&n.km-T.km<3)th=n.th;return th};
 function tripProp(t){const th=tTheme();if(!th)return t;
+  if(th==='fuji')return t==='tree'||t==='sakura'?'pine':t;
+  if(th==='lake'||th==='river')return t==='sakura'?'pine':t;
   if(th==='pine')return t==='tree'||t==='grove'||t==='sakura'?'pine':t;
   if(th==='sea')return t==='tree'||t==='sakura'?'pine':t;
   if(th==='mount')return t==='tree'||t==='sakura'||t==='grove'?'pine':t==='bush'||t==='flowers'?'rock':t;
@@ -801,26 +919,27 @@ function tripAdd(m,bank){
   if(!tripOn())return;const T=S.trip,d=today();if(!bank)T.days[d]=(T.days[d]||0)+m;
   if(tGate()){T.bank+=m;return}
   let left=m/1000+T.bank/1000;T.bank=0;
-  while(left>0){const ni=tNextIdx();if(ni<0){T.km=TOKAIDO[TOKAIDO.length-1].km;break}const s=TOKAIDO[ni],need=s.km-T.km;
-    if(left<need){T.km+=left;left=0;break}
+  while(left>0){const ni=tNextIdx();if(ni<0){T.km=TOKAIDO[TOKAIDO.length-1].km;break}const s=TOKAIDO[ni],k=s.boat||1,need=(s.km-T.km)/k;
+    if(left<need){T.km+=left*k;left=0;break}
     T.km=s.km;left-=need;tripArrive(s);if(s.boss){T.bank=Math.round(left*1000);left=0;break}}
   save();
 }
 function tripArrive(s){const T=S.trip;if(T.stamps[s.id])return;T.stamps[s.id]=today();
   let got='';if(s.g&&ITEMS[s.g]){const u=S.nu++;S.inv.push({u,k:s.g});got=`名産「${ITEMS[s.g].name}」を 手に入れた！`}
   AU.se('win');
-  setTimeout(()=>dialog(`${s.name}に 着いた！`,`<p>旅の手帳に スタンプを おした。</p><p>${s.t}</p>${got?`<p><b>${got}</b></p>`:''}${s.boss?`<p><b>${s.boss.name}</b>（Lv${s.lv}・推奨レベル ${s.rec}）が 道を ふさいでいる！ メニューの「旅」から 挑もう。<br><small>手がかり：${s.hint}</small>${s.final&&T.shards<SHARDS?`（関守に挑むには 星のかけらが ${SHARDS}つ いる）`:''}</p>`:''}`,[{id:'ok',t:'OK',hot:1}]),400)}
+  setTimeout(()=>dialog(`${s.name}に 着いた！`,`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>旅の手帳に スタンプを おした。</p><p>${s.t}</p>${got?`<p><b>${got}</b></p>`:''}${s.boss?`<p><b>${s.boss.name}</b>（Lv${s.lv}・推奨レベル ${s.rec}）が 道を ふさいでいる！ メニューの「旅」から 挑もう。<br><small>手がかり：${s.hint}</small>${s.need&&T.shards<s.need?`（挑むには 星のかけらが ${s.need}つ いる。いま ${T.shards}）`:''}</p>`:''}`,[{id:'ok',t:'OK',hot:1}]),400)}
 function tripBoss(s){
-  const T=S.trip;if(s.final&&T.shards<SHARDS){toast(`星のかけらが ${SHARDS}つ そろうと 挑めます（いま ${T.shards}）`);return}
-  const base=MONS.find(m=>m.id===s.boss.from),avg=Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length),lv=s.lv;
-  const m={...base,...s.boss,id:base.id,b:Object.fromEntries(Object.entries(s.boss.b||base.b).map(([k,v])=>[k,Math.round(v*(k==='hp'?(s.final?2.2:1.8):k==='atk'?1:1.15))])),exp:base.exp*6,gold:base.gold*6,drops:[]};
+  const T=S.trip;if(s.need&&T.shards<s.need){toast(`星のかけらが ${s.need}つ そろうと 挑めます（いま ${T.shards}）`);return}
+  const base=MONS.find(m=>m.id===s.boss.from),avg=Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length),lv=s.lv;/* 推奨レベルの目安で 固定 */
+  const m={...base,...s.boss,id:base.id,b:Object.fromEntries(Object.entries(s.boss.b||base.b).map(([k,v])=>[k,Math.round(v*(k==='hp'?(s.final?2.4:s.seki?2:1.8):k==='atk'?1:1.15))])),exp:base.exp*6,gold:base.gold*6,drops:[]};
   $('panel').classList.remove('on');startBattle({m,lv,boss:1,trip:s.id,x:me.x,y:me.y});
 }
 function tripWin(){const s=B&&B.s&&B.s.trip&&TOKAIDO.find(x=>x.id===B.s.trip);if(!s||!S.trip)return '';const T=S.trip;if(T.bosses[s.id])return '';
   T.bosses[s.id]=today();let msg='';
-  if(s.final){T.done=true;T.doneAt=today();msg=`箱根の関所を 通る ゆるしが出た！ 東海道の旅（日本橋〜箱根）を 達成！`}
+  if(s.final){T.done=true;T.doneAt=today();msg=`${s.boss.name}を しずめ、星のかけらが ひとつに なった！ 東海道五十三次の旅（日本橋〜京・三条大橋）を 達成！`}
+  else if(s.seki)msg=`${s.name.replace(/.*・/,'')}を 通る ゆるしが出た！ 先へ 進もう`;
   else{T.shards=Math.min(SHARDS,T.shards+1);msg=`「星のかけら」を とりもどした！（${T.shards}/${SHARDS}）`}
-  const b=T.bank;T.bank=0;if(b>0)setTimeout(()=>tripAdd(b,1),50);save();dialog(s.final?'東海道の旅を 達成！':'星のかけらを とりもどした！',`<p>${msg}</p>${s.final?'<p>次の目標：新居の関所（準備中）</p>':''}`,[{id:'ok',t:'OK',hot:1}]);return msg}
+  const b=T.bank;T.bank=0;if(b>0)setTimeout(()=>tripAdd(b,1),50);save();dialog(s.final?'東海道の旅を 達成！':s.seki?'関所を 通った！':'星のかけらを とりもどした！',`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>${msg}</p>`,[{id:'ok',t:'OK',hot:1}]);return msg}
 /* --- 毎日・毎週の目標（休んでも 何も失わない。できた日・週に ごほうび） --- */
 const GOAL_D=3000,GOAL_W=3,GOAL_WD=1000;
 const weekKey=d=>{const x=new Date(d+'T12:00:00');const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x.toISOString().slice(0,10)};
@@ -848,16 +967,15 @@ const pace=(s,m)=>{if(!m||!s)return '-';const p=s/(m/1000);return `${Math.floor(
 const mmss=s=>`${Math.floor(s/60)}分${String(Math.round(s%60)).padStart(2,'0')}秒`;
 function tripPanel(){
   const T=S.trip;let h='';
-  if(!T){h+=`<div class="card cur"><h3><span>旅に出る</span></h3><p>GPSで実際に歩いた距離の分だけ、仮想の道を 進みます。どこを歩いていても かまいません。宿場に着くと 手帳にスタンプ、ボスに勝つと 星のかけら。</p>
+  if(!T){h+=`<div class="card cur"><h3><span>旅に出る</span></h3><p>GPSで実際に歩いた距離の分だけ、仮想の道を 進みます。どこを歩いていても かまいません。宿場に着くと 手帳にスタンプ、ボスに勝つと 星のかけら。</p><p><small>星のかけらは 悪魔族の 魔王ホシクライが うばい、街道の ボスたちに 分けて 守らせている。9つ とりもどして 京・三条大橋の 魔王に 挑もう。</small></p>
     ${ROUTES.map(r=>`<div class="item"${r.ready?'':' disabled'}><span class="nm">${r.name}<small>${r.sub}</small></span>${r.ready?`<button class="btn hot" data-trip="${r.id}">この旅に出る</button>`:'<span class="tag">準備中</span>'}</div>`).join('')}</div>`;return h}
   const total=TOKAIDO[TOKAIDO.length-1].km,ni=tNextIdx(),n=ni<0?null:TOKAIDO[ni],g=tGate();
   h+=`<div class="card cur"><h3><span>東海道の旅</span><span>星のかけら ${'★'.repeat(T.shards)}${'☆'.repeat(SHARDS-T.shards)}</span></h3>
     <div class="xp" style="height:12px"><i style="width:${100*T.km/total}%"></i></div>
-    <p>日本橋から <b>${T.km.toFixed(2)} km</b> ／ 箱根の関所まで ${total} km</p>
-    ${T.done?`<p><b>旅を達成！</b>（${T.doneAt}）　次の目標：<b>新居の関所</b>（準備中）</p>`:g?`<p><b>${g.name}</b>で ${g.boss.name}（Lv${g.lv}）が 道を ふさいでいる。<br>推奨レベル <b>${g.rec}</b>（いまのパーティ 平均Lv${Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length)}。足りなくても 挑めます）<br><small>手がかり：${g.hint}</small>${T.bank>0?`（勝つまでに歩いた ${km(T.bank)} は 貯めてあり、勝つと進みます）`:''}</p><button class="btn hot" id="bTB" ${g.final&&T.shards<SHARDS?'disabled':''}>${g.boss.name}に 挑む</button>${g.final&&T.shards<SHARDS?`<p><small>星のかけらが ${SHARDS}つ そろうと 挑めます</small></p>`:''}`:n?`<p>次は <b>${n.name}</b>（あと ${(n.km-T.km).toFixed(1)} km）${n.boss?` ／ ${n.seki?'関所の関守':'ボス'}がいる（推奨レベル ${n.rec}）`:''}</p>`:''}
-    <p><small>数えるのは GPSで歩いた実距離だけ です（乗り物・デモ・画面の操作は 数えません）。景色は 宿場ごとに 町・松並木・海ぞい・山道に かわり、ご当地のモンスターが 出ます。</small></p></div>`;
-  h+=`<h2>旅の手帳</h2><div class="stamps">${TOKAIDO.map(s=>{const st=T.stamps[s.id],bt=T.bosses[s.id];return `<div class="stp ${st?'on':''}"><i>${st?(s.seki?'関':'宿'):'・'}</i><div><b>${s.name}</b><small>${s.km} km${st?'　'+st:''}${s.boss?(bt?`　${s.boss.name}に勝った（${bt}）`:`　${s.seki?'関守':'ボス'}：${st?s.boss.name:'？？？'}・推奨Lv${s.rec}`):''}${s.g&&st?`　名産：${ITEMS[s.g].name}`:''}</small></div></div>`}).join('')}
-    <div class="stp"><i>・</i><div><b>新居の関所 →</b><small>次の目標（準備中）・推奨Lv25の予定</small></div></div></div>`;
+    <p>日本橋から <b>${T.km.toFixed(2)} km</b> ／ 京・三条大橋まで ${total} km</p>${(()=>{let c=null;for(const x of TOKAIDO)if(x.sc&&x.km<=T.km+1e-6)c=x;return c?`<svg class="scn" viewBox="0 0 160 90">${scSvg(c.sc)}</svg>`:''})()}
+    ${T.done?`<p><b>東海道五十三次の旅を 達成！</b>（${T.doneAt}）　次の旅：中山道（準備中）</p>`:g?`<p><b>${g.name}</b>で ${g.boss.name}（Lv${g.lv}）が 道を ふさいでいる。<br>推奨レベル <b>${g.rec}</b>（いまのパーティ 平均Lv${Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length)}。足りなくても 挑めます）<br><small>手がかり：${g.hint}</small>${T.bank>0?`（勝つまでに歩いた ${km(T.bank)} は 貯めてあり、勝つと進みます）`:''}</p><button class="btn hot" id="bTB" ${g.need&&T.shards<g.need?'disabled':''}>${g.boss.name}に 挑む</button>${g.need&&T.shards<g.need?`<p><small>星のかけらが ${g.need}つ そろうと 挑めます（いま ${T.shards}）</small></p>`:''}`:n?`<p>次は <b>${n.name}</b>（あと ${(n.km-T.km).toFixed(1)} km${n.boat?`。渡し舟なので 歩くのは 約${((n.km-T.km)/n.boat).toFixed(1)} km`:''}）${n.boss?` ／ ${n.final?'最後のボス':n.seki?'関所の関守':'ボス'}がいる（推奨レベル ${n.rec}）`:''}</p>`:''}
+    <p><small>数えるのは GPSで歩いた実距離だけ です（乗り物・デモ・画面の操作は 数えません）。渡し舟の区間（舞坂→新居・宮→桑名）は 歩いた距離の2倍で 進みます。景色は 宿場ごとに 町・松並木・海ぞい・山道・川・湖に かわり、富士山は 見える方角に 出ます。ご当地のモンスターも 出ます。</small></p></div>`;
+  h+=`<h2>旅の手帳</h2><div class="stamps">${TOKAIDO.map(s=>{const st=T.stamps[s.id],bt=T.bosses[s.id];return `<div class="stp ${st?'on':''}"><i>${st?(s.seki?'関':s.final?'京':'宿'):'・'}</i><div><b>${s.name}</b><small>${s.km} km${s.boat?'（渡し舟）':''}${st?'　'+st:''}${s.boss?(bt?`　${s.boss.name}に勝った（${bt}）`:`　${s.seki?'関守':s.final?'最後のボス':'ボス'}：${st?s.boss.name:'？？？'}・推奨Lv${s.rec}`):''}${s.g&&st?`　名産：${ITEMS[s.g].name}`:''}</small></div></div>`}).join('')}</div>`;
   const dd=Object.entries(T.days).filter(([,m])=>m>=100).sort();
   h+=`<p>歩いた日：<b>${dd.length}日</b>（旅をはじめた日 ${T.start}）</p>`;
   return h;
@@ -1104,7 +1222,9 @@ const fbm=(x,y)=>vnoise(x,y)*.65+vnoise(x*2.1+7.3,y*2.1+3.1)*.35;
 function roadD(x,y){const u=x+12*Math.sin(y/37),v=y+10*Math.sin(x/43);return Math.min(Math.abs(((u%90)+90)%90-45),Math.abs(((v%110)+110)%110-55))}
 const COL={gd:[78,160,64],gl:[132,206,88],road:[234,207,150],redge:[190,152,98],deep:[54,140,214],shal:[112,196,236],sand:[238,222,166],fl:[[255,255,255],[255,214,72],[255,140,170]]};
 const townN=(x,y)=>fbm(x/170+7.3,y/170+3.1);
-const mtnN=(x,y)=>fbm(x/95+80.5,y/95+80.5); // 岩山の多さ // 町の多さ（大きいほど町なか）
+let ENV={wb:0,mb:0,rv:0,k:''};
+const wN=(x,y)=>{let v=fbm(x/55,y/55)-ENV.wb;if(ENV.rv){const u=((x*.8+y*.6)%240+240)%240;if(u<44)v-=.4*Math.min(1,1.6*(1-Math.abs(u-22)/22))}return v}; // 水の多さ（旅の景色で 湖・海・川を ふやす）
+const mtnN=(x,y)=>fbm(x/95+80.5,y/95+80.5)+ENV.mb; // 岩山の多さ // 町の多さ（大きいほど町なか）
 let CUR=null; // いま作っている塊が 実際の地図をもとにするとき、その表
 const RXY={org:'',t:{}};
 function rdXY(k){
@@ -1150,7 +1270,7 @@ function terrain(x,y){
   }
   if(rd<2.4)return rd>1.1&&rd<1.6?[220,190,132]:COL.road;
   if(rd<3.1)return COL.redge;
-  const w=fbm(x/55,y/55);
+  const w=wN(x,y);
   if(w<.27)return hash(x*2|0,y*3|0)<.05||(((x*2|0)+(y*4|0))%9===0&&hash(x|0,y|0)<.5)?[96,172,232]:COL.deep;
   if(w<.292)return hash(x*2|0,y*2|0)<.08?[160,220,245]:COL.shal;
   if(w<.302)return hash(x*2|0,y*2|0)<.6?[236,248,252]:[180,230,248]; // 波打ち際の泡
@@ -1192,13 +1312,13 @@ function chunk(i,j){
   const objs=[];
   // 道ぞいの街灯と、水の上の道の欄干（決まった間かくで調べる）
   for(let gx=0;gx<CH;gx+=3)for(let gy=0;gy<CH;gy+=3){
-    const x=i*CH+gx+1.5,y=j*CH+gy+1.5,rd=roadD(x,y),wet=fbm(x/55,y/55)<.33,town=townN(x,y)>.55;
+    const x=i*CH+gx+1.5,y=j*CH+gy+1.5,rd=roadD(x,y),wet=wN(x,y)<.33,town=townN(x,y)>.55;
     if(wet&&rd>2.2&&rd<3.2)objs.push({x,y,t:'rail'});
     else if(!wet&&rd>3.1&&rd<4.2&&hash(gx*7+i*31,gy*13+j*17)<(town?.22:.05))objs.push({x,y,t:'lamp'});
   }
   for(let n=0;n<56;n++){
     const x=i*CH+hash(i*131+n,j*71)*CH,y=j*CH+hash(i*53,j*197+n)*CH,r=hash(i*17+n*3,j*29+n),rd=roadD(x,y);
-    if(rd<4.5||fbm(x/55,y/55)<.34)continue;
+    if(rd<4.5||wN(x,y)<.34)continue;
     const forest=fbm(x/70+20,y/70+20),town=townN(x,y)>.55,mt=!town&&mtnN(x,y)>.64;
     if(mt){if(r<.03&&rd>8)objs.push({x,y,t:'cave'});else if(r<.8)objs.push({x,y,t:mtnN(x,y)>.72?'peak0':(n%2?'peak0':'peak1')});continue}
     if(!town&&rd>16&&r<.012)objs.push({x,y,t:'castle'});else if(!town&&rd>10&&r>.988)objs.push({x,y,t:'tower'});
@@ -1296,7 +1416,7 @@ const PROPS={
 const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(LIT),'0 0 100 100',100,100,PX)};
 const PIMG={};for(const k in PETS){PIMG[k]={};for(const d of ['back','bdiag','side','fdiag','front'])PIMG[k][d]=bake(petSvg(k,d),'-2 -4 64 64',64,64,.5)}
 // 12-25 NAKAI要望：モンスターの大きさに大小（全体に少し小さく、ボスは大きく）。形ごとの大きさ（1=いちばん大きい ふつうの敵）
-const MSZ={worm:.62,bat:.7,shroom:.66,boar:.9,fox:.82,rock:.84,wisp:.6,shade:.9,wolf:1,bones:.92,ghost:.85,zombie:1,owl:.74,
+const MSZ={demon:.98,worm:.62,bat:.7,shroom:.66,boar:.9,fox:.82,rock:.84,wisp:.6,shade:.9,wolf:1,bones:.92,ghost:.85,zombie:1,owl:.74,
   hedge:.55,abee:.5,bcrab:.6,turtle:.7,rliz:.6,mbfly:.55,mole:.6,cham:.64,idrake:.86,drake:1};
 const mSize=(m,boss,elite)=>{const b=MSZ[m.shape]||.85;return boss?Math.min(1.45,Math.max(1.25,b*1.5)):elite?Math.min(1.25,b*1.15):b};
 const MIMG={};for(const m of MONS)MIMG[m.id]=bake(sprite(m),'0 0 100 100',100,100,.5);
@@ -1411,6 +1531,8 @@ function clockTxt(){
   let left=(nx[0]*60-(hh*60+mm)+1440)%1440||1440;
   return `<b>${now}</b> ${PH[ph]}<br>${nx[1]}まで ${Math.floor(left/60)}時間${String(left%60).padStart(2,'0')}分`;
 }
+function envTick(){const th=tTheme()||'',k=th;if(k===ENV.k)return;ENV.k=k;ENV.wb=th==='lake'?.17:th==='sea'?.1:0;ENV.mb=th==='mount'?.12:th==='fuji'?.05:0;ENV.rv=th==='river'?1:0;chunks.clear();MM.at=null;lmDirty=true;lmAt=null}
+setInterval(()=>{try{envTick()}catch(e){}},3000);
 function clockTick(){const e=document.getElementById('clock');if(e)e.innerHTML=clockTxt()}
 setInterval(clockTick,15000);
 function phase(){const o=S.tmode;if(o&&o!=='auto')return o;const h=new Date().getHours();return h>=4&&h<10?'morning':h>=10&&h<19?'day':'night'} // 12-25 NAKAI：朝4〜10時・昼10〜19時・夜19〜4時
@@ -1427,14 +1549,14 @@ const RARE_P=.018;
 function addSpawn(){
   for(let k=0;k<8;k++){
     const a=Math.random()*Math.PI*2,d=rnd(35,170),x=me.x+Math.cos(a)*d,y=me.y+Math.sin(a)*d;
-    if(fbm(x/55,y/55)<.34&&roadD(x,y)>3)continue; // 池の上には出さない
+    if(wN(x,y)<.34&&roadD(x,y)>3)continue; // 池の上には出さない
     const avg=Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length);
     // 夜は ときどき、いまのレベルでは勝つのが難しい強敵が出る（同時に1体まで）
     // 希少モンスター：野原に出ているのは同時に1体まで。7体のうち1体が入れかわるたびに約2.5%
     if(!spawns.some(s=>s.m.rare)&&Math.random()<RARE_P){const R=MONS.filter(m=>m.rare&&avg>=m.minLv);let t=R.reduce((a,m)=>a+m.rw,0)*Math.random(),m=R[0];for(const r of R)if((t-=r.rw)<0){m=r;break}
       spawns.push({m,lv:avg,x,y,ph:Math.random()*6});return}
     if(!spawns.some(s=>s.elite)&&Math.random()<(phase()==='night'?.045:.022)){const EL_=ELITE[phase()],eid=EL_[rnd(0,EL_.length-1)],m=MONS.find(x=>x.id===eid);spawns.push({m,lv:avg+rnd(6,9),elite:1,x,y,ph:Math.random()*6});return}
-    if(tripOn()&&Math.random()<.4){const L=TRIP_LOCAL.filter(([,a,b])=>S.trip.km>=a&&S.trip.km<b);if(L.length){const m=MONS.find(z=>z.id===L[rnd(0,L.length-1)][0]);spawns.push({m,lv:Math.max(1,avg+rnd(0,2)),x,y,ph:Math.random()*6});return}}
+    if(tripOn()&&Math.random()<.4){const L=TRIP_LOCAL.filter(([,a,b])=>S.trip.km>=a&&S.trip.km<b);if(L.length){const pick=L[rnd(0,L.length-1)][0],m=MONS.find(z=>z.id===pick);spawns.push({m,lv:Math.max(1,avg+rnd(0,2)),x,y,ph:Math.random()*6});return}}
     spawns.push({m:pickMon(),lv:Math.max(1,avg+rnd(-1,1)),x,y,ph:Math.random()*6});return;
   }
 }
@@ -1519,8 +1641,8 @@ function innsAround(){
           if(T.some(t2=>t2.seg.some(h=>h[4]>=6&&segD(x,y,h)<h[4]+2)))continue;best={x,y};bd=d;break}}
       if(!best)continue;q=best;
     }else{ // 自動の地形では 道のそばの 水でない所へ
-      let best=null;for(let r=0;r<=60&&!best;r+=6)for(let k=0;k<12&&!best;k++){const x=q.x+Math.cos(k*.5236)*r,y=q.y+Math.sin(k*.5236)*r,rd=roadD(x,y);if(rd>6&&rd<11&&fbm(x/55,y/55)>=.36&&!(mtnN(x,y)>.64&&townN(x,y)<=.55))best={x,y}}
-      if(best)q=best}
+      let best=null;for(let r=0;r<=150&&!best;r+=6)for(let k=0;k<12&&!best;k++){const x=q.x+Math.cos(k*.5236)*r,y=q.y+Math.sin(k*.5236)*r,rd=roadD(x,y);if(rd>6&&rd<11&&wN(x,y)>=.36&&!(mtnN(x,y)>.64&&townN(x,y)<=.55))best={x,y}}
+      if(best)q=best;else if(wN(q.x,q.y)<.36)continue}
     const l2=toLL(q),shop=true;out.push({n:shop?'宿屋・お店':'宿屋',c:'宿',shop,inn:a+'_'+b,lat:l2.lat,lng:l2.lng,x:q.x,y:q.y,d:dist(q,me)});
   }
   return out.sort((p,q)=>p.d-q.d);
@@ -1641,8 +1763,9 @@ const FAR=[
   {n:'東京タワー',lat:35.65861,lng:139.74556,h:333,max:40000,img:{d:bake(tTower(0),'0 0 60 240',60,240,.45),n:bake(tTower(1),'0 0 60 240',60,240,.45)},ar:.25,K:3.2,glow:'rgba(255,170,80,'},
   {n:'東京スカイツリー',lat:35.7101,lng:139.8107,h:634,max:70000,img:{d:bake(sTree(0),'0 0 40 310',40,310,.45),n:bake(sTree(1),'0 0 40 310',40,310,.45)},ar:.13,K:3.2,glow:'rgba(150,170,255,'}
 ];
-function farView(){ // いまの位置から見た方角(北から時計回り)と距離
-  const ll=toLL(me),la1=ll.lat*Math.PI/180;
+function tripLL(){const T=S.trip;let a=TOKAIDO[0],b=a;for(const x of TOKAIDO){if(x.km<=T.km)a=x;else{b=x;break}}if(a===b)return {lat:a.ll[0],lng:a.ll[1]};const u=(T.km-a.km)/(b.km-a.km);return {lat:a.ll[0]+(b.ll[0]-a.ll[0])*u,lng:a.ll[1]+(b.ll[1]-a.ll[1])*u}}
+function farView(){ // いまの位置から見た方角(北から時計回り)と距離（旅のときは 旅の場所から）
+  const ll=tripOn()?tripLL():toLL(me),la1=ll.lat*Math.PI/180;
   return FAR.map(o=>{const la2=o.lat*Math.PI/180,dl=(o.lng-ll.lng)*Math.PI/180;
     const y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);
     const a=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)**2;
@@ -1774,7 +1897,7 @@ function mmBuild(){
   MM.K=1;if(MM.real){MM.real=false;attrUpd()}c.width=c.height=n;
   const g=c.getContext('2d'),im=g.createImageData(n,n),ox=Math.round(me.x/S_)*S_,oy=Math.round(me.y/S_)*S_;MM.at={x:ox,y:oy};
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const x=ox+(i-n/2+.5)*S_,y=oy+(n/2-j-.5)*S_,rd=roadD(x,y),tn=townN(x,y)>.55,w=fbm(x/55,y/55);
+    const x=ox+(i-n/2+.5)*S_,y=oy+(n/2-j-.5)*S_,rd=roadD(x,y),tn=townN(x,y)>.55,w=wN(x,y);
     const col=rd<3.2?(tn?[236,236,240]:[226,200,140]):w<.292?[70,140,214]:w<.322?[230,214,160]:tn?[196,188,176]:mtnN(x,y)>.64?[140,130,116]:[96,160,80];
     const k=(j*n+i)*4;im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=255;
   }
@@ -2626,7 +2749,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 19:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 20:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
