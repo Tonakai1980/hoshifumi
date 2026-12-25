@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .foe.boss{max-width:230px;flex:1.6}.foe.boss svg{max-width:210px}@supports (height:1cqh){.foe svg,.foe.boss svg{max-height:calc(100cqh - 64px);width:auto;max-width:100%}}
 .rstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.rstats div{background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:4px 8px;font-size:13px}.rstats b{display:block;font-weight:400;font-size:18px;color:#ffd36b}.rstats small{display:block;font-size:11px;opacity:.8}.rmon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:40vh;overflow:auto}.rk{background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:2px;text-align:center;font-size:11px;line-height:1.2}.rk.rare{border-color:#e8e2cf}.rk svg{width:100%;max-width:56px;aspect-ratio:1;display:block;margin:0 auto}.rk b{display:block;font-weight:400;color:#ffd36b;font-size:14px}
 .pets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.pet{display:flex;align-items:center;gap:6px;background:#0b302f;border:2px solid #2e6966;border-radius:8px;padding:4px 6px;text-align:left;color:inherit;font:inherit}.pet[aria-pressed=true]{border-color:#ffd36b;background:#1d4a3a}.pet svg{width:40px;height:40px;flex:none}.pet b{font-weight:400;display:block}.pet small{font-size:11px;opacity:.85}
-#petbox{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;align-items:center;gap:3px;background:rgba(8,18,30,.7);border:2px solid #8fd0a0;border-radius:8px;padding:2px 6px 2px 2px;width:100px}#petbox .gb{height:5px;background:#0b2020;border-radius:3px;overflow:hidden;border:1px solid #2b2a1e}#petbox .gb i{display:block;height:100%;background:#4cd06a}#petbox .gb.mid i{background:#e8c33a}#petbox .gb.lo i{background:#e0483a}#petbox b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#petbox[hidden]{display:none}#battle .stage{padding-top:calc(env(safe-area-inset-top) + 46px)}@media (max-width:360px){#battle #petbox{width:64px}#battle #petbox b{display:none}}#petbox svg{width:30px;height:30px;flex:none}#petbox div{min-width:0;flex:1;font-size:12px;line-height:1.2}#petbox b{font-weight:400;display:block}#petbox .gb{height:5px;margin-top:2px}#petbox small.out{font-size:10px;color:#ffc9a8;white-space:nowrap;display:block}#petbox.out svg{opacity:.4}
+#petbox{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;align-items:center;gap:3px;background:rgba(8,18,30,.7);border:2px solid #8fd0a0;border-radius:8px;padding:2px 6px 2px 2px;width:100px}#petbox .gb{height:5px;background:#0b2020;border-radius:3px;overflow:hidden;border:1px solid #2b2a1e}#petbox .gb i{display:block;height:100%;background:#4cd06a}#petbox .gb.mid i{background:#e8c33a}#petbox .gb.lo i{background:#e0483a}#petbox b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#petbox[hidden]{display:none}#battle .stage{padding-top:calc(env(safe-area-inset-top) + 46px)}#petbox svg{width:30px;height:30px;flex:none}#petbox div{min-width:0;flex:1;font-size:12px;line-height:1.2}#petbox b{font-weight:400;display:block}#petbox .gb{height:5px;margin-top:2px}#petbox small.out{font-size:10px;color:#ffc9a8;white-space:nowrap;display:block}#petbox.out svg{opacity:.4}
 #skname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);z-index:7;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,18,30,.88);border:2px solid #ffd36b;border-radius:8px;padding:3px 14px;font-size:18px;color:#fff;opacity:0;pointer-events:none}#skname.on{animation:skn 1.5s ease-out forwards}@keyframes skn{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}@media (max-width:360px){#skname{font-size:16px;padding:3px 10px}}
 .foe,#bpl .pm{position:relative}
 .foe{--sz:.85}#battle .foe .ebar{width:clamp(44px,calc(104px*min(var(--sz),var(--szc,2))),92%);height:7px;margin:3px auto 5px}#battle .foe svg,#battle .foe.boss svg{height:calc(min(var(--fb,150px),100cqh - 64px)*min(var(--sz),var(--szc,2)));min-height:34px;width:auto;max-width:100%;max-height:none}
@@ -88,6 +88,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bpl .card{background:rgba(7,31,30,.82);border:2px solid #2e6966;border-radius:6px;padding:2px 5px 4px;height:84px;overflow:hidden}#bpl .pm.cur .card{border-color:var(--accent)}#battle #bpl .pm.down{opacity:1}#bpl .pm.down .card{opacity:.6}
 #bpl .gb.at{height:4px;margin-top:3px;border-color:#5a5a2a}#bpl .gb.at i{background:#e8d84a;transition:none}#bpl .gb.at.full i{background:#fff27a;box-shadow:0 0 6px #fff27a}
 #petbox .gb.at{height:3px;margin-top:2px}#petbox .gb.at i{background:#e8d84a}
+/* 12-25 NAKAI要望：相棒は味方の列の右はし（画面の下）に。絵と名前・HP・ゲージの欄を味方と同じ形で */
+#battle{--pw:64px;--pwho:60px;--pch:84px}#battle.haspet #bpl{margin-right:calc(var(--pw) + 10px)}
+#battle #petbox{left:auto;right:6px;top:auto;bottom:4px;width:var(--pw);flex-direction:column;align-items:stretch;gap:0;background:none;border:none;border-radius:0;padding:0;z-index:4}
+#battle #petbox svg{width:100%;height:var(--pwho);filter:drop-shadow(0 4px 0 rgba(0,0,0,.3))}
+#battle #petbox>div{flex:none;background:rgba(7,31,30,.82);border:2px solid #8fd0a0;border-radius:6px;padding:2px 4px 4px;height:var(--pch);overflow:hidden;font-size:11px;line-height:1.25}
+#battle #petbox b{display:block;font-size:12px}#battle #petbox .pl{display:flex;justify-content:space-between;font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums}#battle #petbox .gb{height:6px}#battle #petbox .gb.at{height:4px;margin-top:3px}
+#battle #petbox.out svg{opacity:.4;filter:grayscale(1)}
 .stage.combo #bfield{animation:flash2 .5s}@keyframes flash2{30%{filter:brightness(2.2)}}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
 .fx .sl{stroke-dasharray:120;stroke-dashoffset:120;animation:fxsl .32s ease-out forwards}@keyframes fxsl{to{stroke-dashoffset:0}}
 .fx .pop{transform-origin:50px 50px;transform-box:view-box;animation:fxpop .55s ease-out forwards}@keyframes fxpop{0%{transform:scale(.2);opacity:1}70%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
@@ -156,15 +163,15 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
   #nav{gap:3px;padding-left:4px;padding-right:4px}#nav .btn{font-size:11px;letter-spacing:-.06em}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
   #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:80px}#bpl .gl{font-size:10px}
-  #battle .stage{padding-bottom:136px}#bpl .who,#bpl .who svg{height:44px}#bpl .who svg{width:33px}#bpl .card{height:78px;padding:2px 4px 3px}#battle #bpl .pm:nth-child(2){transform:translateY(-8px)}
+  #battle{--pw:50px;--pwho:44px;--pch:78px}#battle .stage{padding-bottom:136px}#bpl .who,#bpl .who svg{height:44px}#bpl .who svg{width:33px}#bpl .card{height:78px;padding:2px 4px 3px}#battle #bpl .pm:nth-child(2){transform:translateY(-8px)}
   #blog{font-size:14px;line-height:21px;height:116px}.box{margin:6px 4px;padding:8px}
   #cmds{height:min(30vh,170px);gap:6px;padding:0 4px 6px}.cmd{font-size:15px;min-height:44px;padding:4px 8px}
 }
 /* 低い画面（iPhoneのSafariのバーなど）：敵が60px以上見えて、味方と重ならないように */
 @media (max-height:720px){#battle{--fb:122px}#battle .foe.boss{--szc:1.2}#blog{height:100px;font-size:14px;line-height:20px}#cmds{height:128px;gap:6px}.cmd{min-height:40px;font-size:15px;padding:3px 8px}.cmdh{font-size:12px;padding-top:0}
-  #battle .stage{padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:130px}#bpl .who,#bpl .who svg{height:38px}#bpl .who svg{width:29px}#bpl .card{height:82px}#battle #bpl .pm:nth-child(2){transform:translateY(-6px)}#skname{top:calc(env(safe-area-inset-top) + 42px)}}
+  #battle .stage{padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:130px}#bpl .who,#bpl .who svg{height:38px}#bpl .who svg{width:29px}#bpl .card{height:82px}#battle{--pwho:38px;--pch:82px}#battle #bpl .pm:nth-child(2){transform:translateY(-6px)}#skname{top:calc(env(safe-area-inset-top) + 42px)}}
 @media (max-height:600px){#battle{--fb:104px}#blog{height:80px;font-size:13px;line-height:19px}#cmds{height:112px}.cmd{min-height:36px;font-size:14px}.box{margin:4px;padding:6px 8px}
-  #battle .stage{padding-bottom:110px}#bpl .who,#bpl .who svg{height:32px}#bpl .who svg{width:24px}#bpl .card{height:70px;font-size:10px}#bpl b{font-size:12px}#bpl .gl{font-size:9px;margin-top:1px}#bpl .gb{height:5px}}
+  #battle .stage{padding-bottom:110px}#bpl .who,#bpl .who svg{height:32px}#bpl .who svg{width:24px}#bpl .card{height:70px;font-size:10px}#battle{--pwho:32px;--pch:70px}#bpl b{font-size:12px}#bpl .gl{font-size:9px;margin-top:1px}#bpl .gb{height:5px}}
 </style>
 </head>
 <body>
@@ -1700,8 +1707,8 @@ $('cmds').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||perf
 const petOn=()=>S.pet&&PETS[S.pet];
 const petLv=()=>{const h=mem('hero');return h?lvOf(h):1};
 function petStart(){if(!petOn())return null;const L=Math.max(...S.party.map(lvOf)),mx=18+L*7;return {id:S.pet,hp:mx,max:mx,pow:6+L*2.4,def:(S.pet==='dog'?7:4)+L*(S.pet==='dog'?2.2:1.5),out:0}}
-function petBar(){const e=$('petbox');if(!e)return;const P=B&&B.pet;if(!P){e.hidden=true;return}e.hidden=false;const k=PETS[P.id];
-  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id)}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}<div class="gb at"><i style="width:${B.G?Math.min(100,gOf('pet')):0}%"></i></div></div>`;e.classList.toggle('out',!!P.out)}
+function petBar(){const e=$('petbox');if(!e)return;const P=B&&B.pet;const bt=$('battle');if(!P){e.hidden=true;bt&&bt.classList.remove('haspet');return}e.hidden=false;bt&&bt.classList.add('haspet');const k=PETS[P.id];
+  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id)}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="pl"><span>HP</span><span>${Math.max(0,P.hp)}/${P.max}</span></div><div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}<div class="gb at"><i style="width:${B.G?Math.min(100,gOf('pet')):0}%"></i></div></div>`;e.classList.toggle('out',!!P.out)}
 // 相棒の番（仲間のあと、敵の前）。勝ったら true
 async function petTurn(){
   const P=B.pet;if(!P||!foesUp().length)return false;const k=PETS[P.id];
@@ -2130,7 +2137,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 15:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 15:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
