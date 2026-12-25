@@ -125,6 +125,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* panel */
 #panel header{display:flex;align-items:center;gap:8px;padding:8px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:3px solid var(--line)}
 #panel header .tabs{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#panel header .tabs .btn{padding-left:2px;padding-right:2px;white-space:nowrap}.stamps{display:grid;gap:4px}.stp{display:flex;gap:8px;align-items:center;background:#0b302f;border:2px solid #24504d;border-radius:6px;padding:4px 8px;opacity:.6}.stp.on{opacity:1;border-color:#c9a03a}.stp i{font-style:normal;width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid #4a6a66;color:#6a8a86;font-size:15px}.stp.on i{border-color:#e0302e;color:#e0302e;background:#fff3e0;transform:rotate(-12deg)}.stp b{display:block;font-weight:400}.stp small{font-size:11px;color:#a8c8c0}h2.sep{margin-top:22px;border-top:2px solid #2e6966;padding-top:12px}
+.rmap svg{display:block;width:100%;height:auto;border-radius:8px;border:2px solid #2e6966;background:#9fd0ee}
+.rmap text{font-family:inherit;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.rmap .lb{font-size:9px;fill:#3a2e22}.rmap .lb.b{font-size:9.5px;font-weight:bold;fill:#7a1e1e}
+.rmap .sea{font-size:10px;fill:#2a6a9a;stroke:none;text-anchor:middle;opacity:.8}.rmap .mk{font-size:9px;fill:#3a4a66;text-anchor:middle}
+.rmap .ic{font-size:8px;fill:#fff;stroke:none;text-anchor:middle;font-weight:bold}.rmap .now{font-size:10px;font-weight:bold;fill:#2b2a1e;text-anchor:middle}
+.rmv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 6px}.rmv .btn{padding:4px 6px;font-size:12px;min-height:30px}
+.rmv .btn[aria-pressed="true"]{background:#f6c445;color:#2b2a1e}
+.rml{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin:4px 0}.rml i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:3px;border-radius:2px}
+.rml i.ds{background:repeating-linear-gradient(90deg,#8a7a60 0 5px,transparent 5px 9px)}.rml i.bt{background:repeating-linear-gradient(90deg,#3a7ac0 0 2px,transparent 2px 6px)}
 svg.scn{display:block;width:100%;max-width:320px;height:auto;margin:6px auto;border-radius:8px;border:2px solid #2e6966}
 .bks{display:grid;gap:8px}.bk{display:flex;gap:10px;background:#0b302f;border:2px solid #2e6966;border-radius:8px;padding:8px}.bk.rare{border-color:#c9b6ff}.bk>svg{width:76px;height:76px;flex:none;background:radial-gradient(circle at 50% 70%,#2c6a3f,#163a2a);border-radius:6px}.bk.no>svg{background:radial-gradient(circle at 50% 70%,#3f8a58,#1f5a3c)}@media (max-width:360px){#panel header .tabs{gap:3px}#panel header .tabs .btn{font-size:12px;padding:0}}.bk.no{opacity:.8}.bk>div{min-width:0;flex:1}.bk b{display:block;font-weight:400;font-size:17px;color:#ffd36b}.bk small{color:#a8c8c0;font-size:12px}.bk p{margin:4px 0;font-size:13px;line-height:1.5}.bk dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:0;font-size:12px}.bk dt{color:#a8c8c0}.bk dd{margin:0;overflow-wrap:anywhere}
 #panel header .btn[aria-selected=true]{background:var(--paper);color:var(--ink)}
@@ -965,6 +974,84 @@ function runAdd(m){
 }
 const pace=(s,m)=>{if(!m||!s)return '-';const p=s/(m/1000);return `${Math.floor(p/60)}分${String(Math.round(p%60)).padStart(2,'0')}秒/km`};
 const mmss=s=>`${Math.floor(s/60)}分${String(Math.round(s%60)).padStart(2,'0')}秒`;
+/* ===== 12-25 NAKAI要望：旅の全行程の地図（メニューの「旅」で見る。出すのは 旅の上の位置で、GPSの位置は 使わない） =====
+   ルートの地点（緯度経度・km・ボス）と 背景（GEO：陸・湖・川・山・海の名前）を差しかえれば、ほかのルートや 海外にも そのまま使える。
+   海岸線は 手で描いた おおよその形（国土地理院などの地図データは 使っていない） */
+const GEO={
+  land:[[36.8,134.0],[36.8,141.2],[35.75,140.87],[35.4,140.45],[35.15,140.35],[34.9,139.95],[34.98,139.82],[35.3,139.84],[35.45,139.95],[35.6,140.06],[35.68,139.97],[35.65,139.86],[35.62,139.78],[35.52,139.76],[35.45,139.66],
+    [35.28,139.68],[35.14,139.63],[35.27,139.58],[35.3,139.48],[35.31,139.4],[35.3,139.31],[35.25,139.16],[35.15,139.14],[35.09,139.07],[34.97,139.1],[34.75,139.05],
+    [34.67,138.95],[34.6,138.85],[34.77,138.76],[34.93,138.77],[35.03,138.8],[35.08,138.85],[35.13,138.7],[35.11,138.6],[35.1,138.55],[35.04,138.51],[35.0,138.52],
+    [34.95,138.4],[34.86,138.33],[34.75,138.24],[34.6,138.22],[34.64,138.05],[34.66,137.92],[34.66,137.73],[34.675,137.61],[34.685,137.56],[34.69,137.49],[34.62,137.2],
+    [34.58,137.01],[34.63,137.05],[34.67,137.2],[34.72,137.3],[34.75,137.33],[34.82,137.22],[34.84,137.08],[34.87,136.98],[34.75,136.93],[34.68,136.88],[34.8,136.85],
+    [34.95,136.84],[35.05,136.85],[35.08,136.88],[35.03,136.75],[35.05,136.7],[34.95,136.64],[34.85,136.6],[34.72,136.52],[34.6,136.55],[34.52,136.7],[34.48,136.85],
+    [34.42,136.9],[34.2,136.85],[33.9,136.25],[33.45,135.8],[33.7,135.3],[34.2,135.15],[34.6,135.4],[34.7,135.25],[34.65,134.8],[34.75,134.0]],
+  lakes:[{n:'琵琶湖',p:[[35.0,135.86],[35.08,135.93],[35.12,135.97],[35.2,136.05],[35.3,136.12],[35.38,136.18],[35.47,136.2],[35.53,136.15],[35.5,136.06],[35.42,136.0],[35.33,135.97],[35.22,135.93],[35.12,135.9],[35.05,135.87]]},
+    {n:'浜名湖',p:[[34.69,137.58],[34.72,137.62],[34.78,137.63],[34.82,137.6],[34.8,137.55],[34.75,137.53],[34.71,137.55]]}],
+  rivers:[{n:'大井川',p:[[35.12,138.07],[34.97,138.11],[34.84,138.17],[34.77,138.27]]},{n:'天竜川',p:[[35.05,137.8],[34.88,137.81],[34.66,137.81]]},
+    {n:'富士川',p:[[35.35,138.48],[35.2,138.58],[35.12,138.63]]},{n:'木曽川',p:[[35.4,136.9],[35.2,136.75],[35.05,136.73]]}],
+  marks:[{n:'富士山',ll:[35.361,138.727],k:'fuji'},{n:'箱根山',ll:[35.233,139.021],k:'mt'},{n:'鈴鹿山脈',ll:[35.0,136.4],k:'mt'}],
+  seas:[{n:'東京湾',ll:[35.42,139.86]},{n:'相模湾',ll:[35.1,139.35]},{n:'駿河湾',ll:[34.85,138.62]},{n:'遠州灘',ll:[34.45,137.6]},{n:'伊勢湾',ll:[34.86,136.73]}]
+};
+let MAPV={};
+const shortNm=n=>n.replace(/（.*?）/g,'').replace(/宿.*$/,'');
+function mapCfg(id){
+  if(id==='tokaido'){const T=S.trip||{km:0,stamps:{},bosses:{}};
+    return {id,km:T.km,geo:GEO,unit:'日本橋から',goal:'京・三条大橋',
+      pts:TOKAIDO.map(s=>({n:shortNm(s.name),km:s.km,ll:s.ll,boat:s.boat,k:s.final?'final':s.seki?'seki':s.boss?'boss':'',won:!!(T.bosses||{})[s.id],st:!!(T.stamps||{})[s.id]})),
+      views:[['全体',0,496],['いま'],['江戸〜駿河',0,152],['駿河〜遠江',145,275],['三河〜尾張',265,380],['伊勢〜京',370,496]]}}
+  if(id==='road'){const R=S.road||{km:0,cleared:[]};
+    return {id,km:R.km,geo:GEO,unit:'川崎から',goal:ROAD[ROAD.length-1].name,
+      pts:ROAD.map(p=>({n:p.name,km:p.km,ll:[p.lat,p.lng],k:p.type==='dungeon'?'boss':'',won:(R.cleared||[]).includes(p.id),st:p.km<=R.km+1e-6})),
+      views:[['全体',0,ROAD[ROAD.length-1].km+1],['いま']]}}
+}
+function routeMap(id){
+  const C=mapCfg(id),P=C.pts,total=P[P.length-1].km,v=MAPV[id]??0,V=C.views[v]||C.views[0];
+  const at=km=>{let a=P[0],b=P[P.length-1];for(let i=0;i<P.length-1;i++)if(P[i+1].km>=km){a=P[i];b=P[i+1];break}const u=b.km>a.km?Math.min(1,Math.max(0,(km-a.km)/(b.km-a.km))):0;return [a.ll[0]+(b.ll[0]-a.ll[0])*u,a.ll[1]+(b.ll[1]-a.ll[1])*u]};
+  const cur=at(Math.min(C.km,total));
+  let lo=V[1],hi=V[2];if(lo==null){const span=Math.max(18,total*.12);lo=C.km-span;hi=C.km+span}
+  const inR=P.filter(p=>p.km>=lo-1e-6&&p.km<=hi+1e-6).map(p=>p.ll);inR.push(at(Math.max(0,lo)),at(Math.min(total,hi)));if(V[1]==null)inR.push(cur);
+  let la0=Math.min(...inR.map(q=>q[0])),la1=Math.max(...inR.map(q=>q[0])),ln0=Math.min(...inR.map(q=>q[1])),ln1=Math.max(...inR.map(q=>q[1]));
+  const W=340,H=V[1]===0&&V[2]>=total?170:220,cs=Math.cos((la0+la1)/2*Math.PI/180);
+  let w=(ln1-ln0)*cs,h=la1-la0;const pad=Math.max(w,h,.02)*.14;w+=pad*2;h+=pad*2;
+  if(w/h<W/H)w=h*W/H;else h=w*H/W;
+  const cla=(la0+la1)/2,cln=(ln0+ln1)/2,k=W/w,X=q=>(W/2+(q[1]-cln)*cs*k),Y=q=>(H/2-(q[0]-cla)*k);
+  const pl=a=>a.map(q=>`${X(q).toFixed(1)},${Y(q).toFixed(1)}`).join(' ');
+  const zoom=k/ (W/((Math.max(...P.map(p=>p.ll[1]))-Math.min(...P.map(p=>p.ll[1])))*cs*1.28)); /* 全体に くらべた 拡大率 */
+  const G=C.geo;let s=`<rect width="${W}" height="${H}" fill="#9fd0ee"/>`;
+  s+=`<polygon points="${pl(G.land)}" fill="#efe6c4" stroke="#b5a678" stroke-width="1.2" stroke-linejoin="round"/>`;
+  for(const sea of G.seas){const x=X(sea.ll),y=Y(sea.ll);if(x>10&&x<W-10&&y>8&&y<H-4)s+=`<text x="${x}" y="${y}" class="sea">${sea.n}</text>`}
+  for(const r of G.rivers)s+=`<polyline points="${pl(r.p)}" fill="none" stroke="#6fb0e0" stroke-width="${Math.min(3,1.2+zoom*.15)}" stroke-linecap="round"/>`;
+  for(const l of G.lakes){s+=`<polygon points="${pl(l.p)}" fill="#9fd0ee" stroke="#6fa8d0" stroke-width="1"/>`;const c=l.p.reduce((a,q)=>[a[0]+q[0]/l.p.length,a[1]+q[1]/l.p.length],[0,0]);if(zoom>1.6||l.n==='琵琶湖'){const x=X(c),y=Y(c);if(x>0&&x<W)s+=`<text x="${x+8}" y="${y}" class="sea" text-anchor="start">${l.n}</text>`}}
+  for(const m of G.marks){const x=X(m.ll),y=Y(m.ll);if(x<-20||x>W+20||y<-20||y>H+20)continue;const z=m.k==='fuji'?Math.min(26,10+zoom*2.2):Math.min(16,7+zoom*1.4);
+    s+=m.k==='fuji'?`<path d="M${x-z} ${y+z*.55} L${x-z*.18} ${y-z*.5} L${x+z*.18} ${y-z*.5} L${x+z} ${y+z*.55}z" fill="#6f86a8" stroke="#3a4a66" stroke-width="1"/><path d="M${x-z*.18} ${y-z*.5} L${x+z*.18} ${y-z*.5} L${x+z*.42} ${y-z*.15} L${x+z*.12} ${y-z*.25} L${x} ${y-z*.08} L${x-z*.12} ${y-z*.25} L${x-z*.42} ${y-z*.15}z" fill="#fff"/><text x="${x}" y="${y+z*.55+10}" class="mk">${m.n}</text>`
+      :`<path d="M${x-z} ${y+z*.4} L${x-z*.3} ${y-z*.4} L${x} ${y} L${x+z*.35} ${y-z*.5} L${x+z} ${y+z*.4}z" fill="#9aa88a" stroke="#5a6a4a" stroke-width="1"/><text x="${x}" y="${y+z*.4+10}" class="mk">${m.n}</text>`}
+  /* 道：これからの道は 点線、通った道は 太い朱色、渡し舟は 青の点線 */
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],boat=b.boat;s+=`<line x1="${X(a.ll)}" y1="${Y(a.ll)}" x2="${X(b.ll)}" y2="${Y(b.ll)}" stroke="${boat?'#3a7ac0':'#8a7a60'}" stroke-width="2.2" stroke-dasharray="${boat?'2 4':'5 4'}" stroke-linecap="round"/>`}
+  const done=P.filter(p=>p.km<=C.km+1e-6).map(p=>p.ll);done.push(cur);
+  s+=`<polyline points="${pl(done)}" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pl(done)}" fill="none" stroke="#e0502e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  /* 地点と名前（重なる名前は 出さない。ボス・関所・終点は いつも出す） */
+  const boxes=[],lab=[],full=zoom>2.2;const free=(x,y,w,h)=>x>1&&x+w<W-1&&y>1&&y+h<H-1&&!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
+  const ord=P.map((p,i)=>[p,i]).sort((a,b)=>(b[0].k?2:0)+(b[1]===0?1:0)-((a[0].k?2:0)+(a[1]===0?1:0)));
+  let dots='';
+  for(const [p,i] of ord){const x=X(p.ll),y=Y(p.ll);if(x<-8||x>W+8||y<-8||y>H+8)continue;
+    const r=p.k?(p.k==='final'?8:p.k==='seki'?7:6):(full?3.6:2.4),past=p.km<=C.km+1e-6;
+    if(p.k==='seki')dots+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="2" fill="${p.won?'#3aa05a':'#d03a3a'}" stroke="#fff" stroke-width="1.6"/><text x="${x}" y="${y+3.6}" class="ic">関</text>`;
+    else if(p.k)dots+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${p.won?'#3aa05a':'#d03a3a'}" stroke="#fff" stroke-width="1.6"/><text x="${x}" y="${y+3.6}" class="ic">${p.k==='final'?'京':'★'}</text>`;
+    else dots+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${past?'#e0502e':'#fff'}" stroke="#5a4a3a" stroke-width="1.2"/>`;
+    if(!(p.k||full||i===0||i===P.length-1))continue;
+    const t=p.n+(p.k==='boss'&&!p.won&&full?'':''),tw=t.length*(full?9.6:9)+4,th=13;
+    for(const [dx,dy] of [[r+2,-th/2],[-r-2-tw,-th/2],[-tw/2,-r-th-1],[-tw/2,r+1],[r+2,-th],[r+2,0]]){if(free(x+dx,y+dy,tw,th)){boxes.push([x+dx,y+dy,tw,th]);lab.push(`<text x="${x+dx+2}" y="${y+dy+10.5}" class="lb${p.k?' b':''}">${t}</text>`);break}}
+  }
+  s+=dots+lab.join('');
+  const cx=X(cur),cy=Y(cur);s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#ffd34a" opacity=".45"><animate attributeName="r" values="7;13;7" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${cx}" cy="${cy}" r="5.5" fill="#ffd34a" stroke="#2b2a1e" stroke-width="2"/><text x="${cx}" y="${cy-9}" class="now">いま</text>`;
+  const nx=P.find(p=>p.km>C.km+1e-6),left=Math.max(0,total-C.km);
+  return `<div class="rmap" data-map="${id}"><div class="rmv">${C.views.map((q,i)=>`<button class="btn" data-mv="${i}" aria-pressed="${i===v}">${q[0]}</button>`).join('')}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="旅の地図">${s}</svg>
+    <p class="rml"><span><i style="background:#e0502e"></i>通った道</span><span><i class="ds"></i>これから</span>${P.some(p=>p.boat)?'<span><i class="bt"></i>渡し舟</span>':''}<span><b style="color:#d03a3a">●</b>ボス・関所</span><span><b style="color:#3aa05a">●</b>勝った</span></p>
+    <p>進んだ <b>${C.km.toFixed(1)} km</b> ／ 残り <b>${left.toFixed(1)} km</b>（${C.goal}まで）${nx?`　次は ${nx.n}（あと ${(nx.km-C.km).toFixed(1)} km）`:''}</p>
+    <p><small>地図の形は おおよそです。印は 旅の上の位置で、いま 実際に いる場所では ありません。</small></p></div>`;
+}
+function bindMaps(pb){pb.querySelectorAll('.rmap').forEach(el=>{el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const id=el.dataset.map;MAPV[id]=+b.dataset.mv;const n=document.createElement('div');n.innerHTML=routeMap(id);el.replaceWith(n.firstElementChild);bindMaps(pb)})})}
 function tripPanel(){
   const T=S.trip;let h='';
   if(!T){h+=`<div class="card cur"><h3><span>旅に出る</span></h3><p>GPSで実際に歩いた距離の分だけ、仮想の道を 進みます。どこを歩いていても かまいません。宿場に着くと 手帳にスタンプ、ボスに勝つと 星のかけら。</p><p><small>星のかけらは 悪魔族の 魔王ホシクライが うばい、街道の ボスたちに 分けて 守らせている。9つ とりもどして 京・三条大橋の 魔王に 挑もう。</small></p>
@@ -975,6 +1062,7 @@ function tripPanel(){
     <p>日本橋から <b>${T.km.toFixed(2)} km</b> ／ 京・三条大橋まで ${total} km</p>${(()=>{let c=null;for(const x of TOKAIDO)if(x.sc&&x.km<=T.km+1e-6)c=x;return c?`<svg class="scn" viewBox="0 0 160 90">${scSvg(c.sc)}</svg>`:''})()}
     ${T.done?`<p><b>東海道五十三次の旅を 達成！</b>（${T.doneAt}）　次の旅：中山道（準備中）</p>`:g?`<p><b>${g.name}</b>で ${g.boss.name}（Lv${g.lv}）が 道を ふさいでいる。<br>推奨レベル <b>${g.rec}</b>（いまのパーティ 平均Lv${Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length)}。足りなくても 挑めます）<br><small>手がかり：${g.hint}</small>${T.bank>0?`（勝つまでに歩いた ${km(T.bank)} は 貯めてあり、勝つと進みます）`:''}</p><button class="btn hot" id="bTB" ${g.need&&T.shards<g.need?'disabled':''}>${g.boss.name}に 挑む</button>${g.need&&T.shards<g.need?`<p><small>星のかけらが ${g.need}つ そろうと 挑めます（いま ${T.shards}）</small></p>`:''}`:n?`<p>次は <b>${n.name}</b>（あと ${(n.km-T.km).toFixed(1)} km${n.boat?`。渡し舟なので 歩くのは 約${((n.km-T.km)/n.boat).toFixed(1)} km`:''}）${n.boss?` ／ ${n.final?'最後のボス':n.seki?'関所の関守':'ボス'}がいる（推奨レベル ${n.rec}）`:''}</p>`:''}
     <p><small>数えるのは GPSで歩いた実距離だけ です（乗り物・デモ・画面の操作は 数えません）。渡し舟の区間（舞坂→新居・宮→桑名）は 歩いた距離の2倍で 進みます。景色は 宿場ごとに 町・松並木・海ぞい・山道・川・湖に かわり、富士山は 見える方角に 出ます。ご当地のモンスターも 出ます。</small></p></div>`;
+  h+=`<h2>旅の地図</h2>`+routeMap('tokaido');
   h+=`<h2>旅の手帳</h2><div class="stamps">${TOKAIDO.map(s=>{const st=T.stamps[s.id],bt=T.bosses[s.id];return `<div class="stp ${st?'on':''}"><i>${st?(s.seki?'関':s.final?'京':'宿'):'・'}</i><div><b>${s.name}</b><small>${s.km} km${s.boat?'（渡し舟）':''}${st?'　'+st:''}${s.boss?(bt?`　${s.boss.name}に勝った（${bt}）`:`　${s.seki?'関守':s.final?'最後のボス':'ボス'}：${st?s.boss.name:'？？？'}・推奨Lv${s.rec}`):''}${s.g&&st?`　名産：${ITEMS[s.g].name}`:''}</small></div></div>`}).join('')}</div>`;
   const dd=Object.entries(T.days).filter(([,m])=>m>=100).sort();
   h+=`<p>歩いた日：<b>${dd.length}日</b>（旅をはじめた日 ${T.start}）</p>`;
@@ -2749,7 +2837,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 20:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 21:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2846,7 +2934,7 @@ function panel(){
   if(tab==='shop'){if(shopOK()){shop(pb);return}const o=shopNear();
     pb.innerHTML=`<h3>お店</h3><p>お店は、宿屋のある<b>集落</b>（約1000mごと。看板は「宿屋・お店」）、一本道の町、ダンジョンの入口にあります。そこに着いたら 使えます。</p>${o?`<p>いちばん近いお店まで <b>${km(dist(o,me))}</b>。ナビマップを タップすると 目的地に えらべます。</p>`:''}`;return}
   if(tab==='road'){roadPanel(pb);pb.insertAdjacentHTML('afterbegin',tripPanel()+goalPanel()+'<h2 class="sep">一本道モード（川崎〜市川）</h2>');
-    pb.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{tripStart();panel()});const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
+    pb.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{tripStart();panel()});bindMaps(pb);const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
   if(tab==='book'){bookPanel(pb);return}
   let h=chips();
   if(tab==='status'){
@@ -3008,6 +3096,7 @@ function roadPanel(pb){
     <h2>いまの区間：${a.name} → ${b.name}</h2>${mapLinks(a,b)}
     <div class="links"><a class="btn" href="https://maps.apple.com/?ll=${h.lat.toFixed(5)},${h.lng.toFixed(5)}&q=${encodeURIComponent('いまのあたり')}" target="_blank" rel="noopener">いまのあたりを見る（Apple）</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${h.lat.toFixed(5)},${h.lng.toFixed(5)}" target="_blank" rel="noopener">いまのあたりを見る（Google）</a></div>
     <p style="font-size:13px;opacity:.75">地図アプリは、国道ではない道を案内することがあります。位置は おおよそです。</p>
+    <h2>地図</h2>${routeMap('road')}
     <h2>ルート</h2><div class="route">`;
   x+=ROAD.map((p,i)=>{
     const st=p.type==='dungeon'?(R.cleared.includes(p.id)?'クリア':'ダンジョン'):p.km<=R.km+1e-6?'通過':'';
