@@ -3166,7 +3166,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 02:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 03:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3255,9 +3255,65 @@ function itemRow(m,it){
 function comboList(){
   return Object.entries(COMBOS).map(([id,k])=>{const t=comboTeam(id,party());return `<div class="item ${t?'on':''}" ${t?'':'disabled'}><span class="nm">${k.name}<small>MP${k.mp}ずつ　${k.desc}<br>条件：${reqTxt(k.req)}${t?`　→ ${t.map(nm).join('・')}で使える`:''}</small></span>${t?'<span class="tag">使える</span>':''}</div>`}).join('');
 }
+/* 12-25 NAKAI: メニューで回復。戦闘の外で、回復の呪文（MPを使う）と 回復のどうぐを、相手をえらんで使う */
+let healSel=null; // {t:'s',who,id} か {t:'i',id}
+const fieldHeals=m=>skillsOf(m).filter(id=>SKILLS[id].kind==='heal'&&!SKILLS[id].revive);
+const healOrder=()=>[...party(),...S.party.filter(m=>!S.active.includes(m.id))];
+function fieldHealAmt(c,k){return k.pow>50?9999:Math.round(statsOf(c).mag*k.pow+rnd(0,4))}
+function fieldHealOne(t,hp,mp){const st=statsOf(t),a=Math.min(st.hp-t.hp,hp||0),b=Math.min(st.mp-t.mp,mp||0);t.hp+=a;t.mp+=b;return [a,b]}
+function castField(c,id,t){const k=SKILLS[id];if(c.mp<k.mp)return null;c.mp-=k.mp;AU.se('heal');
+  const ts=k.all?healOrder():[t];const out=ts.map(x=>{const [a]=fieldHealOne(x,fieldHealAmt(c,k));return a?`${nm(x)} +${a}`:null}).filter(Boolean);
+  return `${nm(c)}の ${k.name}！ ${out.join('、')||'だれも へっていなかった'}`}
+// 12-25 NAKAI: ボタン1つで全回復。MPで（むだの少ない呪文から）か 薬草で（足りる中で小さい薬草から）
+function autoHeal(){let n=0;
+  for(let g=0;g<80;g++){const hurt=healOrder().filter(x=>x.hp<statsOf(x).hp).sort((a,b)=>a.hp/statsOf(a).hp-b.hp/statsOf(b).hp);if(!hurt.length)break;
+    const t=hurt[0],lack=statsOf(t).hp-t.hp;let best=null;
+    for(const c of healOrder())for(const id of fieldHeals(c)){const k=SKILLS[id];if(c.mp<k.mp)continue;const amt=fieldHealAmt(c,k)*(k.all?hurt.length:1);const sc=k.mp/Math.min(amt,lack*(k.all?hurt.length:1));if(!best||sc<best.sc)best={c,id,sc}}
+    if(!best)break;castField(best.c,best.id,t);n++}
+  return n}
+const HERBS=['yakusou','jouyaku','tokuyaku']; // 星の霊薬は 大事なので 使わない
+function herbHeal(){const used={};
+  for(const t of healOrder())for(let g=0;g<60;g++){const lack=statsOf(t).hp-t.hp;if(lack<=0)break;
+    const have=HERBS.filter(k=>S.bag[k]>0);if(!have.length)break;
+    const k=have.find(k=>CONS[k].hp>=lack)||have[have.length-1];S.bag[k]--;used[k]=(used[k]||0)+1;fieldHealOne(t,CONS[k].hp)}
+  return Object.entries(used).map(([k,n])=>`${CONS[k].name}×${n}`).join('、')}
+function healPanel(pb){
+  const row=x=>{const st=statsOf(x);return `<div class="item"><span class="nm">${faceSvg(x,22)} ${nm(x)}${S.active.includes(x.id)?'':'<small>待機</small>'}</span><span class="tag" style="font-variant-numeric:tabular-nums">HP ${x.hp}/${st.hp}　MP ${x.mp}/${st.mp}</span></div>`};
+  let h=`<h3>回復（戦闘の外）</h3>${healOrder().map(row).join('')}`;
+  if(healSel){const k=healSel.t==='s'?SKILLS[healSel.id]:CONS[healSel.id];
+    h+=`<h2>${healSel.t==='s'?`${nm(mem(healSel.who))}の ${k.name}（MP${k.mp}）`:`${k.name}（あと ${S.bag[healSel.id]||0}こ）`}：だれに 使う？</h2>`+healOrder().map(x=>{const st=statsOf(x);return `<button class="item" data-ht="${x.id}"><span class="nm">${nm(x)}</span><span class="tag">HP ${x.hp}/${st.hp}　MP ${x.mp}/${st.mp}</span></button>`}).join('')+`<button class="btn" id="hBack" style="margin-top:6px">もどる</button>`;
+  }else{
+    const sp=healOrder().flatMap(c=>fieldHeals(c).map(id=>({c,id})));
+    const herbN=HERBS.reduce((a,k)=>a+(S.bag[k]||0),0),full=healOrder().every(x=>x.hp>=statsOf(x).hp);
+    h+=`<h2>ボタン1つで 全員を全回復</h2><div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn" id="hAutoMP" ${!sp.length||full?'disabled':''}>MPで 全回復<small style="display:block;font-size:11px;opacity:.8">回復の呪文を 自動で</small></button>
+      <button class="btn" id="hAutoHerb" ${!herbN||full?'disabled':''}>薬草で 全回復<small style="display:block;font-size:11px;opacity:.8">薬草 ${herbN}こ（霊薬は使わない）</small></button></div>${full?'<p><small>みんな HPは 満タンです。</small></p>':''}`;
+    h+=`<h2>回復の呪文（MPを使う）</h2>`+(sp.length?sp.map(({c,id})=>{const k=SKILLS[id];return `<button class="item" data-hs="${c.id}:${id}" ${c.mp<k.mp?'disabled':''}><span class="nm">${nm(c)}：${k.name}<small>${k.all?'みんなの HPを かいふく':k.pow>50?'1人の HPを ぜんかいふく':'1人の HPを かいふく'}　（${nm(c)}の MP ${c.mp}）</small></span><span class="price">MP${k.mp}</span></button>`}).join(''):'<p>回復の呪文を おぼえている仲間が いません。癒し手・吟遊詩人などに転職するか、スキル屋の本で おぼえられます。</p>');
+    const its=Object.keys(CONS).filter(k=>S.bag[k]>0&&(CONS[k].hp||CONS[k].mp)&&!CONS[k].tent);
+    h+=`<h2>回復のどうぐ</h2>`+(its.length?its.map(k=>`<button class="item" data-hi="${k}"><span class="nm">${CONS[k].name}<small>${CONS[k].desc}</small></span><span class="tag">×${S.bag[k]}</span></button>`).join(''):'<p>回復のどうぐを 持っていません。道具屋で 買えます。</p>');
+    if(S.bag.tent>0)h+=`<button class="btn" id="hTent" style="margin-top:6px">テントを使う（みんな 85%まで・あと ${S.bag.tent}こ）</button>`;
+  }
+  h+=`<button class="btn" id="hDone" style="margin-top:10px">つよさの画面へ</button>`;
+  pb.innerHTML=h;
+  pb.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{const [w,id]=b.dataset.hs.split(':'),c=mem(w),k=SKILLS[id];if(c.mp<k.mp)return;
+    if(k.all){if(healOrder().every(x=>x.hp>=statsOf(x).hp)){toast('だれも へっていない');return}toast(castField(c,id));save();hud();panel()}else{healSel={t:'s',who:w,id};panel()}});
+  pb.querySelectorAll('[data-hi]').forEach(b=>b.onclick=()=>{healSel={t:'i',id:b.dataset.hi};panel()});
+  pb.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{const t=mem(b.dataset.ht);
+    if(healSel.t==='s'){const c=mem(healSel.who);if(t.hp>=statsOf(t).hp){toast(`${nm(t)}は へっていない`);return}const r=castField(c,healSel.id,t);if(r)toast(r);healSel=null}
+    else{const k=CONS[healSel.id];if(!(S.bag[healSel.id]>0)){healSel=null;panel();return}const [a,b2]=fieldHealOne(t,k.hp,k.mp);
+      if(!a&&!b2){toast(`${nm(t)}は へっていない`);return}S.bag[healSel.id]--;AU.se('heal');toast(`${nm(t)}に ${k.name}。${a?'HP +'+a:''}${a&&b2?'・':''}${b2?'MP +'+b2:''}`);healSel=null}
+    save();hud();panel()});
+  $('hBack')?.addEventListener('click',()=>{healSel=null;panel()});
+  const left=()=>healOrder().filter(x=>x.hp<statsOf(x).hp).length;
+  $('hAutoMP')?.addEventListener('click',()=>{const n=autoHeal();if(n)AU.se('heal');const l=left();toast(n?`呪文を ${n}回 使った。${l?`MPが足りず ${l}人は まだ へっている`:'みんな 全回復！'}`:'MPが足りず 回復できなかった');save();hud();panel()});
+  $('hAutoHerb')?.addEventListener('click',()=>{const u=herbHeal();if(u)AU.se('heal');const l=left();toast(u?`${u} を使った。${l?`薬草が足りず ${l}人は まだ へっている`:'みんな 全回復！'}`:'薬草が ありません');save();hud();panel()});
+  $('hTent')?.addEventListener('click',()=>{if(!(S.bag.tent>0))return;S.bag.tent--;for(const m of S.party){const st=statsOf(m);m.hp=Math.max(m.hp,Math.round(st.hp*.85));m.mp=Math.max(m.mp,Math.round(st.mp*.85))}save();hud();toast('テントで ひと休み。HPとMPが 85%まで もどった');panel()});
+  $('hDone').onclick=()=>{healSel=null;openPanel('status')};
+}
 function panel(){
   $('panel').classList.toggle('setmode',tab==='set');
   if(tab==='set'){settings($('pbody'));return}
+  if(tab==='heal'){healPanel($('pbody'));return}
   document.querySelectorAll('#panel [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   const m=mem(sel),st=statsOf(m),p=m.jobs[m.job],pb=$('pbody');
   if(tab==='shop'){if(shopOK()){shop(pb);return}const o=shopNear();
@@ -3272,16 +3328,18 @@ function panel(){
       ${MEMBERS[m.id].talk?`<p>「${MEMBERS[m.id].talk}」</p>`:''}
       <p>次のレベルまで ${need(p.lv)-p.exp} EXP</p><div class="xp"><i style="width:${100*p.exp/need(p.lv)}%"></i></div>
       <div class="stats">${STAT.map(k=>`<div>${SN[k]}<b>${k==='hp'?m.hp+'/'+st.hp:k==='mp'?m.mp+'/'+st.mp:st[k]}</b></div>`).join('')}</div>
+      <button class="btn" id="bHeal" style="margin:4px 0 8px">回復する（呪文・どうぐ）</button>
       ${m.id==='hero'?'<p>主人公は いつも パーティにいます。</p>':`<button class="btn" id="bJoin">${inP?'パーティから外す':'パーティに入れる'}</button>`}
       <p>パーティ ${S.active.length}/${PMAX}人：${party().map(nm).join('・')}</p></div>
       <h2>おぼえた とくぎ</h2>${JOBS[m.job].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>p.lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join('')}${S.learned.map(id=>{const k=SKILLS[id];return `<div class="item"><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}　本で覚えた</small></span></div>`}).join('')}
       <h2>合体技（条件のジョブの仲間が パーティにそろうと使える）</h2>${comboList()}
       <h2>相棒（1体だけ 連れていける。戦闘では 自分の判断で動く）</h2><div class="pets">${Object.entries(PETS).map(([id,k])=>`<button class="pet" data-pet="${id}" aria-pressed="${S.pet===id}"><svg viewBox="-2 -4 64 64">${petSvg(id)}</svg><span><b>${k.name}</b><small>${k.sp}・${k.role}</small></span></button>`).join('')}<button class="pet" data-pet="none" aria-pressed="${!petOn()}"><span><b>連れていかない</b></span></button></div>${petOn()?`<p><small>${PETS[S.pet].desc} HPが0になると 3ターン 休み、HP半分で もどる。戦闘のあとは 全回復。</small></p>`:''}
-      <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（テント以外は バトル中に使えます）</p>${S.bag.tent>0?`<button class="btn" id="bTent">テントを使う（あと ${S.bag.tent}こ）</button>`:''}
+      <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（回復のどうぐは 上の「回復する」から 戦闘の外でも使えます）</p>${S.bag.tent>0?`<button class="btn" id="bTent">テントを使う（あと ${S.bag.tent}こ）</button>`:''}
       <h2>歩いた距離（GPSで実際に歩いた分）</h2>${walkTxt()}
       <p>ゲームの中で進んだ距離（デモ歩行もふくむ） ${km(S.dist)}　／　たおした数 ${S.kills}</p>`;
     pb.innerHTML=h;
     pb.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{S.pet=b.dataset.pet==='none'?null:b.dataset.pet;save();toast(S.pet?`${PETS[S.pet].name}を 連れていく`:'相棒は お留守番');openPanel('status')});
+    $('bHeal')?.addEventListener('click',()=>{healSel=null;openPanel('heal')});
     $('bTent')?.addEventListener('click',()=>{if(!(S.bag.tent>0))return;S.bag.tent--;
       for(const m of S.party){const st=statsOf(m);m.hp=Math.max(m.hp,Math.round(st.hp*.85));m.mp=Math.max(m.mp,Math.round(st.mp*.85))}
       save();hud();toast('テントで ひと休み。HPとMPが 85%まで もどった');openPanel('status')});
