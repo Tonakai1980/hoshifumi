@@ -3223,7 +3223,7 @@ function autoPlan(){
       const best=atk.sort((a,b)=>score(SKILLS[b],up,tgt,1)-score(SKILLS[a],up,tgt,1))[0];
       if(score(SKILLS[best],up,tgt,1)>1.25)return ['s:'+best,tgt];
     }
-    if(up.length>=2&&!up.some(f=>f.es.sleep)){const sl=my.find(id=>SKILLS[id].kind==='debuff'&&SKILLS[id].all&&can(id));if(sl&&Math.random()<.4)return ['s:'+sl]}
+    if(up.length>=2&&!up.some(f=>f.es.sleep)){const sl=my.find(id=>SKILLS[id].kind==='debuff'&&SKILLS[id].all&&can(id)&&up.some(f=>!f.es[SKILLS[id].st]));if(sl&&Math.random()<.4)return ['s:'+sl]}
   }
   return ['atk',tgt];
 }
@@ -3263,7 +3263,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 09:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 10:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
