@@ -1366,7 +1366,9 @@ function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify
 window.claude?.hot?.snapshot?.(()=>({S}));
 
 const mem=id=>S.party.find(m=>m.id===id);
-const party=()=>S.active.map(mem);
+// 12-25 NAKAI: 戦闘では 主人公をリーダーとして 左から2番目に（ほかの仲間の並びは そのまま）
+const party=()=>{const a=S.active.map(mem);const inB=!!document.getElementById('battle')?.classList.contains('on'); // 戦闘画面が出ている間だけ（B は戦闘のあとも残るので 見ない）
+  if(!inB||a.length<2)return a;const h=a.findIndex(m=>m.id==='hero');if(h<0||h===1)return a;const r=a.filter(m=>m.id!=='hero');r.splice(1,0,a[h]);return r};
 const nm=m=>MEMBERS[m.id].name;
 const lvOf=m=>m.jobs[m.job].lv;
 const need=l=>8*l*l+12;
@@ -1382,7 +1384,10 @@ function clampM(m){const st=statsOf(m);m.hp=m.hp==null?st.hp:Math.min(m.hp,st.hp
 const clamp=()=>S.party.forEach(clampM);
 clamp();
 const canEquip=(m,k)=>{const it=ITEMS[k];return it.slot!=='weapon'||JOBS[m.job].weapons.includes(it.wt)};
-const skillsOf=m=>[...new Set([...JOBS[m.job].skills.filter(s=>s[0]<=lvOf(m)).map(s=>s[1]),...S.learned])];
+/* 12-25 NAKAI: メインジョブとサブジョブ。サブは そのジョブで育てたレベルまでに おぼえた技・呪文を 全部使える（能力・武器・経験値はメインのまま） */
+const subSkills=m=>m.sub&&m.sub!==m.job&&JOBS[m.sub]?JOBS[m.sub].skills.filter(s=>s[0]<=m.jobs[m.sub].lv).map(s=>s[1]):[];
+const skillsOf=m=>[...new Set([...JOBS[m.job].skills.filter(s=>s[0]<=lvOf(m)).map(s=>s[1]),...subSkills(m),...S.learned])];
+const jobTxt=m=>JOBS[m.job].name+(m.sub&&m.sub!==m.job?'／'+JOBS[m.sub].name:'');
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const bonusTxt=b=>Object.entries(b).map(([k,v])=>`${SN[k]}${v>0?'+':''}${v}`).join(' ');
 const itemTxt=d=>d.slot==='treasure'?d.desc+'（使えない・売る専用）':bonusTxt(d.b)+(d.el?`　${EL[d.el]}属性の攻撃`:'')+(d.res?`　${d.res.map(x=>EL[x]).join('・')}に強い`:'')+(d.guard?`　${d.guard.map(x=>STN[x]).join('・')}を防ぐ`:'');
@@ -2582,7 +2587,7 @@ function comboBtn(id){const k=COMBOS[id],t=comboTeam(id,alive().filter(rdy),B.cu
 function cmds(v){
   const c=$('cmds');c.scrollTop=0;c.classList.toggle('two',v==='sk'||v==='it'||v==='tg');
   $('foes').classList.toggle('picking',v==='tg');
-  const m=B.cur,head=m?`<div class="cmdh">${nm(m)}（${JOBS[m.job].name}）は どうする？</div>`:'';
+  const m=B.cur,head=m?`<div class="cmdh">${nm(m)}（${jobTxt(m)}）は どうする？</div>`:'';
   if(v==='main')c.innerHTML=head+`<button class="cmd" data-a="atk">こうげき</button><button class="cmd" data-a="sk">とくぎ</button><button class="cmd" data-a="it">どうぐ</button><button class="cmd" data-a="def">ぼうぎょ</button><button class="cmd" data-a="run">にげる</button><button class="cmd" data-a="sw" ${benchUp().length?'':'disabled'}>交代</button>`;
   else if(v==='it'){const has=Object.keys(CONS).filter(k=>S.bag[k]>0&&!CONS[k].field);c.innerHTML=head+`<button class="cmd" data-a="back">もどる</button>`+has.map(k=>`<button class="cmd" data-a="i:${k}" ${CONS[k].revive&&!canRevive()?'disabled':''}>${CONS[k].name}<small>×${S.bag[k]}</small></button>`).join('')+(has.length?'':'<button class="cmd" disabled>なにもない</button>')}
   else if(v==='sk'){
@@ -3166,7 +3171,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 03:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 08:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3324,14 +3329,14 @@ function panel(){
   let h=chips();
   if(tab==='status'){
     const inP=S.active.includes(m.id);
-    h+=`<div class="card cur"><h3><span>${nm(m)}　${JOBS[m.job].name} Lv${p.lv}</span><span>${S.gold} G</span></h3>
+    h+=`<div class="card cur"><h3><span>${nm(m)}　${JOBS[m.job].name} Lv${p.lv}${m.sub&&m.sub!==m.job?`<small style="display:block;font-size:12px;opacity:.8">サブ：${JOBS[m.sub].name} Lv${m.jobs[m.sub].lv}</small>`:''}</span><span>${S.gold} G</span></h3>
       ${MEMBERS[m.id].talk?`<p>「${MEMBERS[m.id].talk}」</p>`:''}
       <p>次のレベルまで ${need(p.lv)-p.exp} EXP</p><div class="xp"><i style="width:${100*p.exp/need(p.lv)}%"></i></div>
       <div class="stats">${STAT.map(k=>`<div>${SN[k]}<b>${k==='hp'?m.hp+'/'+st.hp:k==='mp'?m.mp+'/'+st.mp:st[k]}</b></div>`).join('')}</div>
       <button class="btn" id="bHeal" style="margin:4px 0 8px">回復する（呪文・どうぐ）</button>
       ${m.id==='hero'?'<p>主人公は いつも パーティにいます。</p>':`<button class="btn" id="bJoin">${inP?'パーティから外す':'パーティに入れる'}</button>`}
       <p>パーティ ${S.active.length}/${PMAX}人：${party().map(nm).join('・')}</p></div>
-      <h2>おぼえた とくぎ</h2>${JOBS[m.job].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>p.lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join('')}${S.learned.map(id=>{const k=SKILLS[id];return `<div class="item"><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}　本で覚えた</small></span></div>`}).join('')}
+      <h2>おぼえた とくぎ（メイン：${JOBS[m.job].name}）</h2>${JOBS[m.job].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>p.lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join('')}${m.sub&&m.sub!==m.job?`<h2>サブジョブの とくぎ（${JOBS[m.sub].name} Lv${m.jobs[m.sub].lv}）</h2>`+JOBS[m.sub].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>m.jobs[m.sub].lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join(''):''}${S.learned.map(id=>{const k=SKILLS[id];return `<div class="item"><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}　本で覚えた</small></span></div>`}).join('')}
       <h2>合体技（条件のジョブの仲間が パーティにそろうと使える）</h2>${comboList()}
       <h2>相棒（1体だけ 連れていける。戦闘では 自分の判断で動く）</h2><div class="pets">${Object.entries(PETS).map(([id,k])=>`<button class="pet" data-pet="${id}" aria-pressed="${S.pet===id}"><svg viewBox="-2 -4 64 64">${petSvg(id)}</svg><span><b>${k.name}</b><small>${k.sp}・${k.role}</small></span></button>`).join('')}<button class="pet" data-pet="none" aria-pressed="${!petOn()}"><span><b>連れていかない</b></span></button></div>${petOn()?`<p><small>${PETS[S.pet].desc} HPが0になると 3ターン 休み、HP半分で もどる。戦闘のあとは 全回復。</small></p>`:''}
       <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（回復のどうぐは 上の「回復する」から 戦闘の外でも使えます）</p>${S.bag.tent>0?`<button class="btn" id="bTent">テントを使う（あと ${S.bag.tent}こ）</button>`:''}
@@ -3361,11 +3366,14 @@ function panel(){
       clamp();hud();panel();
     });
   }else{
-    h+=Object.entries(JOBS).map(([id,j])=>{const jp=m.jobs[id];return `<div class="card ${id===m.job?'cur':''}"><h3><span>${j.name}</span><span>Lv${jp.lv}</span></h3><p>${j.desc}</p><p>使える武器：${j.weapons.map(w=>WT[w]).join('・')}</p><p>とくぎ：${j.skills.map(([l,s])=>`${SKILLS[s].name}(Lv${l})`).join('、')}</p>${id===m.job?'<p>いまのジョブ</p>':`<button class="btn" data-j="${id}" style="margin-top:6px">${j.name}に転職する</button>`}</div>`}).join('')
-      +`<p style="opacity:.7;font-size:13px">${nm(m)}のジョブを変えます。レベルはジョブごとに別々に育ちます。</p>`;
+    h+=Object.entries(JOBS).map(([id,j])=>{const jp=m.jobs[id];return `<div class="card ${id===m.job?'cur':''}"><h3><span>${j.name}</span><span>Lv${jp.lv}</span></h3><p>${j.desc}</p><p>使える武器：${j.weapons.map(w=>WT[w]).join('・')}</p><p>とくぎ：${j.skills.map(([l,s])=>`${SKILLS[s].name}(Lv${l})`).join('、')}</p>${id===m.job?'<p><b>メインジョブ</b></p>':`${id===m.sub?'<p><b>サブジョブ</b>（いまのLvまでの技を使える）</p>':''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-j="${id}">${j.name}に転職する（メイン）</button>${id===m.sub?`<button class="btn" data-sub="">サブを外す</button>`:`<button class="btn" data-sub="${id}">サブにする</button>`}</div>`}</div>`}).join('')
+      +`<p style="opacity:.7;font-size:13px">メインジョブの能力・武器で戦い、経験値もメインに入ります。サブジョブは、そのジョブで育てたレベルまでに おぼえた技と呪文を いっしょに使えます。レベルはジョブごとに別々に育ちます。</p>`;
     pb.innerHTML=h;
+    pb.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{m.sub=b.dataset.sub||null;save();hud();toast(m.sub?`${nm(m)}の サブジョブを ${JOBS[m.sub].name}にした`:'サブジョブを 外した');panel()});
     pb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
-      m.job=b.dataset.j;
+      const old=m.job;m.job=b.dataset.j;
+      // サブに選んでいたジョブを メインにしたら 入れかえ。サブがなければ 前のジョブがサブになる
+      if(m.sub===m.job||!m.sub){m.sub=old;setTimeout(()=>toast(`${JOBS[old].name}は サブジョブに なった`),1800)}
       const w=itemAt(m.eq.weapon);if(w&&!canEquip(m,w.k)){m.eq.weapon=null;toast(`${ITEMS[w.k].name}を外した`)}
       // 使える武器を まだ1つも持っていなければ、そのジョブの はじめの武器を1つもらう（ジョブごとに1回）
       {const jp=m.jobs[m.job],sk=JOBSTART[m.job];if(!m.eq.weapon){const has=S.inv.filter(i=>!owner(i.u)&&canEquip(m,i.k)).sort((a,b)=>(ITEMS[b.k].b.atk||0)+(ITEMS[b.k].b.mag||0)-(ITEMS[a.k].b.atk||0)-(ITEMS[a.k].b.mag||0))[0];
