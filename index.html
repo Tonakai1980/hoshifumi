@@ -2486,7 +2486,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 17:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 18:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2516,7 +2516,7 @@ function settings(pb){
       <button class="btn" id="bUpd">セーブして 最新版に更新</button>
       <p><small>ホーム画面から開いたときも、ここで更新できます。データは消えません。</small></p></div>
     <div class="card"><h3><span>データの書き出し</span></h3>
-      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所は コードに入りません。</small></p>
+      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所（正確な位置）は コードに入りません。ただし、図鑑の「倒した場所」の名前（近くの駅や名所など）と日付は 入ります。人にコードを渡すときは ご注意ください。</small></p>
       <button class="btn" id="bExp">コードを作る</button><textarea id="expTxt" readonly rows="3" hidden></textarea><button class="btn" id="bCopy" hidden>コピーする</button></div>
     <div class="card"><h3><span>データの読み込み</span></h3>
       <p><small>読み込むと、いまのデータは 上書きされます。</small></p>
