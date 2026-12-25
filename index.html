@@ -328,8 +328,8 @@ const SN = {hp:'HP',mp:'MP',atk:'こうげき',def:'しゅび',mag:'まりょく
 const WT = {sword:'剣',staff:'杖',bow:'弓',mace:'鎚',fist:'拳',spear:'槍',knife:'短刀',harp:'竪琴'};
 const SLOT = {weapon:'武器',head:'頭',armor:'からだ',acc:'装飾品'};
 const EL = {fire:'火',ice:'氷',bolt:'雷',wind:'風',light:'光'};
-const STN = {poison:'どく',sleep:'ねむり',defdown:'しゅびダウン',atkup:'こうげきアップ',defup:'しゅびアップ'};
-const STS = {poison:'毒',sleep:'眠',defdown:'守↓',atkup:'攻↑',defup:'守↑'}; /* 味方の欄に2つ以上つくときの短い名前 */
+const STN = {poison:'どく',sleep:'ねむり',defdown:'しゅびダウン',atkup:'こうげきアップ',defup:'しゅびアップ',haste:'はやさアップ',slow:'おそい',stop:'時とめ'};
+const STS = {poison:'毒',sleep:'眠',defdown:'守↓',atkup:'攻↑',defup:'守↑',haste:'速↑'}; /* 味方の欄に2つ以上つくときの短い名前 */
 
 /* 技と呪文
    kind: phys=こうげき力で攻める技 / mag=まりょくで攻める呪文 / heal=回復 / buff=自分を強化 / debuff=敵を弱める
@@ -425,6 +425,22 @@ const SKILLS = {
   ikitsuke:{name:'気つけの香',mp:6,kind:'heal',pow:1.3,all:1,cure:1},
   shinyaku:{name:'秘伝の薬',mp:8,kind:'heal',pow:4.2,cure:1},
   fukkatsuyaku:{name:'よみがえり薬',mp:11,kind:'heal',pow:0,revive:.5},
+  // 12-25 基礎：時術師（行動ゲージを あやつる）
+  hayame:{name:'はやめの砂',mp:4,kind:'buff',st:'haste'},
+  osome:{name:'おそめの砂',mp:4,kind:'debuff',st:'slow',ch:.8,all:1},
+  tokitome:{name:'時とめ',mp:6,kind:'debuff',st:'stop',ch:.65},
+  sokuji:{name:'即時の針',mp:5,kind:'quick'},
+  jikuu:{name:'時空のゆがみ',mp:9,kind:'mag',pow:2.0,all:1},
+  ootokitome:{name:'大時とめ',mp:12,kind:'debuff',st:'stop',ch:.45,all:1},
+  // 12-25 上位：星詠み（回復がいちばん強い支え役）
+  hoshimamori:{name:'星の守り歌',mp:9,kind:'heal',pow:2.0,all:1,buff:'defup'},
+  hoshimeguri:{name:'星めぐり',mp:12,kind:'quick',all:1},
+  saisei:{name:'星の再生',mp:16,kind:'heal',pow:0,revive:.6,all:1},
+  tenmei:{name:'天命の光',mp:28,kind:'heal',pow:99,all:1,cure:1},
+  // 12-25 召喚士のサポート
+  sh_kame:{name:'よびだし・まもり亀',mp:5,kind:'buff',st:'defup'},
+  sh_usagi:{name:'よびだし・いやし兎',mp:6,kind:'heal',pow:1.3,all:1,sum:'rabbit'},
+  sh_fukuro:{name:'よびだし・ねむり梟',mp:7,kind:'debuff',st:'sleep',ch:.55,all:1,sum:'owl'},
   // 12-25 上位：聖騎士
   seiken_p:{name:'聖なる剣',mp:4,kind:'phys',pow:1.9,el:'light'},
   seiiki:{name:'聖域の盾',mp:6,kind:'buff',st:'defup'},
@@ -457,8 +473,8 @@ const COMBOS = {
 Object.assign(SKILLS,COMBOS);
 function skDesc(k){
   const e=k.el?EL[k.el]+'属性の':'';
-  const base={phys:e+'技',mag:e+'呪文',heal:k.revive?'たおれた仲間を生きかえらせる':k.pow>50?'HPをぜんかいふく':k.all?'みんなのHPをかいふく':'HPをかいふく',buff:'みんなに'+STN[k.st],debuff:'敵を'+STN[k.st]+'にする',combo:e+'合体技',cover:'しばらく 仲間への攻撃を 代わりに受ける（ダメージ半分）'}[k.kind];
-  return (k.song?'歌・':'')+(k.sum?'星の獣を呼ぶ・':'')+(k.jump?'高く跳んで上から・':'')+base+(k.crit?'・会心が出やすい':'')+(k.all&&k.kind!=='heal'&&k.kind!=='buff'?'・敵全体':'')+(k.rand?'・ランダムな敵に':'')+(k.hits?`・${k.hits}回`:'')+(k.st&&k.kind!=='buff'&&k.kind!=='debuff'?`・${STN[k.st]}`:'')+(k.cure?'・どくを治す':'');
+  const base={phys:e+'技',mag:e+'呪文',heal:k.revive?'たおれた仲間を生きかえらせる':k.pow>50?'HPをぜんかいふく':k.all?'みんなのHPをかいふく':'HPをかいふく',buff:'みんなに'+STN[k.st],heal2:'',debuff:'敵を'+STN[k.st]+'にする',combo:e+'合体技',quick:k.all?'仲間全員の 行動ゲージを すぐ満タンに':'仲間1人を すぐに 動けるようにする',cover:'しばらく 仲間への攻撃を 代わりに受ける（ダメージ半分）'}[k.kind];
+  return (k.revive&&k.all?'たおれた仲間 全員を生きかえらせる・':'')+(k.buff&&k.kind==='heal'?STN[k.buff]+'も・':'')+(k.song?'歌・':'')+(k.sum?'星の獣を呼ぶ・':'')+(k.jump?'高く跳んで上から・':'')+base+(k.crit?'・会心が出やすい':'')+(k.all&&k.kind!=='heal'&&k.kind!=='buff'?'・敵全体':'')+(k.rand?'・ランダムな敵に':'')+(k.hits?`・${k.hits}回`:'')+(k.st&&k.kind!=='buff'&&k.kind!=='debuff'?`・${STN[k.st]}`:'')+(k.cure?'・どくを治す':'');
 }
 
 const JOBS = {
@@ -490,20 +506,23 @@ const JOBS = {
   bard:{name:'吟遊詩人',cape:'#2f8a8a',desc:'歌で仲間全員を強くし、敵をねむらせる。',
     base:{hp:30,mp:22,atk:7,def:5,mag:9,spd:8},grow:{hp:5,mp:4,atk:1,def:1,mag:2,spd:2},
     weapons:['harp'],skills:[[1,'yuuki'],[2,'shirabe'],[4,'tate_uta'],[5,'komori'],[7,'midare'],[9,'hibiki'],[11,'daigassho']]},
-  summoner:{name:'召喚士',tier:'adv',from:['starcaster','mender','bard'],cape:'#5a2f7a',desc:'星の獣を呼び出して、敵全体を攻撃する。打たれ弱い。',
+  summoner:{name:'召喚士',tier:'adv',from:['starcaster','mender','bard'],cape:'#5a2f7a',desc:'星の獣を呼び出して 敵全体を攻撃し、守りや回復の獣で 仲間も助ける。打たれ弱い。',
     base:{hp:26,mp:26,atk:4,def:5,mag:12,spd:6},grow:{hp:4,mp:5,atk:1,def:1,mag:3,spd:1},
-    weapons:['staff'],skills:[[1,'sh_tori'],[3,'sh_ookami'],[5,'sh_ryu'],[7,'sh_shika'],[9,'sh_kujira'],[12,'sh_ou']]},
+    weapons:['staff'],skills:[[1,'sh_tori'],[2,'sh_kame'],[3,'sh_ookami'],[4,'sh_usagi'],[5,'sh_ryu'],[6,'sh_fukuro'],[7,'sh_shika'],[9,'sh_kujira'],[12,'sh_ou']]},
   // 12-25 NAKAI: 基礎ジョブを10に。魔法剣士・薬師を足す
   magicsword:{name:'魔法剣士',cape:'#7a1f3a',desc:'剣に火・氷・雷をのせて斬る。攻撃も呪文もそこそこ。',
     base:{hp:34,mp:18,atk:10,def:7,mag:8,spd:7},grow:{hp:6,mp:4,atk:2,def:2,mag:2,spd:1},
     weapons:['sword'],skills:[[1,'hiken'],[3,'hyouken'],[5,'raiken'],[7,'fuuken'],[9,'seikoken']]},
-  apothecary:{name:'薬師',cape:'#6b7a3a',desc:'薬を調合して仲間を治し、毒のこなで敵を弱らせる。',
-    base:{hp:32,mp:20,atk:7,def:6,mag:9,spd:7},grow:{hp:5,mp:4,atk:1,def:1,mag:2,spd:2},
-    weapons:['mace','knife'],skills:[[1,'kusuri'],[3,'dokumaki'],[5,'ikitsuke'],[7,'shinyaku'],[10,'fukkatsuyaku']]},
+  chrono:{name:'時術師',cape:'#2a6a7a',desc:'行動ゲージを あやつる。仲間を速く、敵を遅く、時を止める。回復はしない。',
+    base:{hp:30,mp:22,atk:6,def:6,mag:10,spd:9},grow:{hp:5,mp:4,atk:1,def:1,mag:2,spd:2},
+    weapons:['staff','knife'],skills:[[1,'hayame'],[3,'osome'],[5,'tokitome'],[7,'sokuji'],[9,'jikuu'],[11,'ootokitome']]},
   // 12-25 NAKAI: 上位ジョブ（from の基礎ジョブを ぜんぶマスターすると 転職できる）
   paladin:{name:'聖騎士',tier:'adv',from:['swordsman','knight','mender'],cape:'#f2efe6',desc:'光の剣で戦い、仲間をかばい、傷もいやす。守りの上位ジョブ。',
     base:{hp:52,mp:22,atk:14,def:13,mag:8,spd:5},grow:{hp:9,mp:4,atk:3,def:3,mag:2,spd:1},
     weapons:['sword','mace'],skills:[[1,'seiken_p'],[2,'iyashi'],[3,'kabau'],[5,'seiiki'],[7,'daiyashi'],[10,'shinpan']]},
+  seer:{name:'星詠み',tier:'adv',from:['mender','bard','chrono'],cape:'#e9e0ff',desc:'回復がいちばん強い支え役。みんなを治して守り、たおれた全員を起こし、ゲージも満たす。攻撃は弱い。',
+    base:{hp:36,mp:34,atk:5,def:8,mag:15,spd:8},grow:{hp:6,mp:6,atk:1,def:2,mag:3,spd:2},
+    weapons:['staff','harp'],skills:[[1,'iyashiame'],[2,'hoshiyu'],[3,'hoshimamori'],[5,'daiyashi'],[6,'hoshimeguri'],[8,'saisei'],[10,'michiru'],[12,'tenmei']]},
   dragoon:{name:'竜騎士',tier:'adv',from:['lancer','brawler'],cape:'#1f4a5a',desc:'竜の力で高く跳び、敵全体の上に落ちてくる。攻めの上位ジョブ。',
     base:{hp:44,mp:18,atk:16,def:9,mag:4,spd:9},grow:{hp:8,mp:3,atk:4,def:2,mag:0,spd:2},
     weapons:['spear'],skills:[[1,'tenkake'],[3,'ryuuga'],[5,'ryusei'],[7,'senryu'],[10,'ryujin']]}
@@ -513,7 +532,7 @@ const masterLv=j=>Math.max(...JOBS[j].skills.map(s=>s[0]));
 const mastered=(m,j)=>m.jobs[j]&&m.jobs[j].lv>=masterLv(j);
 const jobOpen=(m,j)=>!JOBS[j].tier||m.jobs[j]?.open||JOBS[j].from.every(f=>mastered(m,f));
 /* 転職したとき 使える武器を持っていなければ、そのジョブのはじめの武器を1つもらう */
-const JOBSTART={magicsword:'wood_sword',apothecary:'pray_mace',paladin:'wood_sword',dragoon:'wood_spear',swordsman:'wood_sword',starcaster:'oak_staff',mender:'pray_mace',ranger:'hunt_bow',brawler:'leather_fist',lancer:'wood_spear',shinobi:'kodachi',knight:'wood_sword',bard:'wood_harp',summoner:'oak_staff'};
+const JOBSTART={magicsword:'wood_sword',chrono:'oak_staff',seer:'oak_staff',paladin:'wood_sword',dragoon:'wood_spear',swordsman:'wood_sword',starcaster:'oak_staff',mender:'pray_mace',ranger:'hunt_bow',brawler:'leather_fist',lancer:'wood_spear',shinobi:'kodachi',knight:'wood_sword',bard:'wood_harp',summoner:'oak_staff'};
 
 /* 装備：段階ごとに強くなる。el=攻撃の属性 res=半減する属性 guard=防ぐ状態異常 */
 const ITEMS = {
@@ -877,7 +896,7 @@ const AU=(()=>{
 })();
 /* ===== 12-25 NAKAI要望：技を使う味方・相棒・モンスターの動き ===== */
 const AN={}; // だれが いつから どの動き（欄が作りなおされても 動きがとぎれないように）
-const JOBANIM={swordsman:'a-sw',starcaster:'a-mag',mender:'a-me',ranger:'a-ra',brawler:'a-sw',lancer:'a-sw',shinobi:'a-ra',knight:'a-sw',bard:'a-me',summoner:'a-mag',magicsword:'a-sw',apothecary:'a-me',paladin:'a-sw',dragoon:'a-sw'};
+const JOBANIM={swordsman:'a-sw',starcaster:'a-mag',mender:'a-me',ranger:'a-ra',brawler:'a-sw',lancer:'a-sw',shinobi:'a-ra',knight:'a-sw',bard:'a-me',summoner:'a-mag',magicsword:'a-sw',chrono:'a-mag',seer:'a-me',paladin:'a-sw',dragoon:'a-sw'};
 function actAnim(m,kind,el){
   const id=m==='pet'?'pet':m.id;
   const cls=kind==='hurt'?'a-hurt':kind==='mag'?'a-mag':kind==='heal'?'a-me':kind==='item'?'a-item':kind==='def'?'a-def':m==='pet'?'a-pet':(JOBANIM[m.job]||'a-sw');
@@ -1400,6 +1419,10 @@ function upgrade(){
     delete S.job;delete S.jobs;delete S.eq;delete S.hp;delete S.mp;
   }
   for(const m of S.party)for(const k in JOBS)m.jobs[k]??={lv:1,exp:0}; // 12-25 ジョブを10種に（1人旅のデータも 引きついだあとで足す）
+  // 12-25 NAKAI: 薬師は 時術師に入れかえ。薬師で育てたレベル・メイン・サブは 時術師へ
+  for(const m of S.party){const a=m.jobs.apothecary;if(a){if(a.lv>m.jobs.chrono.lv||a.exp&&a.lv===m.jobs.chrono.lv)m.jobs.chrono={...a};delete m.jobs.apothecary}
+    if(m.job==='apothecary'){m.job='chrono';const w=S.inv.find(i=>i.u===m.eq.weapon);if(w&&!['staff','knife'].includes(ITEMS[w.k].wt)){const u=S.nu++;S.inv.push({u,k:'oak_staff'});m.eq.weapon=u}m.jobs.chrono.gift=1}
+    if(m.sub==='apothecary')m.sub='chrono'}
   // 12-25 上位ジョブにする前に 忍び・召喚士で遊んでいたら、そのまま使える
   if(!S.advUp){for(const m of S.party)for(const k in JOBS)if(JOBS[k].tier&&(m.job===k||m.sub===k||m.jobs[k].lv>1||m.jobs[k].exp>0))m.jobs[k].open=1;S.advUp=1}
 }
@@ -1693,11 +1716,12 @@ const JOBLOOK={
   bard:{kind:'tunic',body:'#e0803a',trim:'#ffd34a',cape:'#2f8a8a',leg:'#6a3a2a',boot:'#8a5a2e',belt:'#7a3a1e'},
   summoner:{kind:'robe',body:'#5a2f7a',trim:'#7fe0d0',leg:'#3a1f5a',boot:'#3a1f5a',belt:'#7fe0d0'},
   magicsword:{kind:'tunic',body:'#3a2a4a',trim:'#ffd34a',cape:'#7a1f3a',leg:'#2a2030',boot:'#5a2a3a',belt:'#ffd34a'},
-  apothecary:{kind:'robe',body:'#8a9a5a',trim:'#5a3a22',leg:'#5a4a3a',boot:'#6b4a2e',belt:'#5a3a22',helm:'#c8b890',leaf:'#c0392b'},
+  chrono:{kind:'robe',body:'#2a6a7a',trim:'#d6dde3',leg:'#1f4a5a',boot:'#1f4a5a',belt:'#d6dde3',helm:'#1f5a6a',helm2:'#2a7a8a',star:'#d6f4ff'},
+  seer:{kind:'robe',body:'#f2eefa',trim:'#9a7ae0',leg:'#d8d0ea',boot:'#8a7ab0',belt:'#ffd34a',helm:'#e9e0ff',leaf:'#ffd34a'},
   paladin:{kind:'tunic',body:'#e8e8ee',trim:'#d9b84a',cape:'#f2efe6',leg:'#b8bcc8',boot:'#8a8e9a',belt:'#d9b84a',helm:'#f4f4f8',plume:'#3b5bdb'},
   dragoon:{kind:'tunic',body:'#2f5a6a',trim:'#e8e0c8',cape:'#1f4a5a',leg:'#1f3a44',boot:'#2a2a2a',belt:'#ff7a1a',helm:'#2f5a6a'}
 };
-const JOBALIAS={magicsword:'swordsman',apothecary:'mender',paladin:'knight',dragoon:'lancer'};
+const JOBALIAS={magicsword:'swordsman',chrono:'starcaster',seer:'mender',paladin:'knight',dragoon:'lancer'};
 const STAR=(x,y,r,c)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return `<path d="${d}z" fill="${c}" stroke="#2b2a1e" stroke-width="1.2"/>`};
 function heroInner(job,dir,fr,look=MEMBERS.hero){
   const VJ=job,J=JOBLOOK[job]||JOBLOOK.swordsman;job=JOBALIAS[job]||job; // 12-25 追加の4ジョブは 近いジョブの形を 色と飾りを変えて使う
@@ -1761,7 +1785,7 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   let hat='',hatB='';
   if(job==='swordsman'){hat=back?`<path d="M17 22 Q30 17 43 22" stroke="#d9b84a" stroke-width="3" fill="none"/>`:side?`<path d="M20 20 Q32 14 45 19" stroke="#d9b84a" stroke-width="3" fill="none"/><circle cx="44" cy="19" r="2.2" fill="#e0302e" ${OL}/>`:`<path d="M${hx-13} 20 Q${hx} 13 ${hx+13} 20" stroke="#d9b84a" stroke-width="3" fill="none"/><path d="M${hx} 12 L${hx+3} 16 L${hx} 20 L${hx-3} 16z" fill="#e0302e" ${OL}/>`}
   if(job==='starcaster'){const tx=side?-8:back?2:dir==='fdiag'?6:5;
-    hat=`<ellipse cx="${hx}" cy="16" rx="${side?17:19}" ry="4.5" fill="#2f4ab8" ${OL}/><path d="M${hx-11} 15 Q${hx-6} 6 ${hx+tx-2} -1 Q${hx+tx+6} 0 ${hx+tx+9} 5 Q${hx+tx+3} 3 ${hx+tx+1} 5 Q${hx+5} 10 ${hx+11} 15z" fill="#3b5bdb" ${OL}/><path d="M${hx-11} 14 Q${hx} 17 ${hx+11} 14" stroke="#ffd34a" stroke-width="2.2" fill="none"/>`+(back?'':STAR(hx+(side?3:0),9,4,'#ffe14a'))}
+    hat=`<ellipse cx="${hx}" cy="16" rx="${side?17:19}" ry="4.5" fill="${J.helm||'#2f4ab8'}" ${OL}/><path d="M${hx-11} 15 Q${hx-6} 6 ${hx+tx-2} -1 Q${hx+tx+6} 0 ${hx+tx+9} 5 Q${hx+tx+3} 3 ${hx+tx+1} 5 Q${hx+5} 10 ${hx+11} 15z" fill="${J.helm2||'#3b5bdb'}" ${OL}/><path d="M${hx-11} 14 Q${hx} 17 ${hx+11} 14" stroke="#ffd34a" stroke-width="2.2" fill="none"/>`+(back?'':STAR(hx+(side?3:0),9,4,J.star||'#ffe14a'))}
   if(job==='mender'){hatB=`<path d="M${hx-15} 34 Q${hx-17} 7 ${hx} 7 Q${hx+17} 7 ${hx+15} 34 L${hx+12} 44 L${hx-12} 44z" fill="${J.helm||'#f4efe2'}" ${OL}/>`;
     hat=back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="${J.helm||'#f4efe2'}" ${OL}/><path d="M${hx} 10 L${hx} 36" stroke="${J.leaf||'#3fa34d'}" stroke-width="2.4"/>`
       :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="${J.helm||'#f4efe2'}" ${OL}/><path d="M${hx-12} 19 Q${hx} 11 ${hx+12} 19" stroke="${J.leaf||'#3fa34d'}" stroke-width="2" fill="none"/><path d="M${hx+(side?6:0)} 9.5 q-3.5 3 0 6.5 q3.5 -3 0 -6.5z" fill="${J.leaf||'#3fa34d'}" stroke="#2b2a1e" stroke-width="1"/>`}
@@ -1784,7 +1808,8 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   if(VJ==='paladin')hat+=`<path d="M${hx-13} 18 Q${hx-26} 8 ${hx-24} -2 Q${hx-18} 8 ${hx-11} 12z M${hx+13} 18 Q${hx+26} 8 ${hx+24} -2 Q${hx+18} 8 ${hx+11} 12z" fill="#ffd34a" ${OL}/>`;
   if(VJ==='dragoon')hat+=`<path d="M${hx-10} 10 Q${hx-14} -6 ${hx-4} -10 Q${hx-8} 0 ${hx-5} 8z M${hx+10} 10 Q${hx+14} -6 ${hx+4} -10 Q${hx+8} 0 ${hx+5} 8z" fill="#e8e0c8" ${OL}/>`+(back?'':`<path d="M${hx-6} 18 L${hx} 24 L${hx+6} 18" stroke="#ff7a1a" stroke-width="2" fill="none"/>`);
   if(VJ==='magicsword'&&!back)deco+=`<circle cx="${c}" cy="47" r="3" fill="#ff7a8a" ${OL}/><path d="M${c-w+1} 58 L${c+w-1} 58" stroke="#ffd34a" stroke-width="1.6"/>`;
-  if(VJ==='apothecary')hat+=back?'':`<rect x="${side?36:c+w-2}" y="50" width="9" height="9" rx="2" fill="#a86a3a" ${OL}/><path d="M${side?38:c+w} 50 q2 -4 5 0" stroke="#2b2a1e" stroke-width="1.4" fill="none"/>`;
+  if(VJ==='chrono'&&!back)deco+=`<path d="M${c-4} 50 L${c+4} 50 L${c-4} 62 L${c+4} 62z" fill="#ffe9a8" stroke="#2b2a1e" stroke-width="1.2"/>`;
+  if(VJ==='seer')hat+=STAR(hx,back?6:5,5,'#ffd34a')+(back?'':`<circle cx="${hx-9}" cy="9" r="2" fill="#fff"/><circle cx="${hx+9}" cy="9" r="2" fill="#fff"/>`);
   // 武器と小物
   const wd={front:0,fdiag:1,side:-4,bdiag:-34,back:-36}[dir];
   const WP={
@@ -2584,13 +2609,15 @@ function pbar(){
 const gOf=x=>B.G.get(x)||0,setG=(x,v)=>B.G.set(x,v);
 const rdy=x=>x===B.cur||(x.hp>0&&gOf(x)>=50&&!ps(x).sleep); // 合体技に加われる（ゲージ半分から）
 const ATB_T=3000;
-function rateOf(x){const sp=x==='pet'?8+(B.pet?B.pet.pow/3:0):x.st?x.st.spd:bst(x).spd;return 22+Math.max(0,sp)*1.6}
+function rateOf(x){const sp=x==='pet'?8+(B.pet?B.pet.pow/3:0):x.st?x.st.spd:bst(x).spd;let r=22+Math.max(0,sp)*1.6;
+  if(x.st){if(x.es.stop)return 0;if(x.es.slow)r*=.5}else if(B.pb.haste)r*=1.5; // 12-25 時術師：はやさアップ・おそい・時とめ
+  return r}
 function atbInit(){B.G=new Map;B.clk=0;for(const m of party())setG(m,rnd(40,85));for(const f of B.foes)setG(f,rnd(5,55)*(f.boss?1.2:1));if(B.pet)setG('pet',rnd(30,70))}
 function atbBars(){if(!B||!B.G)return;const ch=$('bpl').children;party().forEach((m,i)=>{const e=ch[i]?.querySelector('.gb.at');if(e){const v=Math.min(100,gOf(m));e.firstChild.style.width=v+'%';e.classList.toggle('full',v>=100)}});
   const pe=document.querySelector('#petbox .gb.at');if(pe&&B.pet)pe.firstChild.style.width=Math.min(100,gOf('pet'))+'%'}
 function roundTick(){
   for(const k in B.pb)if(--B.pb[k]<=0){delete B.pb[k];blog(`${STN[k]}の効果が切れた。`)}
-  for(const f of B.foes)if(f.es.defdown&&--f.es.defdown<=0)delete f.es.defdown;
+  for(const f of B.foes)for(const k of ['defdown','slow','stop'])if(f.es[k]&&--f.es[k]<=0){delete f.es[k];if(k==='stop'&&f.hp>0)blog(`${f.name}の 時が うごきだした。`)}
   ebar();pbar();
 }
 let atbLast=0;
@@ -2778,7 +2805,7 @@ function fxPm(m,kind){AU.se(kind);const e=$('bpl').children[party().indexOf(m)];
 function applyE(f,st,ch){
   fxFoe(f,'status');
   if(f.m.rare||f.es[st]||Math.random()>ch*(f.boss?.5:1)){blog(`${f.name}には 効かなかった。`);return}
-  f.es[st]=st==='sleep'?rnd(2,3):st==='poison'?99:4;blog(`${f.name}は ${{sleep:'ねむってしまった！',poison:'どくに おかされた！',defdown:'しゅびが 下がった！'}[st]}`);ebar();
+  f.es[st]=st==='sleep'?rnd(2,3):st==='poison'?99:st==='stop'?2:4;if(st==='stop'||st==='slow')setG(f,Math.min(gOf(f),st==='stop'?0:gOf(f)*.5));blog(`${f.name}は ${{sleep:'ねむってしまった！',poison:'どくに おかされた！',defdown:'しゅびが 下がった！',slow:'うごきが おそくなった！',stop:'時が とまった！'}[st]}`);ebar();
 }
 // ねらう相手：全体ならみんな、乱れうちなら毎回ランダム、ほかはえらんだ1体（たおれていたら別の1体）
 const pickT=t=>t&&t.hp>0?t:foesUp()[0];
@@ -2843,13 +2870,15 @@ async function jumpPerform(m,o,K){const sl=ms=>new Promise(r=>setTimeout(r,ms)),
     await shoot(top,e,'phys',o.el,'spear',dn,1.6)}
   shake(1)}
 // 召喚士：星の獣が 敵の上に あらわれて かけぬける
-const SUMN={bird:'ほむら鳥',wolf:'こおり狼',dragon:'いかずち竜',deer:'はやて鹿',whale:'星くじら',king:'星獣王'};
+const SUMN={rabbit:'いやし兎',owl:'ねむり梟',bird:'ほむら鳥',wolf:'こおり狼',dragon:'いかずち竜',deer:'はやて鹿',whale:'星くじら',king:'星獣王'};
 function sumSvg(k,c){const g=`fill="${c[1]}" stroke="${c[0]}" stroke-width="3" stroke-linejoin="round"`,eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/><circle cx="${x}" cy="${y}" r="1.6" fill="${c[2]}"/>`;
   if(k==='bird')return `<path d="M100 70 Q60 20 10 30 Q50 40 70 64 Q40 60 20 76 Q60 74 84 80z M100 70 Q140 20 190 30 Q150 40 130 64 Q160 60 180 76 Q140 74 116 80z" ${g}/><ellipse cx="100" cy="74" rx="18" ry="12" ${g}/><path d="M92 84 Q100 112 86 118 Q102 110 108 86z" ${g}/><circle cx="100" cy="60" r="10" ${g}/><path d="M108 60 L120 63 L108 66z" fill="${c[0]}"/>${eye(103,58)}`;
   if(k==='wolf')return `<path d="M40 64 Q60 44 110 48 Q130 36 140 30 L146 42 Q160 46 166 58 Q150 62 142 60 Q138 80 128 96 L118 96 Q122 80 116 72 Q90 76 72 72 Q66 88 58 98 L48 98 Q54 84 52 72 Q30 74 20 56 Q34 62 40 64z" ${g}/><path d="M140 30 L138 18 L148 32z" ${g}/>${eye(148,44)}`;
   if(k==='dragon')return `<path d="M14 92 Q40 50 70 80 Q100 108 120 70 Q136 40 160 50 L184 44 L176 58 Q186 66 170 70 Q150 66 140 80 Q118 120 74 100 Q44 84 26 104z" ${g}/><path d="M160 50 L154 30 L166 46 M168 48 L174 28 L176 50" stroke="${c[0]}" stroke-width="4" fill="none"/>${eye(170,56)}`;
   if(k==='deer')return `<path d="M50 60 Q80 48 124 54 Q134 42 140 34 Q152 34 156 44 L148 48 Q140 62 134 66 Q132 82 130 100 L122 100 L120 74 Q92 78 70 74 L66 100 L58 100 L56 72 Q44 70 50 60z" ${g}/><path d="M142 34 L134 14 M138 24 L128 18 M148 34 L158 12 M154 22 L166 18" stroke="${c[0]}" stroke-width="4" stroke-linecap="round" fill="none"/>${eye(148,42)}`;
   if(k==='whale')return `<path d="M16 64 Q20 30 90 30 Q160 30 170 62 Q178 54 194 40 Q190 62 196 82 Q178 74 168 72 Q150 100 90 100 Q24 100 16 64z" ${g}/><path d="M40 78 Q90 92 150 78" stroke="${c[0]}" stroke-width="3" fill="none"/><path d="M80 30 Q76 10 66 4 M88 30 Q92 8 104 2" stroke="${c[0]}" stroke-width="3" fill="none"/>${eye(46,60)}${[0,1,2,3,4].map(i=>STAR(70+i*22,52+(i%2)*10,5,'#fff')).join('')}`;
+  if(k==='rabbit')return `<ellipse cx="100" cy="76" rx="36" ry="28" ${g}/><circle cx="100" cy="46" r="20" ${g}/><path d="M88 32 Q80 0 90 -6 Q98 8 96 30z M112 32 Q120 0 110 -6 Q102 8 104 30z" ${g}/>${eye(92,44)}${eye(108,44)}<path d="M96 54 Q100 58 104 54" stroke="${c[2]}" stroke-width="2" fill="none"/>`;
+  if(k==='owl')return `<path d="M40 60 Q60 30 100 34 Q140 30 160 60 Q130 54 120 70 Q100 110 80 70 Q70 54 40 60z" ${g}/><ellipse cx="100" cy="62" rx="26" ry="30" ${g}/><circle cx="90" cy="54" r="8" fill="#fff"/><circle cx="110" cy="54" r="8" fill="#fff"/><circle cx="90" cy="54" r="3" fill="${c[2]}"/><circle cx="110" cy="54" r="3" fill="${c[2]}"/><path d="M96 64 L100 70 L104 64z" fill="#ffd34a"/>`;
   return `${[...Array(12)].map((_,i)=>`<path d="M100 60 L${(100+Math.cos(i/12*6.283)*58).toFixed(0)} ${(60+Math.sin(i/12*6.283)*50).toFixed(0)}" stroke="${c[1]}" stroke-width="10" stroke-linecap="round" opacity=".8"/>`).join('')}<circle cx="100" cy="62" r="34" ${g}/><path d="M76 34 L84 14 L92 30 L100 8 L108 30 L116 14 L124 34z" fill="#ffd34a" stroke="#2b2a1e" stroke-width="2"/>${eye(88,58)}${eye(112,58)}<path d="M90 76 Q100 84 110 76" stroke="${c[2]}" stroke-width="3" fill="none"/>${STAR(100,26,5,'#fff')}`}
 async function summon(k,el,K){const f=$('foes');if(!f)return null;const r=f.getBoundingClientRect(),c=ELC(el),ms=Math.round(1000*K);
   const w=Math.min(r.width*.8,300),h=w*.6,box={left:r.left+(r.width-w)/2,top:Math.max(4,r.top-h*.35),width:w,height:h};
@@ -2880,13 +2909,17 @@ function skName(t){const e=$('skname');if(!e)return;e.textContent=t;e.classList.
 async function useSkill(m,id,t){
   skName(SKILLS[id].name);
   {const k=SKILLS[id];actAnim(m,k.kind==='mag'||k.kind==='debuff'?'mag':k.kind==='heal'||k.kind==='buff'||k.revive?'heal':'atk',k.el);
-   await perform(m,{song:k.song,sum:k.sum,jump:k.jump,kind:k.revive||k.kind==='heal'?'heal':k.kind==='buff'||k.kind==='cover'?'buff':k.kind==='mag'?'mag':k.kind==='debuff'?'debuff':'phys',el:k.el||(k.kind==='mag'?null:gear(m).el),w:wtOf(m),tg:k.revive||k.kind==='buff'?[]:k.kind==='heal'?(k.all?alive():[weakest()]):k.rand?[foesUp()[0]]:targets(k,t)})}
+   await perform(m,{song:k.song,sum:k.sum,jump:k.jump,kind:k.revive||k.kind==='heal'?'heal':k.kind==='buff'||k.kind==='cover'||k.kind==='quick'?'buff':k.kind==='mag'?'mag':k.kind==='debuff'?'debuff':'phys',el:k.el||(k.kind==='mag'?null:gear(m).el),w:wtOf(m),tg:k.revive||k.kind==='buff'?[]:k.kind==='heal'?(k.all?alive():[weakest()]):k.rand?[foesUp()[0]]:targets(k,t)})}
   B.fx={kind:SKILLS[id].kind==='mag'?'mag':'phys',el:SKILLS[id].el||(SKILLS[id].kind==='mag'?null:gear(m).el),w:wtOf(m)};
   const k=SKILLS[id],st=bst(m),g=gear(m),n=k.hits||1;m.mp-=k.mp;
-  if(k.revive){blog(`${nm(m)}は ${k.name}を となえた！`);revive(k.revive);return}
+  if(k.revive){blog(`${nm(m)}は ${k.name}を となえた！`);if(k.all){let n=0;while(party().some(x=>x.hp<=0)&&n++<4)revive(k.revive)}else revive(k.revive);return}
+  if(k.kind==='quick'){const ts=k.all?alive().filter(x=>x!==m):[alive().filter(x=>x!==m).sort((a,b)=>gOf(a)-gOf(b))[0]].filter(Boolean);
+    blog(`${nm(m)}の ${k.name}！`);if(!ts.length){blog('しかし 何も おこらなかった。');return}
+    for(const x of ts){setG(x,100);setTimeout(()=>fxPm(x,'buff'),30)}blog(`${ts.map(nm).join('と')}の 行動ゲージが 満タンに なった！`);atbBars();return}
   if(k.kind==='heal'){
     blog(`${nm(m)}の ${k.name}！`);const amt=()=>k.pow>50?9999:Math.round(st.mag*k.pow+rnd(0,4));
-    if(k.all)alive().forEach(x=>heal(x,amt(),k.cure));else heal(weakest(),amt(),k.cure);return;
+    if(k.all)alive().forEach(x=>heal(x,amt(),k.cure));else heal(weakest(),amt(),k.cure);
+    if(k.buff){B.pb[k.buff]=4;blog(`みんなの ${STN[k.buff]}！`);pbar()}return;
   }
   if(k.kind==='cover'){B.cover={id:m.id,n:3};setTimeout(()=>fxPm(m,'buff'),30);blog(`${nm(m)}は 盾をかまえて 仲間の前に立った！ しばらく 仲間を かばう。`);pbar();return}
   if(k.kind==='buff'){setTimeout(()=>alive().forEach(x=>fxPm(x,'buff')),30);B.pb[k.st]=4;blog(`${nm(m)}の ${k.name}！ みんなの ${STN[k.st]}！`);return}
@@ -3173,6 +3206,9 @@ function autoPlan(){
   // 2.5) 12-25 重騎士は 弱った仲間がいたら かばう。歌や強化は 強い相手のとき まだ効いていなければ
   {const cv=my.find(id=>SKILLS[id].kind==='cover'&&can(id));if(cv&&!B.cover&&ratio(m)>.5&&alive().some(x=>x!==m&&ratio(x)<.5))return ['s:'+cv]}
   if(strong&&m.mp>statsOf(m).mp*.3){const bf=my.find(id=>SKILLS[id].kind==='buff'&&!B.pb[SKILLS[id].st]&&can(id));if(bf&&Math.random()<.45)return ['s:'+bf]}
+  // 12-25 時術師・星詠み：強い相手のとき、ボスの時を止める／仲間のゲージを満たす
+  if(strong){const boss=up.find(f=>f.boss&&!f.es.stop);const tt=my.find(id=>SKILLS[id].st==='stop'&&!SKILLS[id].all&&can(id));if(boss&&tt&&Math.random()<.35)return ['s:'+tt,boss];
+    const q=my.find(id=>SKILLS[id].kind==='quick'&&can(id));if(q&&alive().filter(x=>x!==m&&gOf(x)<40).length>=(SKILLS[q].all?2:1)&&Math.random()<.3)return ['s:'+q]}
   // 3) 合体技（強敵や群れのときだけ）
   if(strong){
     const pool=alive().filter(rdy);
@@ -3227,7 +3263,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 09:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 09:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
