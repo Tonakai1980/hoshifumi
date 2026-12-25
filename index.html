@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bpl .gb.at{height:4px;margin-top:3px;border-color:#5a5a2a}#bpl .gb.at i{background:#e8d84a;transition:none}#bpl .gb.at.full i{background:#fff27a;box-shadow:0 0 6px #fff27a}
 #petbox .gb.at{height:3px;margin-top:2px}#petbox .gb.at i{background:#e8d84a}
 /* 12-25 NAKAI要望：相棒は味方の列の右はし（画面の下）に。絵と名前・HP・ゲージの欄を味方と同じ形で */
-#battle{--pw:64px;--pwho:60px;--pch:84px}#battle.haspet #bpl{margin-right:calc(var(--pw) + 10px)}
+#battle{--pw:64px;--pwho:60px;--pch:84px;--fb:132px;--szc:2}#battle .foe.boss{--szc:1.3}#battle.haspet #bpl{margin-right:calc(var(--pw) + 10px)}
 #battle #petbox{left:auto;right:6px;top:auto;bottom:4px;width:var(--pw);flex-direction:column;align-items:stretch;gap:0;background:none;border:none;border-radius:0;padding:0;z-index:4}
 #battle #petbox svg{width:100%;height:var(--pwho);filter:drop-shadow(0 4px 0 rgba(0,0,0,.3))}
 #battle #petbox>div{flex:none;background:rgba(7,31,30,.82);border:2px solid #8fd0a0;border-radius:6px;padding:2px 4px 4px;height:var(--pch);overflow:hidden;font-size:11px;line-height:1.25}
@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage.shake{animation:shake .3s}
 @keyframes shake{30%{transform:translate(5px,3px)}70%{transform:translate(-5px,-2px)}}
 .box{margin:8px;background:#071f1e;border:3px solid var(--paper);border-radius:6px;padding:10px 12px}
-#blog{height:146px;flex:none;overflow:hidden;font-size:16px;line-height:24px;display:flex;flex-direction:column;justify-content:flex-end}#blog div{flex:none;overflow-wrap:anywhere}.tapback{grid-column:1/-1;align-self:center;text-align:center;font-size:20px;line-height:1.5;color:#ffd36b;padding:24px 0;animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}#blog{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+#blog{height:168px;flex:none;overflow:hidden;font-size:16px;line-height:24px;display:flex;flex-direction:column;justify-content:flex-end}#blog div{flex:none;overflow-wrap:anywhere}.tapback{grid-column:1/-1;align-self:center;text-align:center;font-size:20px;line-height:1.5;color:#ffd36b;padding:24px 0;animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}#blog{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
 #blog div{animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 #cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -164,13 +164,13 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
   #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:80px}#bpl .gl{font-size:10px}
   #battle{--pw:50px;--pwho:44px;--pch:78px}#battle #petbox b{font-size:10px!important;letter-spacing:-.5px}#battle #petbox>div{padding:2px 2px 4px}#battle #petbox .pl{justify-content:flex-end}#battle #petbox .pl span:first-child{display:none}#battle .stage{padding-bottom:136px}#bpl .who,#bpl .who svg{height:44px}#bpl .who svg{width:33px}#bpl .card{height:78px;padding:2px 4px 3px}#battle #bpl .pm:nth-child(2){transform:translateY(-8px)}
-  #blog{font-size:14px;line-height:21px;height:116px}.box{margin:6px 4px;padding:8px}
+  #blog{font-size:14px;line-height:21px;height:147px}.box{margin:6px 4px;padding:8px}
   #cmds{height:min(30vh,170px);gap:6px;padding:0 4px 6px}.cmd{font-size:15px;min-height:44px;padding:4px 8px}
 }
 /* 低い画面（iPhoneのSafariのバーなど）：敵が60px以上見えて、味方と重ならないように */
-@media (max-height:720px){#battle{--fb:122px}#battle .foe.boss{--szc:1.2}#blog{height:100px;font-size:14px;line-height:20px}#cmds{height:128px;gap:6px}.cmd{min-height:40px;font-size:15px;padding:3px 8px}.cmdh{font-size:12px;padding-top:0}
+@media (max-height:720px){#battle{--fb:122px}#battle .foe.boss{--szc:1.2}#blog{height:140px;font-size:14px;line-height:20px}#cmds{height:128px;gap:6px}.cmd{min-height:40px;font-size:15px;padding:3px 8px}.cmdh{font-size:12px;padding-top:0}
   #battle .stage{padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:130px}#bpl .who,#bpl .who svg{height:38px}#bpl .who svg{width:29px}#bpl .card{height:82px}#battle{--pwho:38px;--pch:82px}#battle #bpl .pm:nth-child(2){transform:translateY(-6px)}#skname{top:calc(env(safe-area-inset-top) + 42px)}}
-@media (max-height:600px){#battle{--fb:104px}#blog{height:80px;font-size:13px;line-height:19px}#cmds{height:112px}.cmd{min-height:36px;font-size:14px}.box{margin:4px;padding:6px 8px}
+@media (max-height:600px){#battle{--fb:96px}#battle .foe.boss{--szc:1.15}#blog{height:95px;font-size:13px;line-height:19px}#cmds{height:112px}.cmd{min-height:36px;font-size:14px}.box{margin:4px;padding:6px 8px}
   #battle .stage{padding-bottom:110px}#bpl .who,#bpl .who svg{height:32px}#bpl .who svg{width:24px}#bpl .card{height:70px;font-size:10px}#battle{--pwho:32px;--pch:70px}#bpl b{font-size:12px}#bpl .gl{font-size:9px;margin-top:1px}#bpl .gb{height:5px}}
 </style>
 </head>
@@ -510,7 +510,8 @@ const PETS={
   capy:{name:'ユズ',sp:'カピバラ',role:'みんなを かいふく',desc:'のんびり屋のカピバラ。ぽかぽかの湯気で みんなを 少しずつ いやし、どくも なおす。'},
   marmot:{name:'ピーク',sp:'マーモット',role:'じゃま',desc:'立ちあがって 見張るマーモット。大声で 敵の しゅびを下げ、石を 投げる。'}
 };
-function petSvg(id){
+function petSvg(id,dir='front'){
+  if(dir!=='front')return petView(id,dir);
   const O='stroke="#2b2a1e" stroke-width="2.5" stroke-linejoin="round"';
   const eyes=(a,b,y,c='#222',r=2.4)=>`<circle cx="${a}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${b}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${a+.8}" cy="${y-.8}" r=".8" fill="#fff"/><circle cx="${b+.8}" cy="${y-.8}" r=".8" fill="#fff"/>`;
   const blush=(a,b,y)=>`<ellipse cx="${a}" cy="${y}" rx="2.2" ry="1.3" fill="#ff8a9a" opacity=".6"/><ellipse cx="${b}" cy="${y}" rx="2.2" ry="1.3" fill="#ff8a9a" opacity=".6"/>`;
@@ -523,6 +524,100 @@ function petSvg(id){
   case 'capy':return `<g ${O}><path d="M6 52 Q4 34 18 30 L46 28 Q56 30 56 42 Q56 54 46 55 L12 55 Q6 55 6 52z" fill="#9a6a44"/><rect x="12" y="20" width="26" height="22" rx="10" fill="#a87650"/><rect x="4" y="27" width="16" height="15" rx="7" fill="#8a5c3a"/><circle cx="33" cy="20" r="3.5" fill="#8a5c3a"/><circle cx="31" cy="12" r="6" fill="#ffd23a"/><path d="M31 6 q2 -4 5 -3 q-1 3 -5 3z" fill="#5aa83a"/><rect x="14" y="52" width="6" height="5" rx="2" fill="#6a4a30"/><rect x="40" y="52" width="6" height="5" rx="2" fill="#6a4a30"/></g><path d="M18 28 Q22 26 26 28" stroke="#2b2a1e" stroke-width="2" fill="none"/><ellipse cx="8" cy="32" rx="1.6" ry="1.2" fill="#3a2a1e"/><path d="M8 38 Q12 39 15 37" stroke="#2b2a1e" stroke-width="1.2" fill="none"/><ellipse cx="20" cy="34" rx="2.4" ry="1.3" fill="#ff8a9a" opacity=".5"/>`;
   case 'marmot':return `<g ${O}><path d="M40 52 Q54 52 52 40 Q48 46 42 46z" fill="#7a5a3e"/><path d="M16 56 Q12 36 18 24 Q30 14 42 24 Q48 36 44 56z" fill="#a88462"/><ellipse cx="30" cy="44" rx="9" ry="11" fill="#d8c0a0"/><circle cx="30" cy="20" r="12" fill="#a88462"/><circle cx="20" cy="11" r="3.5" fill="#7a5a3e"/><circle cx="40" cy="11" r="3.5" fill="#7a5a3e"/><ellipse cx="30" cy="26" rx="6" ry="4.5" fill="#d8c0a0"/><ellipse cx="26" cy="35" rx="3.5" ry="2.6" fill="#7a5a3e"/><ellipse cx="34" cy="35" rx="3.5" ry="2.6" fill="#7a5a3e"/><ellipse cx="22" cy="57" rx="4" ry="2" fill="#7a5a3e"/><ellipse cx="38" cy="57" rx="4" ry="2" fill="#7a5a3e"/></g>${eyes(25,35,19,'#222',2.1)}<ellipse cx="30" cy="24" rx="2" ry="1.4" fill="#3a2a1e"/><path d="M28 28 L28 30.5 L32 30.5 L32 28" fill="#fff" stroke="#2b2a1e" stroke-width="1"/>`;
   }return '';
+}
+/* 12-25 NAKAI要望：相棒の 斜め前・横・斜め後ろ・後ろの絵（横と斜めは右向き。左向きは反転） */
+const PLOOK={
+  dog:{t:'quad',body:'#e8c48a',head:'#f2d6a6',belly:'#fff6e6',ear:'flop',earC:'#a86a3a',tail:'curl',tailC:'#e8c48a',collar:'#e0302e',muz:'#fff6e6'},
+  cat:{t:'quad',body:'#f4efe6',head:'#f4efe6',ear:'point',earC:'#f4efe6',earIn:'#ff9aaa',tail:'long',tailC:'#3a3a44',pat:['#e0902e','#3a3a44'],eye:'#3a8a3a',whisk:1},
+  rabbit:{t:'quad',body:'#f4f0ea',head:'#f4f0ea',ear:'long',earC:'#f4f0ea',earIn:'#f4a8b8',tail:'puff',tailC:'#fff',bow:'#ffd34a',eye:'#c0304a',blush:1,short:1},
+  guinea:{t:'low',body:'#fbf6ee',head:'#fbf6ee',ear:'tiny',earC:'#c8823a',pat:['#c8823a','#3a2a22'],blush:1},
+  hamster:{t:'round',body:'#f0a848',head:'#f0a848',belly:'#fff6e6',ear:'round',earC:'#f0a848',earIn:'#f4a8b8',tail:'nub',tailC:'#f0a848'},
+  capy:{t:'low',body:'#9a6a44',head:'#a87650',ear:'tiny',earC:'#8a5c3a',box:1,yuzu:1,sleepy:1,muz:'#8a5c3a'},
+  marmot:{t:'up',body:'#a88462',head:'#a88462',belly:'#d8c0a0',ear:'round',earC:'#7a5a3e',tail:'short',tailC:'#7a5a3e',muz:'#d8c0a0'}
+};
+function petView(id,dir){
+  const L=PLOOK[id];if(!L)return '';
+  const O='stroke="#2b2a1e" stroke-width="2.5" stroke-linejoin="round"';
+  const dk=(c,f=.78)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+  const back=dir==='back',bd=dir==='bdiag',fd=dir==='fdiag',sd=dir==='side',face=fd||sd;
+  // 体と頭の位置（向きと体形で決める）
+  let b,h,legs=[],ta;
+  const T=L.t;
+  if(T==='quad'){const sh=L.short?2:0;
+    if(sd){b={x:27,y:43+sh/2,rx:15,ry:9};h={x:44,y:27+sh,r:12};legs=[[16,1],[30,1],[20,0],[35,0]]}
+    else if(fd){b={x:25,y:44,rx:13,ry:9.5};h={x:35,y:27,r:13.5};legs=[[16,1],[27,1],[21,0],[33,0]]}
+    else if(bd){b={x:27,y:44,rx:13,ry:9.5};h={x:36,y:26,r:12.5};legs=[[34,1],[20,1],[38,0],[24,0]]}
+    else {b={x:30,y:45,rx:12,ry:10};h={x:30,y:26,r:13};legs=[[23,0],[37,0]]}
+    for(const l of legs)l[2]=sh}
+  else if(T==='low'){
+    if(sd){b={x:27,y:44,rx:22,ry:12};h={x:46,y:37,r:11}}
+    else if(fd){b={x:24,y:44,rx:18,ry:12};h={x:37,y:38,r:12}}
+    else if(bd){b={x:28,y:44,rx:18,ry:12};h={x:38,y:33,r:10}}
+    else {b={x:30,y:43,rx:17,ry:13};h={x:30,y:31,r:10}}
+    legs=sd?[[12,1],[34,1],[16,0],[38,0]]:fd?[[10,1],[30,1],[15,0],[36,0]]:bd?[[34,1],[14,1],[38,0],[19,0]]:[[20,0],[40,0]];for(const l of legs)l[2]=6}
+  else if(T==='round'){
+    b={x:30,y:39,rx:sd?17:17,ry:16};h={x:sd?36:fd?33:back?30:27,y:31,r:13,merge:1};legs=[]}
+  else { // 立っている（マーモット）
+    if(sd){b={x:27,y:42,rx:11,ry:15};h={x:32,y:20,r:11}}
+    else if(fd){b={x:28,y:42,rx:12,ry:15};h={x:31,y:20,r:12}}
+    else if(bd){b={x:30,y:42,rx:12,ry:15};h={x:32,y:20,r:12}}
+    else {b={x:30,y:42,rx:13,ry:15};h={x:30,y:20,r:12}}
+  }
+  const leg=([x,far,s])=>`<rect x="${x-3}" y="${50+s}" width="6" height="${8-s}" rx="2" fill="${far?dk(L.body):L.body}"/>`;
+  const farL=legs.filter(l=>l[1]).map(leg).join(''),nearL=legs.filter(l=>!l[1]).map(leg).join('');
+  // しっぽ
+  const tailAt=sd?{x:b.x-b.rx+2,y:b.y-2}:fd?{x:b.x-b.rx+3,y:b.y-3}:bd?{x:b.x-b.rx*.55,y:b.y+1}:{x:b.x,y:b.y+b.ry*.35};
+  let tail='';const {x:tx,y:ty}=tailAt,tc=L.tailC;
+  if(L.tail==='curl')tail=`<path d="M${tx} ${ty} Q${tx-10} ${ty-4} ${tx-7} ${ty-14}" fill="none" stroke="#2b2a1e" stroke-width="6" stroke-linecap="round"/><path d="M${tx} ${ty} Q${tx-10} ${ty-4} ${tx-7} ${ty-14}" fill="none" stroke="${tc}" stroke-width="3" stroke-linecap="round"/>`;
+  else if(L.tail==='long')tail=`<path d="M${tx} ${ty} Q${tx-14} ${ty+2} ${tx-10} ${ty-16} Q${tx-8} ${ty-22} ${tx-4} ${ty-20}" fill="none" stroke="#2b2a1e" stroke-width="6.5" stroke-linecap="round"/><path d="M${tx} ${ty} Q${tx-14} ${ty+2} ${tx-10} ${ty-16} Q${tx-8} ${ty-22} ${tx-4} ${ty-20}" fill="none" stroke="${tc}" stroke-width="3.5" stroke-linecap="round"/>`;
+  else if(L.tail==='puff')tail=`<circle cx="${tx}" cy="${ty}" r="${back||bd?5:4}" fill="${tc}" ${O}/>`;
+  else if(L.tail==='nub')tail=back||bd?`<circle cx="${tx}" cy="${ty+4}" r="2.5" fill="${tc}" ${O}/>`:'';
+  else if(L.tail==='short')tail=`<ellipse cx="${back?tx:tx-3}" cy="${back?55:53}" rx="${back?6:7}" ry="${back?5:4}" fill="${tc}" ${O}/>`;
+  const tailFront=back||bd;
+  // 耳
+  const er=h.r,ex=back?[-.62,.62]:fd?[-.5,.6]:bd?[-.6,.5]:sd?[-.35,-.05]:[-.62,.62];
+  const ears=ex.map((k,i)=>{const x=h.x+k*er,y=h.y-er*.78,far=sd&&i===1,c=far?dk(L.earC):L.earC,inn=!(back||bd)&&L.earIn;
+    if(L.ear==='flop'){const s=k<0?-1:1;return sd&&i===1?'':`<path d="M${x-2*s} ${y+1} Q${x+5*s} ${y+2} ${x+4*s} ${y+16} Q${x-3*s} ${y+14} ${x-4*s} ${y+4}z" fill="${c}" ${O}/>`}
+    if(L.ear==='point')return `<path d="M${x-5} ${y+5} L${x+(k<0?-1:1)} ${y-11} L${x+6} ${y+4}z" fill="${c}" ${O}/>`+(inn?`<path d="M${x-2} ${y+2} L${x} ${y-6} L${x+3} ${y+2}z" fill="${L.earIn}"/>`:'');
+    if(L.ear==='long')return `<path d="M${x-4} ${y+6} Q${x-6} ${y-16} ${x} ${y-19} Q${x+6} ${y-16} ${x+4} ${y+6}z" fill="${c}" ${O}/>`+(inn?`<path d="M${x} ${y+2} L${x} ${y-14}" stroke="${L.earIn}" stroke-width="3" stroke-linecap="round"/>`:'');
+    if(L.ear==='round')return `<circle cx="${x}" cy="${y+2}" r="4.5" fill="${c}" ${O}/>`+(inn?`<circle cx="${x}" cy="${y+2}" r="2" fill="${L.earIn}"/>`:'');
+    return `<circle cx="${x}" cy="${y+3}" r="3.2" fill="${c}" ${O}/>`}).join('');
+  // 頭
+  const headSh=L.box?(sd?`<rect x="${h.x-10}" y="${h.y-10}" width="22" height="17" rx="7" fill="${L.head}"/><rect x="${h.x+4}" y="${h.y-4}" width="11" height="12" rx="5" fill="${L.muz}"/>`:
+      fd?`<rect x="${h.x-11}" y="${h.y-11}" width="22" height="19" rx="8" fill="${L.head}"/><rect x="${h.x-2}" y="${h.y-3}" width="14" height="12" rx="6" fill="${L.muz}"/>`:
+      `<rect x="${h.x-10}" y="${h.y-10}" width="20" height="18" rx="8" fill="${L.head}"/>`)
+    :`<circle cx="${h.x}" cy="${h.y}" r="${h.r}" fill="${L.head}"/>`;
+  // 顔
+  let fc='';
+  if(face){const e1=sd?[h.x+h.r*.42]:[h.x-h.r*.08,h.x+h.r*.5],ey=h.y-1,col=L.eye||'#222';
+    fc+=e1.map(x=>L.sleepy?`<path d="M${x-2.5} ${ey} Q${x} ${ey-2} ${x+2.5} ${ey}" stroke="#2b2a1e" stroke-width="2" fill="none"/>`:`<ellipse cx="${x}" cy="${ey}" rx="2.3" ry="${L.whisk?2.9:2.4}" fill="${col}"/><circle cx="${x+.8}" cy="${ey-.9}" r=".8" fill="#fff"/>`).join('');
+    const nx=sd?h.x+h.r*(L.box?1.35:.95):h.x+h.r*.42,ny=h.y+(L.box?2:4);
+    if(L.muz&&!L.box&&T!=='up')fc=`<ellipse cx="${sd?h.x+h.r*.72:h.x+h.r*.3}" cy="${h.y+5}" rx="${sd?5:6.5}" ry="4.5" fill="${L.muz}" stroke="#2b2a1e" stroke-width="1.5"/>`+fc;
+    if(T==='up')fc=`<ellipse cx="${sd?h.x+h.r*.6:h.x+h.r*.25}" cy="${h.y+6}" rx="5.5" ry="4" fill="${L.muz}" stroke="#2b2a1e" stroke-width="1.5"/>`+fc;
+    fc+=`<ellipse cx="${nx}" cy="${ny}" rx="${L.box?1.6:2}" ry="1.5" fill="${L.box?'#3a2a1e':T==='round'||id==='guinea'?'#e07a7a':'#222'}"/>`;
+    if(L.whisk)fc+=`<path d="M${nx-1} ${ny+1} L${nx+8} ${ny-1} M${nx-1} ${ny+2} L${nx+8} ${ny+3}" stroke="#2b2a1e" stroke-width="1"/>`;
+    if(L.blush||T==='round')fc+=`<ellipse cx="${sd?h.x+h.r*.2:h.x-h.r*.25}" cy="${h.y+4}" rx="2.2" ry="1.3" fill="#ff8a9a" opacity=".6"/>`;
+    if(T==='up')fc+=`<path d="M${nx-1} ${ny+2.5} l0 2.5 l3 0 l0 -2.5" fill="#fff" stroke="#2b2a1e" stroke-width="1"/>`}
+  // 模様・小物
+  let pat='';
+  if(L.pat){const [p1,p2]=L.pat;
+    if(back)pat=`<path d="M${h.x-h.r*.7} ${h.y-h.r*.4} Q${h.x-2} ${h.y-h.r*1.05} ${h.x+3} ${h.y-h.r*.5} Q${h.x} ${h.y+2} ${h.x-h.r*.6} ${h.y+2}z" fill="${p1}"/><ellipse cx="${b.x+4}" cy="${b.y-2}" rx="6" ry="4" fill="${p2}"/>`;
+    else pat=`<ellipse cx="${b.x-b.rx*.25}" cy="${b.y-b.ry*.25}" rx="${b.rx*.42}" ry="${b.ry*.55}" fill="${p1}"/>`+(id==='guinea'?`<path d="M${(sd||fd)?b.x-b.rx+2:b.x+b.rx-2} ${b.y-6} Q${(sd||fd)?b.x-b.rx-2:b.x+b.rx+2} ${b.y+6} ${(sd||fd)?b.x-b.rx+8:b.x+b.rx-8} ${b.y+10}z" fill="${p2}"/>`:'')}
+  const belly=L.belly&&!(back||bd)?(T==='round'?`<ellipse cx="${sd?b.x+6:fd?b.x+3:b.x}" cy="${b.y+5}" rx="${sd?8:10}" ry="9" fill="${L.belly}"/>`:T==='up'?`<ellipse cx="${sd?b.x+5:b.x+2}" cy="${b.y+2}" rx="${sd?5:7.5}" ry="10" fill="${L.belly}"/>`:`<ellipse cx="${b.x+(sd?4:2)}" cy="${b.y+3}" rx="${b.rx*.55}" ry="${b.ry*.5}" fill="${L.belly}"/>`):'';
+  const collar=L.collar?(back?`<path d="M${h.x-10} ${h.y+10} Q${h.x} ${h.y+15} ${h.x+10} ${h.y+10} L${h.x+10} ${h.y+14} Q${h.x} ${h.y+19} ${h.x-10} ${h.y+14}z" fill="${L.collar}"/>`:
+     `<path d="M${h.x-9} ${h.y+9} Q${h.x} ${h.y+14} ${h.x+8} ${h.y+8} L${h.x+8} ${h.y+12} Q${h.x} ${h.y+18} ${h.x-9} ${h.y+13}z" fill="${L.collar}"/>`+(face?`<circle cx="${h.x+(sd?4:1)}" cy="${h.y+15}" r="2.3" fill="#ffd34a"/>`:'')):'';
+  const bow=L.bow?`<path d="M${h.x-h.r*.2-4} ${h.y-h.r*.8} L${h.x-h.r*.2} ${h.y-h.r*.8+3} L${h.x-h.r*.2-4} ${h.y-h.r*.8+6}z M${h.x-h.r*.2+4} ${h.y-h.r*.8} L${h.x-h.r*.2} ${h.y-h.r*.8+3} L${h.x-h.r*.2+4} ${h.y-h.r*.8+6}z" fill="${L.bow}" stroke="#2b2a1e" stroke-width="1.2"/>`:'';
+  const yuzu=L.yuzu?`<circle cx="${h.x+1}" cy="${h.y-15}" r="6" fill="#ffd23a" ${O}/><path d="M${h.x+1} ${h.y-21} q2 -4 5 -3 q-1 3 -5 3z" fill="#5aa83a" stroke="#2b2a1e" stroke-width="1"/>`:'';
+  const arms=T==='up'&&!back?`<ellipse cx="${sd?b.x+8:b.x+4}" cy="${b.y-6}" rx="3.5" ry="2.6" fill="${L.earC}"/>`+(fd?`<ellipse cx="${b.x-5}" cy="${b.y-6}" rx="3.5" ry="2.6" fill="${L.earC}"/>`:''):'';
+  const feet=T==='up'?`<ellipse cx="${b.x-6}" cy="57" rx="4" ry="2" fill="${L.earC}"/><ellipse cx="${b.x+6}" cy="57" rx="4" ry="2" fill="${L.earC}"/>`:T==='round'?`<ellipse cx="${b.x-7}" cy="55" rx="3.5" ry="2" fill="#f4b8a8"/><ellipse cx="${b.x+7}" cy="55" rx="3.5" ry="2" fill="#f4b8a8"/>`:'';
+  const bodySh=`<ellipse cx="${b.x}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" fill="${L.body}"/>`;
+  const shadow=`<ellipse cx="${b.x}" cy="58" rx="${Math.max(b.rx,12)}" ry="2.5" fill="#000" opacity=".18"/>`;
+  if(T==='round'){ // 頭と体がひとつ
+    return shadow+`<g ${O}>${!tailFront?'':''}${feet}${ears}${bodySh}</g>${belly}${tailFront?tail:''}${fc}`;
+  }
+  if(back||bd)
+    return shadow+`<g ${O}>${farL}${headSh}${ears}${collar}${yuzu}${bodySh}${pat?'':''}${nearL}</g>${pat}${arms}<g ${O}>${feet}</g>${tail}${bow}`;
+  return shadow+`<g ${O}>${tail}${farL}${bodySh}</g>${pat}${belly}<g ${O}>${nearL}${feet}${ears}${headSh}</g>${arms}${collar}${yuzu}${fc}${bow}`;
 }
 function newJobs(){const j={};for(const k in JOBS)j[k]={lv:1,exp:0};return j}
 function giveStart(m){m.eq={weapon:null,head:null,armor:null,acc:null};for(const k of MEMBERS[m.id].start){const u=S.nu++;S.inv.push({u,k});m.eq[ITEMS[k].slot]=u}}
@@ -813,7 +908,7 @@ const PROPS={
   house2:{w:10,h:10,c:bake(house('#4aa35a'),'0 0 100 100',100,100,PX),bld:1}
 };
 const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(LIT),'0 0 100 100',100,100,PX)};
-const PIMG={};for(const k in PETS)PIMG[k]=bake(petSvg(k),'-2 -4 64 64',64,64,.5);
+const PIMG={};for(const k in PETS){PIMG[k]={};for(const d of ['back','bdiag','side','fdiag','front'])PIMG[k][d]=bake(petSvg(k,d),'-2 -4 64 64',64,64,.5)}
 // 12-25 NAKAI要望：モンスターの大きさに大小（全体に少し小さく、ボスは大きく）。形ごとの大きさ（1=いちばん大きい ふつうの敵）
 const MSZ={worm:.62,bat:.7,shroom:.66,boar:.9,fox:.82,rock:.84,wisp:.6,shade:.9,wolf:1,bones:.92,ghost:.85,zombie:1,owl:.74,
   hedge:.55,abee:.5,bcrab:.6,turtle:.7,rliz:.6,mbfly:.55,mole:.6,cham:.64,idrake:.86,drake:1};
@@ -1438,7 +1533,7 @@ function draw(t){
     let img,w,hh,bob=0,flip=false;
     if(o.p){img=pl.dark&&o.p.n?o.p.n:o.p.c;w=o.p.w;hh=o.p.h}
     else if(o.s){img=o.s.m.shape==='cham'?OPAL[Math.floor(t/500)%4]:MIMG[o.s.m.id];w=hh=8*mSize(o.s.m,0,o.s.elite);bob=Math.sin(t/300+o.s.ph)*.35}
-    else if(o.pet){const sn=Math.sin(heading),cs=Math.cos(heading),la=o.f.x*cs-o.f.y*sn,walking=performance.now()-lastMove<600;img=PIMG[o.pet];w=hh=2.5;flip=la<-.05;bob=walking?Math.abs(Math.sin(walkT*9*Math.PI))*.22:0}
+    else if(o.pet){const fc=Math.hypot(o.f.x,o.f.y)<.01?face:o.f,sn=Math.sin(heading),cs=Math.cos(heading),la=fc.x*cs-fc.y*sn,fw=fc.x*sn+fc.y*cs,sec=Math.round(Math.atan2(la,fw)/(Math.PI/4)),walking=performance.now()-lastMove<600;img=PIMG[o.pet][DIRS[Math.abs(sec)]];w=hh=2.5;flip=sec<0;bob=walking?Math.abs(Math.sin(walkT*9*Math.PI))*.22:0}
     else{ // 進む向きを画面上の向きに直して、絵を選ぶ
       const fc=o.hm===party()[0]||Math.hypot(o.f.x,o.f.y)<.01?face:o.f,sn=Math.sin(heading),cs=Math.cos(heading),la=fc.x*cs-fc.y*sn,fw=fc.x*sn+fc.y*cs;
       const sec=Math.round(Math.atan2(la,fw)/(Math.PI/4)),walking=performance.now()-lastMove<600;
@@ -1709,7 +1804,7 @@ const petOn=()=>S.pet&&PETS[S.pet];
 const petLv=()=>{const h=mem('hero');return h?lvOf(h):1};
 function petStart(){if(!petOn())return null;const L=Math.max(...S.party.map(lvOf)),mx=18+L*7;return {id:S.pet,hp:mx,max:mx,pow:6+L*2.4,def:(S.pet==='dog'?7:4)+L*(S.pet==='dog'?2.2:1.5),out:0}}
 function petBar(){const e=$('petbox');if(!e)return;const P=B&&B.pet;const bt=$('battle');if(!P){e.hidden=true;bt&&bt.classList.remove('haspet');return}e.hidden=false;bt&&bt.classList.add('haspet');const k=PETS[P.id];
-  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id)}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="pl"><span>HP</span><span>${Math.max(0,P.hp)}/${P.max}</span></div><div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}<div class="gb at"><i style="width:${B.G?Math.min(100,gOf('pet')):0}%"></i></div></div>`;e.classList.toggle('out',!!P.out)}
+  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id,'back')}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="pl"><span>HP</span><span>${Math.max(0,P.hp)}/${P.max}</span></div><div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}<div class="gb at"><i style="width:${B.G?Math.min(100,gOf('pet')):0}%"></i></div></div>`;e.classList.toggle('out',!!P.out)}
 // 相棒の番（仲間のあと、敵の前）。勝ったら true
 async function petTurn(){
   const P=B.pet;if(!P||!foesUp().length)return false;const k=PETS[P.id];
@@ -2138,7 +2233,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 15:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 16:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
