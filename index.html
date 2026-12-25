@@ -98,6 +98,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #battle #petbox.out svg{opacity:.4;filter:grayscale(1)}
 .stage.combo #bfield{animation:flash2 .5s}@keyframes flash2{30%{filter:brightness(2.2)}}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
 .bov{position:fixed;z-index:1200;pointer-events:none}.bov svg{width:100%;height:100%;overflow:visible}
+.bov.cbn{display:flex;justify-content:center;align-items:center;animation:cbn 1.2s ease-out both}.bov.cbn div{background:linear-gradient(90deg,transparent,rgba(8,12,30,.92) 15%,rgba(8,12,30,.92) 85%,transparent);width:100%;text-align:center;padding:6px 0;border-top:2px solid var(--c);border-bottom:2px solid var(--c)}
+.bov.cbn small{display:block;color:var(--c);font-size:12px;letter-spacing:4px}.bov.cbn b{color:#fff;font-size:24px;letter-spacing:2px;text-shadow:0 0 10px var(--c)}
+@keyframes cbn{0%{transform:scaleX(.1);opacity:0}12%{transform:scaleX(1.05);opacity:1}20%{transform:none}85%{opacity:1}100%{opacity:0}}
+#battle .stage.cmb #bfield{filter:brightness(.42) saturate(.7);transition:filter .3s}
+.bov.link .lk{stroke-dasharray:14 10;animation:lk .3s linear infinite}.bov.link .lk2{stroke-dasharray:6 18;animation:lk .2s linear infinite reverse}@keyframes lk{to{stroke-dashoffset:-48}}.bov.link{animation:lkin .4s both;filter:drop-shadow(0 0 6px #fff)}@keyframes lkin{from{opacity:0}}
+.bov.core svg{overflow:visible}.bov.core .cc{animation:cc .9s ease-in both}.bov.core .cc2{animation:cc .9s ease-in both}.bov.core .cr{transform-box:view-box;animation:crs 1s linear infinite}@keyframes cc{from{transform:scale(.1)}to{transform:scale(1.25)}}@keyframes crs{to{rotate:360deg}}.bov.core{filter:drop-shadow(0 0 10px #fff)}
+.bov.flash{background:#fff;animation:fl .45s ease-out both}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#bpl .who[data-pose="combo"],#petbox[data-pose="combo"]{animation-name:pcombo}@keyframes pcombo{0%{transform:none}12%{transform:translateY(-44px) scale(1.3)}20%{transform:translateY(-40px) scale(1.25)}24%{transform:translateY(-40px) scale(1.25) rotate(-6deg)}30%{transform:translateY(-46px) scale(1.32)}82%{transform:translateY(-48px) scale(1.34)}88%{transform:translateY(-30px) scale(1.2)}100%{transform:none}}
 .bov.aura .as{transform-origin:50% 52%;animation:aspk .5s linear infinite}@keyframes aspk{from{transform:rotate(0) scale(.92)}50%{transform:rotate(6deg) scale(1.04)}to{transform:rotate(12deg) scale(.92)}}
 .foe .mv[data-tint]{transition:filter .1s}.foe .mv[data-tint=fire]{filter:sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.15)}.foe .mv[data-tint=ice]{filter:sepia(1) saturate(3) hue-rotate(160deg) brightness(1.2)}.foe .mv[data-tint=bolt]{filter:sepia(1) saturate(5) hue-rotate(15deg) brightness(1.4)}.foe .mv[data-tint=wind]{filter:sepia(1) saturate(3) hue-rotate(60deg) brightness(1.15)}.foe .mv[data-tint=light]{filter:brightness(1.8) saturate(.6)}
 .fx .flm{transform-origin:50% 100%;animation:flm .55s ease-out both}@keyframes flm{0%{transform:scaleY(.1);opacity:0}30%{transform:scaleY(1.1);opacity:1}70%{transform:scaleY(.9) translateY(-4px)}100%{transform:scaleY(1.2) translateY(-14px);opacity:0}}
@@ -706,6 +714,8 @@ const AU=(()=>{
       case 'tick':tone(D,t,1320,.04,'square',.08,{a:.002,r:.02});break;
       case 'slash':nz(D,t,.18,.5,{f:5000,f2:900,q:.8});tone(D,t+.04,220,.1,'triangle',.25,{a:.003,r:.06,f2:90});break;
       case 'hit':tone(D,t,160,.14,'sine',.5,{a:.002,r:.1,f2:50});nz(D,t,.08,.35,{type:'lowpass',f:1200});break;
+      case 'charge':for(let i=0;i<10;i++)tone(D,t+i*.08,260+i*110,.14,'sawtooth',.1,{a:.01,r:.1});nz(D,t,.9,.25,{type:'highpass',f:2000,f2:6000});break;
+      case 'boom':tone(D,t,90,.9,'sine',.9,{a:.003,r:.8,f2:28});tone(D,t,180,.5,'square',.25,{a:.003,r:.4,f2:50});nz(D,t,.7,.8,{type:'lowpass',f:2200,f2:150,q:.6});break;
       case 'arrow':nz(D,t,.14,.28,{type:'highpass',f:2500,f2:7000});tone(D,t+.12,520,.07,'square',.14,{a:.002,r:.05,f2:160});break;
       case 'bite':tone(D,t,190,.07,'square',.26,{a:.002,r:.05,f2:80});tone(D,t+.1,170,.08,'square',.26,{a:.002,r:.05,f2:70});break;
       case 'claw':for(let i=0;i<3;i++)nz(D,t+i*.06,.07,.38,{f:6500,f2:2200,q:1});break;
@@ -1653,16 +1663,32 @@ setInterval(()=>{try{envTick()}catch(e){}},3000);
 const VISIT_POOL=[['yakusou',2,6],['jouyaku',1,3],['shizuku',2,4],['oshizuku',1,1],['dokukeshi',2,3],['enseki',1,2],['hyoseki',1,2],['yomigaeri',1,1],['gold',100,2]];
 const VISIT_BIAS={駅:['yakusou','shizuku'],寺:['shizuku','yomigaeri'],社:['shizuku','dokukeshi'],園:['jouyaku','yakusou'],塔:['oshizuku','gold'],建:['gold','enseki'],道:['yakusou','hyoseki']};
 function visitGift(c){const L=VISIT_POOL.map(([k,n,w])=>[k,n,w+((VISIT_BIAS[c]||[]).includes(k)?4:0)]),T=L.reduce((a,x)=>a+x[2],0);let r=Math.random()*T;for(const x of L){if((r-=x[2])<0)return x}return L[0]}
+/* 市区町村名（おおよそ）：地理院の注記で見た市区町村の名前の位置と、同梱の区役所・市役所の位置から、いちばん近いものを選ぶ。送信はしない */
+const MUNI_B=[['千代田区',35.694,139.754],['中央区',35.671,139.772],['港区',35.658,139.752],['新宿区',35.694,139.704],['文京区',35.708,139.752],['台東区',35.713,139.780],['墨田区',35.711,139.801],['江東区',35.673,139.817],['品川区',35.609,139.730],['目黒区',35.641,139.698],['大田区',35.561,139.716],['世田谷区',35.646,139.653],['渋谷区',35.664,139.698],['中野区',35.708,139.664],['杉並区',35.700,139.637],['豊島区',35.733,139.716],['北区',35.753,139.734],['荒川区',35.736,139.783],['板橋区',35.751,139.709],['練馬区',35.736,139.652],['足立区',35.775,139.805],['葛飾区',35.744,139.847],['江戸川区',35.707,139.868],
+  ['川崎市川崎区',35.531,139.703],['川崎市幸区',35.544,139.687],['横浜市鶴見区',35.509,139.682],['横浜市神奈川区',35.477,139.630],['横浜市西区',35.454,139.617],['横浜市中区',35.444,139.638],['市川市',35.722,139.931],['浦安市',35.653,139.902],['船橋市',35.695,139.983],['松戸市',35.788,139.903],['川口市',35.808,139.724],['武蔵野市',35.718,139.566],['三鷹市',35.684,139.560]];
+function muniNear(lat,lng){const cs=Math.cos(lat*Math.PI/180),M={};const chk=(n,a,b)=>{const d=Math.hypot((a-lat)*111,(b-lng)*111*cs);if(d<12&&(M[n]===undefined||d<M[n]))M[n]=d};
+  for(const [n,a,b] of MUNI_B)chk(n,a,b);for(const [n,L] of Object.entries(ANNO.muni||{}))for(const [a,b] of L)chk(n,a,b);return Object.entries(M).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
+function muniAt(lat,lng){return muniNear(lat,lng)[0]||''}
+/* 名所の記録のキーを決める。いちど決めた市区町村は 名所の位置の区画ごとに 端末の中（ANNO.vk）に固定する（セーブ・書き出しには入れない）。
+   端末の記録が消えても、近くの2つの市区町村のどちらかで 同じ名前の記録があれば 同じ名所として扱う（おみやげが2回出ないように） */
+function visitKey(o){const [tx,ty]=tileOf(o.lat,o.lng),pk=o.n+'|'+tx+'/'+ty;ANNO.vk??={};
+  if(ANNO.vk[pk]){const k=ANNO.vk[pk];return {key:k,mu:k.includes('@')?k.split('@')[1]:''}}
+  const near=muniNear(o.lat,o.lng),mu=near[0]||'';let key=mu?o.n+'@'+mu:o.n;
+  for(const m of near.slice(0,2)){if(S.visits[o.n+'@'+m]){key=o.n+'@'+m;break}}
+  ANNO.vk[pk]=key;try{annoSave()}catch(e){}return {key,mu:key.includes('@')?key.split('@')[1]:''}}
 function visitTick(){
   if(mode!=='gps'||Math.hypot(off.x,off.y)>5||(B&&!B.over)||$('evt').classList.contains('on'))return;
   S.visits??={};const d=today();
   for(const o of lmCache){if(o.inn||!o.n)continue;const r=/[園塔建寺社]/.test(o.c||'')?45:30;if(dist(o,me)>r)continue;
-    const v=S.visits[o.n];
-    if(v){if(v.last!==d){v.last=d;v.n++;save()}continue}
+    const {key,mu}=visitKey(o),ride=Date.now()-rideAt<60000;
+    if(mu&&S.visits[o.n]&&!S.visits[o.n].m&&!S.visits[key]){S.visits[key]={...S.visits[o.n],m:mu};delete S.visits[o.n]} /* 前の版の記録（名前だけ）は ここの市区町村のものとして 引きつぐ */
+    let v=S.visits[key];
+    if(v&&!(v.pend&&!ride)){if(v.last!==d){v.last=d;v.n++;save()}continue}
+    if(!v&&ride){S.visits[key]={c:o.c||'',m:mu,d,last:d,n:1,it:'',pend:1};save();toast(`乗り物で通った「${o.n}」を 名所の記録に のこした（おみやげは 歩いて来たときに）`);return} /* 12-25 NAKAI: 乗り物では 記録だけ */
     const [k,n]=visitGift(o.c);let got;
     if(k==='gold'){S.gold+=n;got=`${n} G`}else{S.bag[k]=(S.bag[k]||0)+n;got=`${CONS[k].name}${n>1?' ×'+n:''}`}
-    S.visits[o.n]={c:o.c||'',d,last:d,n:1,it:got};save();AU.se('win');
-    dialog(`${o.n}に はじめて 来た！`,`<p>名所の記録に のこした。</p><p>おみやげに <b>${got}</b> を もらった！</p><p><small>おみやげは はじめて 来たときだけ です。記録は メニューの「図鑑」→「名所の記録」で 見られます。</small></p>`,[{id:'ok',t:'OK',hot:1}]);
+    if(v){delete v.pend;v.it=got;if(v.last!==d){v.last=d;v.n++}}else S.visits[key]={c:o.c||'',m:mu,d,last:d,n:1,it:got};save();AU.se('win');
+    dialog(v?`${o.n}に 歩いて 来た！`:`${o.n}に はじめて 来た！`,`<p>名所の記録に のこした。</p><p>おみやげに <b>${got}</b> を もらった！</p><p><small>おみやげは はじめて 来たときだけ です。記録は メニューの「図鑑」→「名所の記録」で 見られます。</small></p>`,[{id:'ok',t:'OK',hot:1}]);
     return}
 }
 setInterval(()=>{try{visitTick()}catch(e){}},2000);
@@ -1670,8 +1696,8 @@ let BOOKV='mon';
 function visitPanel(pb){
   S.visits??={};const L=Object.entries(S.visits).sort((a,b)=>(b[1].d+b[1].last).localeCompare(a[1].d+a[1].last));
   pb.innerHTML=`<h3>名所の記録</h3><p>訪れた名所 <b>${L.length}</b> か所</p>
-    <p><small>GPSで 実際に近づいた 駅・寺社・公園・塔などの名所を 記録します（デモや 画面の操作で動いた分は 入りません）。はじめて来たときだけ、おみやげが もらえます。のこすのは 名前と日付だけ です。</small></p>
-    ${L.length?L.map(([n,v])=>`<div class="item"><span class="nm">${n}${v.c?`<small>${({駅:'駅',寺:'お寺',社:'神社',園:'公園・庭園',塔:'塔',建:'建物',道:'橋・道',地:'街かど'})[v.c]||v.c}</small>`:''}<small>はじめて ${v.d}${v.n>1?`　来た日 ${v.n}日（さいご ${v.last}）`:''}${v.it?`　おみやげ：${v.it}`:''}</small></span></div>`).join(''):'<p>まだ ありません。近くの 駅や 名所まで 歩いてみよう。</p>'}`;
+    <p><small>GPSで 実際に近づいた 駅・寺社・公園・塔などの名所を 記録します（デモや 画面の操作で動いた分は 入りません）。はじめて歩いて来たときだけ、おみやげが もらえます（乗り物で通った名所は 記録だけ）。のこすのは 名前・市区町村名・日付だけ です。</small></p>
+    ${L.length?L.map(([n,v])=>`<div class="item"><span class="nm">${n.replace(/@.*$/,'')}${v.m||v.c?`<small>${[v.m,v.c?(({駅:'駅',寺:'お寺',社:'神社',園:'公園・庭園',塔:'塔',建:'建物',道:'橋・道',地:'街かど'})[v.c]||v.c):''].filter(Boolean).join('・')}</small>`:''}<small>はじめて ${v.d}${v.n>1?`　来た日 ${v.n}日（さいご ${v.last}）`:''}${v.it?`　おみやげ：${v.it}`:v.pend?'　乗り物で通った（おみやげは 歩いて来たときに）':''}</small></span></div>`).join(''):'<p>まだ ありません。近くの 駅や 名所まで 歩いてみよう。</p>'}`;
 }
 function clockTick(){const e=document.getElementById('clock');if(e)e.innerHTML=clockTxt()}
 setInterval(clockTick,15000);
@@ -1736,9 +1762,10 @@ async function annoFetch(x,y){
     let j;const buf=await r.arrayBuffer(),u=new Uint8Array(buf);
     if(u[0]===0x1f&&u[1]===0x8b&&window.DecompressionStream){j=JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
     else j=JSON.parse(new TextDecoder().decode(buf));
-    const a=[];
+    const a=[];ANNO.muni??={};
     for(const f of j.features||[]){
       const g=f.geometry,pr=f.properties||{},n=(pr.knj||'').trim();
+      if(g&&g.type==='Point'&&n&&/市区町村/.test(pr.annoCtg||'')){const L=ANNO.muni[n]??=[],la=+g.coordinates[1].toFixed(3),ln=+g.coordinates[0].toFixed(3);if(!L.some(q=>Math.abs(q[0]-la)<.01&&Math.abs(q[1]-ln)<.01)&&L.length<20)L.push([la,ln])} /* 名所の記録で 市区町村名を つけるため（端末の中だけ） */
       if(!g||g.type!=='Point'||!n||n.length>14)continue;
       if(/^[ぁ-ゖー・]+$/.test(n)||/^[0-9０-９一二三四五六七八九十丁目番地-]+$/.test(n))continue; // ふりがなと番地だけのものは出さない
       a.push([n,lmCat(n),+g.coordinates[1].toFixed(5),+g.coordinates[0].toFixed(5)]);
@@ -2306,13 +2333,13 @@ function freeAsk(force){
     [{id:'y',t:'はい、動けるようにする',hot:1,fn:()=>{S.freeMove=true;save();roadBadge();hud();toast('地面をタップすると動けます（距離には入りません）')}},{id:'n',t:'いいえ（歩いたときだけ動く）',fn:()=>{S.freeMove=false;save()}}]);
 }
 function backHere(){off={x:0,y:0};target=null;if(gpsLast)moved({...gpsLast},0);$('bHere').hidden=true;toast('現在地に もどった')}
-let gpsA=null;const WALK_MAX=7; // m/秒。これより速いと乗り物とみなす
+let gpsA=null,rideAt=0;const WALK_MAX=7; // m/秒。これより速いと乗り物とみなす
 function gpsCount(q,acc,t){
   const d=dist(gpsA,q),dt=Math.max(1,(t-gpsA.t)/1000),v=d/dt;
   if(acc>40){gpsShow(acc,'精度待ち');return 0}
   if(d<Math.max(8,acc*.7)){gpsShow(acc,'');return 0}
   gpsA={x:q.x,y:q.y,t};
-  if(v>WALK_MAX){gpsShow(acc,'乗り物とみなし、数えていません');return 0}
+  if(v>WALK_MAX){rideAt=Date.now();gpsShow(acc,'乗り物とみなし、数えていません');return 0}
   gpsShow(acc,'');return d;
 }
 function gpsShow(acc,msg){$('gpsq').textContent=`GPS ±${Math.round(acc)}m${msg?'　'+msg:''}`;$('gpsq').hidden=false}
@@ -2590,12 +2617,12 @@ function actorEl(m){if(m==='pet')return document.querySelector('#petbox svg');co
 function setPose(m,k,d){const id=m==='pet'?'pet':m.id;POSE[id]={k,t:performance.now(),d};const e=m==='pet'?document.querySelector('#petbox'):actorEl(m);if(!e)return;e.removeAttribute('data-pose');void e.getBoundingClientRect();e.dataset.pose=k;e.style.setProperty('--pd',d+'ms');e.style.animationDelay='0ms'}
 const ELC=el=>FXC[el]||['#ffffff','#ffe9a8','#e0b040'];
 function ovl(r,html,cls,ms){const d=document.createElement('div');d.className='bov '+(cls||'');d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;d.innerHTML=html;document.body.append(d);setTimeout(()=>d.remove(),ms);return d}
-function aura(m,el,kind,ms){const e=actorEl(m);if(!e)return;const r=e.getBoundingClientRect(),c=kind==='heal'?['#e8ffe8','#8cff9a','#2f9e44']:kind==='phys'?['#ffffff','#ffe9a8','#ff9a4a']:ELC(el);
+function aura(m,el,kind,ms,big){const e=actorEl(m);if(!e)return;const r=e.getBoundingClientRect(),c=kind==='heal'?['#e8ffe8','#8cff9a','#2f9e44']:kind==='phys'?['#ffffff','#ffe9a8','#ff9a4a']:ELC(el);
   const pr=[...Array(7)].map((_,i)=>`<circle class="ap" style="animation-delay:${i*60}ms" cx="${18+i*11}" cy="${80-((i*37)%20)}" r="${2.5+i%3}" fill="${c[i%2]}"/>`).join('');
   const spk=[...Array(28)].map((_,i)=>{const a=i/28*Math.PI*2,R=i%2?30:38;return `${(50+Math.cos(a)*R*.8).toFixed(1)},${(52+Math.sin(a)*R).toFixed(1)}`}).join(' ');
-  const glow=kind==='phys'?'':`<polygon class="as" points="${spk}" fill="${c[1]}" fill-opacity=".28" stroke="${c[2]}" stroke-width="2"/>`;
+  const glow=kind==='phys'?'':`<polygon class="as" points="${spk}" fill="${c[1]}" fill-opacity=".18" stroke="${c[2]}" stroke-width="2" stroke-opacity=".8"/>`;
   const hand=kind==='phys'?'':`<circle class="ah" cx="50" cy="10" r="5" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/><path class="ah" d="M50 2 v-4 M42 6 l-3 -3 M58 6 l3 -3" stroke="${c[0]}" stroke-width="2" stroke-linecap="round"/>`;
-  const S_=Math.max(r.width*2,r.height*1.5);ovl({left:r.left+r.width/2-S_/2,top:r.bottom-S_*.92,width:S_,height:S_},`<svg viewBox="0 0 100 100"><ellipse class="ar" cx="50" cy="88" rx="44" ry="10" fill="none" stroke="${c[1]}" stroke-width="4"/><ellipse class="ar" style="animation-delay:120ms" cx="50" cy="88" rx="30" ry="7" fill="none" stroke="${c[2]}" stroke-width="3"/>${glow}${pr}${hand}</svg>`,'aura',ms+200)}
+  const S_=Math.max(r.width*1.6,r.height*1.25)*(big?1.25:1);ovl({left:r.left+r.width/2-S_/2,top:r.bottom-S_*.92,width:S_,height:S_},`<svg viewBox="0 0 100 100"><ellipse class="ar" cx="50" cy="88" rx="44" ry="10" fill="none" stroke="${c[1]}" stroke-width="4"/><ellipse class="ar" style="animation-delay:120ms" cx="50" cy="88" rx="30" ry="7" fill="none" stroke="${c[2]}" stroke-width="3"/>${glow}${pr}${hand}</svg>`,'aura',ms+200)}
 function nameTag(el,text,cls){if(!el)return;const r=el.getBoundingClientRect();const d=ovl({left:r.left+r.width/2-60,top:cls==='foe'?r.bottom-4:r.top-22,width:120,height:20},`<span>${text}</span>`,'ntag '+(cls||''),900*spd()+300)}
 function prjSvg(kind,el,w){const c=ELC(el);
   if(kind==='heal')return `<circle r="9" fill="#8cff9a" stroke="#fff" stroke-width="3"/><path d="M-2 -6h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#2f9e44"/>`;
@@ -2609,16 +2636,16 @@ function prjSvg(kind,el,w){const c=ELC(el);
   if(el==='wind')return `<g fill="none" stroke-linecap="round"><path d="M-12 0 A12 12 0 1 1 12 0" stroke="${c[1]}" stroke-width="5"/><path d="M-6 0 A6 6 0 1 0 6 0" stroke="${c[2]}" stroke-width="3"/></g>`;
   if(el==='light')return `<circle r="11" fill="${c[1]}" opacity=".8"/><circle r="5" fill="#fff"/>${[0,1,2,3].map(i=>`<rect x="-1.5" y="-18" width="3" height="10" fill="${c[2]}" transform="rotate(${i*90})"/>`).join('')}`;
   return `<circle r="10" fill="#c9b6ff" stroke="#fff" stroke-width="3"/>`}
-function shoot(fromEl,toEl,kind,el,w,ms){if(!fromEl||!toEl)return Promise.resolve();const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
+function shoot(fromEl,toEl,kind,el,w,ms,sc=1){if(!fromEl||!toEl)return Promise.resolve();const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
   const x0=a.left+a.width/2,y0=a.top+a.height*.35,x1=b.left+b.width/2,y1=b.top+b.height*.5,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
   const d=ovl({left:0,top:0,width:60,height:60},`<svg viewBox="-30 -30 60 60" width="60" height="60" style="overflow:visible">${prjSvg(kind,el,w)}</svg>`,'prj',ms+80);
   const rot=kind==='phys'||el==='ice'||el==='bolt'||el==='fire'?ang:0,arc=kind==='phys'&&w!=='throw'?0:-Math.min(60,Math.abs(x1-x0)*.25+20);
-  const T=(x,y,s)=>`translate(${x-30}px,${y-30}px) rotate(${rot}deg) scale(${s})`;
+  const T=(x,y,s)=>`translate(${x-30}px,${y-30}px) rotate(${rot}deg) scale(${s*sc})`;
   try{d.animate([{transform:T(x0,y0,.5),opacity:.2},{transform:T((x0+x1)/2,(y0+y1)/2+arc,1.15),opacity:1,offset:.5},{transform:T(x1,y1,1.25),opacity:1}],{duration:ms,easing:'ease-in',fill:'forwards'})}catch(e){}
   return new Promise(r=>setTimeout(r,ms))}
 /* だれかの 行動の前振りと 飛んでいく所まで。tg は 敵か味方（複数可） */
 async function perform(m,o){
-  if(!B)return;const K=spd(),phys=o.kind==='phys',melee=phys&&!['bow','staff','throw'].includes(o.w);
+  if(!B)return;const K=spd()*(S.msgSpeed==='fast'?.6:1)*(S.auto?.75:1),phys=o.kind==='phys',melee=phys&&!['bow','staff','throw'].includes(o.w);
   const wu=Math.round((phys?300:480)*K),fl=Math.round((melee?200:320)*K);
   if(o.name)skName(o.name);
   nameTag(m==='pet'?document.querySelector('#petbox svg'):actorEl(m),m==='pet'?PETS[B.pet.id].name:nm(m),'ally');
@@ -2657,13 +2684,33 @@ async function useSkill(m,id,t){
     if(n>1||k.all)await wait(240);
   }
 }
+/* 12-25 NAKAI要望：合体技は じっくり。画面が暗くなる → 二人が前に出て ポーズ → 二人の間に 光がつながり 力をためる → 大きな光の玉を はなつ → 当たって 画面が光り 大きくゆれる */
+async function comboPerform(team,k,tg){
+  const K=spd()*(S.msgSpeed==='fast'?.7:1)*(S.auto?.8:1),c=ELC(k.el),st=$('stage'),sl=ms=>new Promise(r=>setTimeout(r,ms));
+  const T1=Math.round(450*K),T2=Math.round(1000*K),T3=Math.round(520*K);
+  st&&st.classList.add('cmb');
+  const vw=innerWidth,sr=st?st.getBoundingClientRect():{top:0,height:innerHeight},bn=ovl({left:0,top:sr.top+sr.height*.06,width:vw,height:70},`<div><small>合体技</small><b>${k.name}</b></div>`,'cbn',T1+T2+T3+500);bn.style.setProperty('--c',c[1]);
+  team.forEach(x=>{setPose(x,'combo',T1+T2+T3+400);nameTag(actorEl(x),nm(x),'ally')});
+  await sl(T1);
+  AU.se('charge');team.forEach(x=>aura(x,k.el,'mag',T2+200,1));
+  const E=team.map(actorEl).filter(Boolean).map(e=>e.getBoundingClientRect());
+  if(E.length>1){const xs=E.map(r=>r.left+r.width/2),ys=E.map(r=>r.top+r.height*.35),L=Math.min(...xs)-20,Tp=Math.min(...ys)-40,W_=Math.max(...xs)-L+20,H_=Math.max(...ys)-Tp+40;
+    const pts=xs.map((x,i)=>`${x-L},${ys[i]-Tp}`).join(' ');
+    ovl({left:L,top:Tp,width:W_,height:H_},`<svg viewBox="0 0 ${W_} ${H_}" preserveAspectRatio="none"><polyline class="lk" points="${pts}" fill="none" stroke="${c[1]}" stroke-width="8" stroke-linecap="round"/><polyline class="lk2" points="${pts}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,'link',T2+150)}
+  const mx=E.reduce((a,r)=>a+r.left+r.width/2,0)/(E.length||1),my=Math.min(...E.map(r=>r.top))-30;
+  const core=ovl({left:mx-50,top:my-50,width:100,height:100},`<svg viewBox="-50 -50 100 100"><circle class="cc" r="30" fill="${c[1]}" opacity=".55"/><circle class="cc2" r="16" fill="${c[0]}"/>${[...Array(8)].map((_,i)=>`<rect x="-2" y="-48" width="4" height="16" rx="2" fill="${c[2]}" transform="rotate(${i*45})" class="cr"/>`).join('')}</svg>`,'core',T2+100);
+  await sl(T2);
+  AU.se('boom');const from={getBoundingClientRect:()=>({left:mx-10,top:my-10,width:20,height:20})};
+  await Promise.all((tg.length?tg:[]).map((f,i)=>sl(i*60*K).then(()=>shoot(from,$('foes')?.children[B.foes.indexOf(f)]?.querySelector('svg'),'mag',k.el,null,T3,2.4))));
+  ovl({left:0,top:0,width:innerWidth,height:innerHeight},'','flash',500);shake(1);AU.se('boom');
+  st&&st.classList.remove('cmb');
+}
 async function useCombo(id,t){
-  B.fx={kind:'mag',el:COMBOS[id].el};skName('合体技 '+COMBOS[id].name);
+  B.fx={kind:'mag',el:COMBOS[id].el};
   const k=COMBOS[id],team=comboTeam(id,alive().filter(rdy),B.cur);
   team.forEach(x=>{x.mp-=k.mp;setG(x,0);actAnim(x,'mag',k.el)});
-  await Promise.all(team.map(x=>perform(x,{kind:'mag',el:k.el,tg:k.rand?[foesUp()[0]]:targets(k,t)})));
+  await comboPerform(team,k,k.rand?[foesUp()[0]]:targets(k,t));
   blog(`${team.map(nm).join('と')}の 合体技「${k.name}」！`);
-  $('stage').classList.add('combo');await wait(500);$('stage').classList.remove('combo');
   const sum=team.reduce((a,x)=>{const s=bst(x);return a+Math.max(s.atk,s.mag)},0);
   for(let i=0;i<(k.hits||1)&&foesUp().length;i++){
     for(const f of k.rand?[foesUp()[rnd(0,foesUp().length-1)]]:targets(k,t))if(f.hp>0)hitE(f,dmg(f,sum*.6,edef(f),k.pow,true,k.el),'');
@@ -2956,7 +3003,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 23:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 01:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2986,7 +3033,7 @@ function settings(pb){
       <button class="btn" id="bUpd">セーブして 最新版に更新</button>
       <p><small>ホーム画面から開いたときも、ここで更新できます。データは消えません。</small></p></div>
     <div class="card"><h3><span>データの書き出し</span></h3>
-      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所（正確な位置）は コードに入りません。ただし、図鑑の「倒した場所」の名前（近くの駅や名所など）と、「名所の記録」の名所の名前と日付は 入ります。人にコードを渡すときは ご注意ください。</small></p>
+      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所（正確な位置）は コードに入りません。ただし、図鑑の「倒した場所」の名前（近くの駅や名所など）と、「名所の記録」の名所の名前・市区町村名・日付は 入ります。人にコードを渡すときは ご注意ください。</small></p>
       <button class="btn" id="bExp">コードを作る</button><textarea id="expTxt" readonly rows="3" hidden></textarea><button class="btn" id="bCopy" hidden>コピーする</button></div>
     <div class="card"><h3><span>データの読み込み</span></h3>
       <p><small>読み込むと、いまのデータは 上書きされます。</small></p>
