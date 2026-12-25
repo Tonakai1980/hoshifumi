@@ -391,16 +391,16 @@ function skDesc(k){
 
 const JOBS = {
   swordsman:{name:'剣士',cape:'#c0392b',desc:'前に立って剣で斬り込む。HPと攻撃が高い。',
-    base:{hp:40,mp:8,atk:12,def:8,mag:3,spd:6},grow:{hp:7,mp:1,atk:3,def:2,mag:0,spd:1},
+    base:{hp:40,mp:14,atk:12,def:8,mag:3,spd:6},grow:{hp:7,mp:3,atk:3,def:2,mag:0,spd:1},
     weapons:['sword'],skills:[[1,'kyogeki'],[3,'homurakiri'],[5,'nidan'],[7,'kabuto'],[10,'hoshiwari']]},
   starcaster:{name:'星術師',cape:'#3b5bdb',desc:'火・氷・雷の呪文を使い分けて弱点をつく。打たれ弱い。',
-    base:{hp:26,mp:20,atk:5,def:5,mag:13,spd:7},grow:{hp:4,mp:4,atk:1,def:1,mag:3,spd:1},
+    base:{hp:26,mp:24,atk:5,def:5,mag:13,spd:7},grow:{hp:4,mp:5,atk:1,def:1,mag:3,spd:1},
     weapons:['staff'],skills:[[1,'hinoko'],[2,'koori'],[4,'inazuma'],[6,'homura'],[8,'hyoso'],[10,'raimei']]},
   mender:{name:'癒し手',cape:'#e8e2cf',desc:'傷をいやし、歌で身を守りながら粘り強く戦う。',
-    base:{hp:32,mp:16,atk:8,def:7,mag:10,spd:5},grow:{hp:5,mp:3,atk:2,def:2,mag:2,spd:1},
+    base:{hp:32,mp:20,atk:8,def:7,mag:10,spd:5},grow:{hp:5,mp:4,atk:2,def:2,mag:2,spd:1},
     weapons:['mace','staff'],skills:[[1,'iyashi'],[3,'seida'],[4,'mamori'],[5,'iyashiame'],[6,'daiyashi'],[8,'hikarinoya'],[10,'fukkatsu'],[12,'michiru']]},
   ranger:{name:'狩人',cape:'#2f9e44',desc:'素早さが自慢。毒や眠りの矢で相手を弱らせる。',
-    base:{hp:32,mp:10,atk:10,def:6,mag:4,spd:11},grow:{hp:5,mp:2,atk:2,def:1,mag:1,spd:3},
+    base:{hp:32,mp:16,atk:10,def:6,mag:4,spd:11},grow:{hp:5,mp:3,atk:2,def:1,mag:1,spd:3},
     weapons:['bow','sword'],skills:[[1,'nerai'],[3,'dokuya'],[5,'nemuriya'],[7,'kagenui'],[9,'arashi']]}
 };
 
@@ -3003,7 +3003,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 01:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 01:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3019,7 +3019,7 @@ function importCode(c){
   return o;
 }
 function restart(o){
-  const pos=S.pos;S=o||fresh();S.pos=pos;upgrade();roadInit();clamp();sel='hero';DG=null;
+  const pos=S.pos;S=o||fresh();S.pos=pos;upgrade();try{mpFix()}catch(e){}roadInit();clamp();sel='hero';DG=null;
   spawns.length=0;center=null;trail.length=0;lmDirty=true;refill();hud();
   for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
 }
@@ -3310,6 +3310,8 @@ function buy(key){
   else{const b=BOOKS.find(x=>x.sk===k);if(S.gold<b.p||S.learned.includes(k))return;S.gold-=b.p;S.learned.push(k);toast(`みんな「${SKILLS[k].name}」を おぼえた！`)}
   hud();panel();
 }
+function mpFix(){if(S.mpUp2)return;for(const m of S.party||[]){const st=statsOf(m);if(m.mp<st.mp)m.mp=st.mp}S.mpUp2=1;save()} /* 12-25 NAKAI: MPの上がり方を ふやした。いまのセーブは 一度だけ MPを 新しい最大まで もどす（lvOf などの準備が すんでから） */
+try{mpFix()}catch(e){console.warn(e)}
 hud();
 }
 </script>
