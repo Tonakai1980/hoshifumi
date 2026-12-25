@@ -1699,7 +1699,7 @@ function hitE(f,r,t){
 const FXC={fire:['#ffcf4a','#ff7a1a','#e0301e'],ice:['#e8fbff','#8fdcff','#3a9bdc'],bolt:['#fff7a8','#ffe14a','#c9a000'],wind:['#e6ffe0','#8ee08a','#3fa34d'],light:['#ffffff','#fff0b0','#ffd36b']};
 function fxSvg(kind,el){
   const c=FXC[el];
-  if(kind==='slash')return `<path class="sl" d="M18 84 L84 16" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path class="sl" d="M28 88 L88 28" stroke="${c?c[1]:'#ffe9a8'}" stroke-width="3" stroke-linecap="round" style="animation-delay:.06s"/>`;
+  if(kind==='slash')return `<path class="sl" d="M18 14 L84 82" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path class="sl" d="M30 10 L90 70" stroke="${c?c[1]:'#ffe9a8'}" stroke-width="3" stroke-linecap="round" style="animation-delay:.06s"/>`;
   if(el==='fire')return `<g class="pop"><circle cx="50" cy="56" r="42" fill="${c[2]}" opacity=".5"/><circle cx="50" cy="56" r="30" fill="${c[1]}"/><circle cx="50" cy="58" r="15" fill="${c[0]}"/><path d="M24 34 Q30 6 42 26 Q50 -4 58 24 Q70 6 76 34" fill="${c[1]}"/></g>`;
   if(el==='ice')return [[30,30],[68,26],[50,44],[26,62],[72,60]].map(([x,y],i)=>`<path class="fall" style="animation-delay:${i*.05}s" d="M${x} ${y-14} L${x+6} ${y} L${x} ${y+14} L${x-6} ${y}z" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/>`).join('');
   if(el==='bolt')return `<path class="flick" d="M58 -10 L40 34 L56 36 L36 92 L70 30 L54 28 L72 -10z" fill="${c[1]}" stroke="${c[0]}" stroke-width="3"/>`;
@@ -2060,7 +2060,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 12:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 13:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
