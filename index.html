@@ -97,6 +97,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 #battle #petbox b{display:block;font-size:12px}#battle #petbox .pl{display:flex;justify-content:space-between;font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums}#battle #petbox .gb{height:6px}#battle #petbox .gb.at{height:4px;margin-top:3px}
 #battle #petbox.out svg{opacity:.4;filter:grayscale(1)}
 .stage.combo #bfield{animation:flash2 .5s}@keyframes flash2{30%{filter:brightness(2.2)}}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
+.bov{position:fixed;z-index:1200;pointer-events:none}.bov svg{width:100%;height:100%;overflow:visible}
+.bov.aura .as{transform-origin:50% 52%;animation:aspk .5s linear infinite}@keyframes aspk{from{transform:rotate(0) scale(.92)}50%{transform:rotate(6deg) scale(1.04)}to{transform:rotate(12deg) scale(.92)}}
+.foe .mv[data-tint]{transition:filter .1s}.foe .mv[data-tint=fire]{filter:sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.15)}.foe .mv[data-tint=ice]{filter:sepia(1) saturate(3) hue-rotate(160deg) brightness(1.2)}.foe .mv[data-tint=bolt]{filter:sepia(1) saturate(5) hue-rotate(15deg) brightness(1.4)}.foe .mv[data-tint=wind]{filter:sepia(1) saturate(3) hue-rotate(60deg) brightness(1.15)}.foe .mv[data-tint=light]{filter:brightness(1.8) saturate(.6)}
+.fx .flm{transform-origin:50% 100%;animation:flm .55s ease-out both}@keyframes flm{0%{transform:scaleY(.1);opacity:0}30%{transform:scaleY(1.1);opacity:1}70%{transform:scaleY(.9) translateY(-4px)}100%{transform:scaleY(1.2) translateY(-14px);opacity:0}}
+.bov.aura .ar{transform-origin:50% 88%;animation:aring .5s ease-out infinite}@keyframes aring{from{transform:scale(.4);opacity:1}to{transform:scale(1.15);opacity:0}}
+.bov.aura .ap{animation:apart .6s ease-out infinite both}@keyframes apart{from{transform:translateY(0);opacity:1}to{transform:translateY(-55px);opacity:0}}
+.bov.aura .ah{transform-origin:50% 10%;animation:ahand .45s ease-out both}@keyframes ahand{from{transform:translateY(40px) scale(.3);opacity:0}to{transform:none;opacity:1}}
+.bov.prj{left:0;top:0;width:60px;height:60px;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
+.bov.ntag{display:flex;justify-content:center;align-items:flex-end;animation:ntag .9s ease-out both}.bov.ntag span{background:rgba(8,18,30,.9);border:2px solid #ffd36b;color:#fff;font-size:12px;font-weight:bold;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.bov.ntag.foe span{border-color:#ff6a4a}@keyframes ntag{0%{transform:translateY(6px);opacity:0}15%{transform:none;opacity:1}80%{opacity:1}100%{opacity:0}}
+.bov.pnum{display:flex;justify-content:center;animation:pnum .9s ease-out both}.bov.pnum b{font-size:24px;color:#fff;-webkit-text-stroke:1.5px #2b2a1e;paint-order:stroke;text-shadow:0 2px 0 #2b2a1e}
+.bov.pnum.crit b{font-size:30px;color:#ffd34a}.bov.pnum.weak b{color:#ff9a4a}.bov.pnum.ally b{color:#ff6a6a;font-size:20px}.bov.pnum.heal b{color:#8cff9a;font-size:20px}
+@keyframes pnum{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(-6px) scale(1.25);opacity:1}40%{transform:translateY(-10px) scale(1)}100%{transform:translateY(-34px);opacity:0}}
+#bpl .who[data-pose],#petbox[data-pose]{animation-duration:var(--pd,900ms);animation-timing-function:ease-out;animation-fill-mode:both;position:relative;z-index:3}
+#bpl .who[data-pose="cast"],#petbox[data-pose="cast"]{animation-name:pcast}@keyframes pcast{0%{transform:none}25%{transform:translateY(-12px) scale(1.12)}75%{transform:translateY(-16px) scale(1.15)}100%{transform:none}}
+#bpl .who[data-pose="pray"],#petbox[data-pose="pray"]{animation-name:ppray}@keyframes ppray{0%{transform:none}30%{transform:translateY(-8px) scale(1.08)}80%{transform:translateY(-10px) scale(1.1)}100%{transform:none}}
+#bpl .who[data-pose="lunge"],#petbox[data-pose="lunge"]{animation-name:plunge}@keyframes plunge{0%{transform:none}28%{transform:translateY(6px) scale(.94,1.04)}55%{transform:translateY(-40px) scale(1.18)}75%{transform:translateY(-36px) scale(1.15)}100%{transform:none}}
+#battle .stage.shk{animation:shk .3s}#battle .stage.shk2{animation:shk2 .42s}@keyframes shk{25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,1px)}}@keyframes shk2{15%{transform:translate(-8px,4px)}35%{transform:translate(8px,-4px)}55%{transform:translate(-6px,3px)}75%{transform:translate(5px,-2px)}}
 .fx .arw{animation:fxarw .26s ease-out both}@keyframes fxarw{from{transform:translate(-40px,36px);opacity:.4}to{transform:none;opacity:1}}
 .fx .bite-t{animation:fxbt .34s ease-in both}@keyframes fxbt{from{transform:translateY(-22px)}60%{transform:translateY(8px)}to{transform:translateY(4px)}}
 .fx .bite-b{animation:fxbb .34s ease-in both}@keyframes fxbb{from{transform:translateY(22px)}60%{transform:translateY(-8px)}to{transform:translateY(-4px)}}
@@ -2349,7 +2367,7 @@ function ebar(){
 }
 function pbar(){
   $('bpl').innerHTML=party().map(m=>{const st=statsOf(m),ks=[...Object.keys(B.ps[m.id]||{}),...Object.keys(B.pb)].filter(k=>STN[k]),x=ks.length===1&&STN[ks[0]].length<=3?STN[ks[0]]:ks.map(k=>STS[k]).join('');
-    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="who"><svg viewBox="0 0 60 80"${animAttr(m.id)}>${heroInner(m.job,'back',0,MEMBERS[m.id])}</svg></div><div class="card"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">戦闘不能</span>':x?` <span class="st">${x}</span>`:''}</div>
+    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="who"${poseAttr(m.id)}><svg viewBox="0 0 60 80"${animAttr(m.id)}>${heroInner(m.job,'back',0,MEMBERS[m.id])}</svg></div><div class="card"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">戦闘不能</span>':x?` <span class="st">${x}</span>`:''}</div>
       <div class="gl"><span>HP</span><span class="gv">${m.hp}/${st.hp}</span></div><div class="gb hp ${m.hp/st.hp<.25?'lo':m.hp/st.hp<.5?'mid':''}"><i style="width:${100*Math.max(0,m.hp)/st.hp}%"></i></div>
       <div class="gl"><span>MP</span><span class="gv">${m.mp}/${st.mp}</span></div><div class="gb mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i></div><div class="gb at"><i style="width:${B.G?Math.min(100,gOf(m)):0}%"></i></div></div></div>`}).join('');
 }
@@ -2445,24 +2463,24 @@ async function petTurn(){
   const P=B.pet;if(!P||!foesUp().length)return false;const k=PETS[P.id];
   if(P.out){if(--P.out<=0){P.hp=Math.round(P.max*.5);await wait(300);blog(`${k.name}が もどってきた！`)}petBar();return false}
   actAnim('pet','atk');AU.se('pet');
-  await wait(380);const up=foesUp(),f=up[rnd(0,up.length-1)],hit=(mul,nm_,crit=0)=>{B.fx={kind:'phys',el:null,w:/かみ|かじ|きば/.test(nm_)?'fang':/ひっかき|つめ/.test(nm_)?'claw':PETW[P.id]||'fang'};hitE(f,dmg(f,P.pow*mul,edef(f),1,false,null,crit),`${k.name}の ${nm_}！`)};
+  await wait(380);const up=foesUp(),f=up[rnd(0,up.length-1)],hit=async(mul,nm_,crit=0)=>{const w_=/かみ|かじ|きば/.test(nm_)?'fang':/ひっかき|つめ/.test(nm_)?'claw':PETW[P.id]||'fang';await perform('pet',{kind:'phys',w:w_,tg:[f]});B.fx={kind:'phys',el:null,w:w_};hitE(f,dmg(f,P.pow*mul,edef(f),1,false,null,crit),`${k.name}の ${nm_}！`)};
   const hurt=alive().filter(m=>m.hp<statsOf(m).hp*.6).sort((a,b)=>a.hp/statsOf(a).hp-b.hp/statsOf(b).hp),pz=alive().find(m=>ps(m).poison);
-  if(P.id==='dog')hit(1.05,'かみつき');
-  else if(P.id==='cat'){if(Math.random()<.3){skName('れんぞくひっかき');for(let i=0;i<2&&f.hp>0;i++){hit(.6,'れんぞくひっかき',20);await wait(220)}}else hit(.95,'ひっかき',30)}
+  if(P.id==='dog')await hit(1.05,'かみつき');
+  else if(P.id==='cat'){if(Math.random()<.3){skName('れんぞくひっかき');for(let i=0;i<2&&f.hp>0;i++){await hit(.6,'れんぞくひっかき',20);await wait(220)}}else await hit(.95,'ひっかき',30)}
   else if(P.id==='rabbit'){
     if(!B.pb.defup&&Math.random()<.7){skName('まもりのおどり');setTimeout(()=>alive().forEach(x=>fxPm(x,'buff')),30);B.pb.defup=3;blog(`${k.name}の まもりのおどり！ みんなの しゅびアップ！`)}
     else if(!f.es.sleep&&!f.m.rare&&Math.random()<.45){skName('ねむりの歌');blog(`${k.name}の ねむりの歌！`);applyE(f,'sleep',.5)}
-    else hit(.7,'けりあげ')}
-  else if(P.id==='guinea'){if(hurt.length){skName('プイプイヒール');blog(`${k.name}の プイプイヒール！`);heal(hurt[0],Math.round(P.pow*1.8+rnd(0,4)))}else hit(.5,'たいあたり')}
+    else await hit(.7,'けりあげ')}
+  else if(P.id==='guinea'){if(hurt.length){skName('プイプイヒール');blog(`${k.name}の プイプイヒール！`);heal(hurt[0],Math.round(P.pow*1.8+rnd(0,4)))}else await hit(.5,'たいあたり')}
   else if(P.id==='hamster'){const lo=alive().filter(m=>statsOf(m).mp&&m.mp<statsOf(m).mp*.6).sort((a,b)=>a.mp/statsOf(a).mp-b.mp/statsOf(b).mp)[0];
     if(lo&&Math.random()<.8){const mm=Math.min(statsOf(lo).mp-lo.mp,Math.max(2,Math.round(P.pow*.35)));lo.mp+=mm;skName('ひまわりの種');setTimeout(()=>fxPm(lo,'heal'),30);blog(`${k.name}は ほお袋から ひまわりの種を 出した！ ${nm(lo)}の MPが ${mm} もどった`)}
-    else hit(.55,'まえばかじり')}
+    else await hit(.55,'まえばかじり')}
   else if(P.id==='capy'){if(pz){skName('ぽかぽか湯');blog(`${k.name}の ぽかぽか湯！`);delete ps(pz).poison;blog(`${nm(pz)}の どくが 消えた。`)}
     else if(alive().some(m=>m.hp<statsOf(m).hp*.85)){skName('ぽかぽか湯');blog(`${k.name}の ぽかぽか湯！ あたたかい湯気が みんなを つつむ`);for(const m of alive())heal(m,Math.round(P.pow*.7+rnd(0,2)))}
-    else hit(.5,'ずつき')}
+    else await hit(.5,'ずつき')}
   else if(P.id==='marmot'){const tg=up.find(x=>!x.es.defdown&&!x.m.rare);
     if(tg&&Math.random()<.55){skName('おおごえ');blog(`${k.name}の おおごえ！`);for(const x of up)if(!x.es.defdown)applyE(x,'defdown',.6)}
-    else{B.fx={kind:'phys',el:null,w:'mace'};skName('いしなげ');hitE(f,dmg(f,P.pow*.9,edef(f),1,false,null),`${k.name}は 石を 投げた！`)}}
+    else{skName('いしなげ');await perform('pet',{kind:'phys',w:'throw',tg:[f]});B.fx={kind:'phys',el:null,w:'mace'};hitE(f,dmg(f,P.pow*.9,edef(f),1,false,null),`${k.name}は 石を 投げた！`)}}
   pbar();hud();petBar();
   if(!foesUp().length){await wait(300);win();return true}
   return false;
@@ -2510,7 +2528,7 @@ function hitE(f,r,t){
   {const x=B.fx||{kind:'slash'};fxFoe(f,x.kind==='phys'?'slash':x.kind,x.el,x.kind==='phys'?x.w:null)}
   if(r.crit)AU.se('crit');
   if(f.m.rare){r={x:r.crit?2:1,crit:r.crit}} // 希少モンスターは 何でも1（会心は2）
-  f.hp-=r.x;ebar();
+  f.hp-=r.x;ebar();{const fe=$('foes')?.children[B.foes.indexOf(f)]?.querySelector('svg');popNum(fe,r.x,r.crit?'crit':r.weak?'weak':'');if(r.crit||r.weak)shake(r.crit)}
   const e=$('foes').children[B.foes.indexOf(f)].querySelector('svg');e.classList.remove('hit');void e.getBoundingClientRect();e.classList.add('hit');
   blog(`${t?t+' ':''}${r.crit?'会心！ ':''}${r.weak?'弱点をついた！ ':''}${r.resist?'あまり効いていない… ':''}${f.name}に ${r.x} のダメージ`);
   if(f.hp<=0)blog(`${f.name}を たおした！`);
@@ -2526,6 +2544,7 @@ function fxSvg(kind,el,w){
   if(kind==='slash'&&w==='claw')return [0,1,2].map(i=>`<path class="sl" style="animation-delay:${i*.06}s" d="M${74+i*10} ${12+i*4} Q${54+i*10} ${48} ${24+i*10} ${84-i*2}" fill="none" stroke="${i===1&&ec?ec:'#fff'}" stroke-width="${i===1?6:5}" stroke-linecap="round"/>`).join('')+[0,1,2].map(i=>`<path class="sl" style="animation-delay:${.04+i*.06}s" d="M${74+i*10} ${12+i*4} Q${54+i*10} ${48} ${24+i*10} ${84-i*2}" fill="none" stroke="#e04a4a" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>`).join('');
   if(kind==='slash'&&w==='mace')return `<g class="pop"><path d="M50 14 L58 38 L84 32 L64 50 L84 68 L58 62 L50 88 L42 62 L16 68 L36 50 L16 32 L42 38z" fill="${ec||'#ffe9a8'}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="#fff"/></g>`;
   if(kind==='slash')return `<path class="sl" d="M18 14 L84 82" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path class="sl" d="M30 10 L90 70" stroke="${c?c[1]:'#ffe9a8'}" stroke-width="3" stroke-linecap="round" style="animation-delay:.06s"/>`;
+  if(el==='fire'&&kind!=='slash')return [[22,.8,0],[38,1.1,.06],[52,1.3,.02],[66,1,.09],[80,.75,.04]].map(([x,h,d])=>`<path class="flm" style="animation-delay:${d}s" d="M${x-12} 100 Q${x-14} ${100-40*h} ${x-2} ${100-70*h} Q${x} ${100-50*h} ${x+5} ${100-62*h} Q${x+14} ${100-34*h} ${x+12} 100z" fill="${c[1]}" stroke="${c[2]}" stroke-width="2"/><path class="flm" style="animation-delay:${d+.03}s" d="M${x-6} 100 Q${x-6} ${100-26*h} ${x} ${100-42*h} Q${x+7} ${100-24*h} ${x+6} 100z" fill="${c[0]}"/>`).join('');
   if(el==='fire')return `<g class="pop"><circle cx="50" cy="56" r="42" fill="${c[2]}" opacity=".5"/><circle cx="50" cy="56" r="30" fill="${c[1]}"/><circle cx="50" cy="58" r="15" fill="${c[0]}"/><path d="M24 34 Q30 6 42 26 Q50 -4 58 24 Q70 6 76 34" fill="${c[1]}"/></g>`;
   if(el==='ice')return [[30,30],[68,26],[50,44],[26,62],[72,60]].map(([x,y],i)=>`<path class="fall" style="animation-delay:${i*.05}s" d="M${x} ${y-14} L${x+6} ${y} L${x} ${y+14} L${x-6} ${y}z" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/>`).join('');
   if(el==='bolt')return `<path class="flick" d="M58 -10 L40 34 L56 36 L36 92 L70 30 L54 28 L72 -10z" fill="${c[1]}" stroke="${c[0]}" stroke-width="3"/>`;
@@ -2539,7 +2558,8 @@ function fxSvg(kind,el,w){
 }
 function fxOn(host,kind,el,ms=650,w){if(!host)return;const d=document.createElement('div');d.className='fx';d.innerHTML=`<svg viewBox="0 0 100 100">${fxSvg(kind,el,w)}</svg>`;host.append(d);setTimeout(()=>d.remove(),ms)}
 const WSE={staff:'staff',bow:'arrow',fang:'bite',claw:'claw',mace:'blunt'};
-const fxFoe=(f,kind,el,w)=>(AU.se(kind==='slash'?(el||WSE[w]||'slash'):(el||kind)),fxOn($('foes').children[B.foes.indexOf(f)],kind,el,650,w));
+function tint(f,el){const v=$('foes')?.children[B.foes.indexOf(f)]?.querySelector('.mv');if(!v||!el)return;v.dataset.tint=el;clearTimeout(v._tt);v._tt=setTimeout(()=>delete v.dataset.tint,520*spd())}
+const fxFoe=(f,kind,el,w)=>(AU.se(kind==='slash'?(el||WSE[w]||'slash'):(el||kind)),tint(f,kind==='slash'?null:el),fxOn($('foes').children[B.foes.indexOf(f)],kind,el,650,w));
 // 仲間の欄は 作りなおされることがあるので、画面に重ねた別の層に出す
 function fxPm(m,kind){AU.se(kind);const e=$('bpl').children[party().indexOf(m)];if(!e)return;const r=e.getBoundingClientRect(),d=document.createElement('div');d.className='fx';d.style.cssText=`inset:auto;position:fixed;left:${r.left}px;top:${r.top-20}px;width:${r.width}px;height:${r.height+20}px`;d.innerHTML=`<svg viewBox="0 0 100 100" style="max-width:${Math.min(r.width,r.height+20)}px">${fxSvg(kind)}</svg>`;$('battle').append(d);setTimeout(()=>d.remove(),900)}
 function applyE(f,st,ch){
@@ -2551,7 +2571,7 @@ function applyE(f,st,ch){
 const pickT=t=>t&&t.hp>0?t:foesUp()[0];
 const targets=(k,t)=>k.all?foesUp():[pickT(t)];
 const weakest=()=>alive().sort((a,b)=>a.hp/statsOf(a).hp-b.hp/statsOf(b).hp)[0];
-function heal(t,amt,cure){setTimeout(()=>fxPm(t,'heal'),30);const st=statsOf(t),h=Math.min(st.hp-t.hp,amt);t.hp+=h;blog(`${nm(t)}の HPが ${h} かいふく`);if(cure&&ps(t).poison){delete ps(t).poison;blog(`${nm(t)}の どくが 消えた。`)}}
+function heal(t,amt,cure){setTimeout(()=>fxPm(t,'heal'),30);const st=statsOf(t),h=Math.min(st.hp-t.hp,amt);t.hp+=h;if(B)setTimeout(()=>popNum(actorEl(t),'+'+h,'heal'),40);blog(`${nm(t)}の HPが ${h} かいふく`);if(cure&&ps(t).poison){delete ps(t).poison;blog(`${nm(t)}の どくが 消えた。`)}}
 function revive(frac){const t=party().find(m=>m.hp<=0);if(!t)return;t.hp=Math.max(1,Math.round(statsOf(t).hp*frac));B.ps[t.id]={};blog(`${nm(t)}が 生きかえった！`)}
 const needsTarget=a=>{
   if(foesUp().length<2)return false;
@@ -2561,10 +2581,63 @@ const needsTarget=a=>{
   if(a.startsWith('i:'))return !!CONS[a.slice(2)].hit;
   return false;
 };
+/* ===== 12-25 NAKAI要望：戦闘の迫力と「だれが 何をしたか」 =====
+   技名 → 少し前に出て 腕を上げる前振り → 体のまわりにエフェクト → 技や魔法が 体から出て 敵に飛ぶ → 当たる。
+   メッセージの速さ（おそい・ふつう・はやい）で 長さが変わる */
+const POSE={};
+function poseAttr(id){const a=POSE[id];if(!a)return '';const dt=performance.now()-a.t;if(dt>a.d){delete POSE[id];return ''}return ` data-pose="${a.k}" style="--pd:${a.d}ms;animation-delay:-${Math.round(dt)}ms"`}
+function actorEl(m){if(m==='pet')return document.querySelector('#petbox svg');const i=party().indexOf(m);return $('bpl')?.children[i]?.querySelector('.who')}
+function setPose(m,k,d){const id=m==='pet'?'pet':m.id;POSE[id]={k,t:performance.now(),d};const e=m==='pet'?document.querySelector('#petbox'):actorEl(m);if(!e)return;e.removeAttribute('data-pose');void e.getBoundingClientRect();e.dataset.pose=k;e.style.setProperty('--pd',d+'ms');e.style.animationDelay='0ms'}
+const ELC=el=>FXC[el]||['#ffffff','#ffe9a8','#e0b040'];
+function ovl(r,html,cls,ms){const d=document.createElement('div');d.className='bov '+(cls||'');d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;d.innerHTML=html;document.body.append(d);setTimeout(()=>d.remove(),ms);return d}
+function aura(m,el,kind,ms){const e=actorEl(m);if(!e)return;const r=e.getBoundingClientRect(),c=kind==='heal'?['#e8ffe8','#8cff9a','#2f9e44']:kind==='phys'?['#ffffff','#ffe9a8','#ff9a4a']:ELC(el);
+  const pr=[...Array(7)].map((_,i)=>`<circle class="ap" style="animation-delay:${i*60}ms" cx="${18+i*11}" cy="${80-((i*37)%20)}" r="${2.5+i%3}" fill="${c[i%2]}"/>`).join('');
+  const spk=[...Array(28)].map((_,i)=>{const a=i/28*Math.PI*2,R=i%2?30:38;return `${(50+Math.cos(a)*R*.8).toFixed(1)},${(52+Math.sin(a)*R).toFixed(1)}`}).join(' ');
+  const glow=kind==='phys'?'':`<polygon class="as" points="${spk}" fill="${c[1]}" fill-opacity=".28" stroke="${c[2]}" stroke-width="2"/>`;
+  const hand=kind==='phys'?'':`<circle class="ah" cx="50" cy="10" r="5" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/><path class="ah" d="M50 2 v-4 M42 6 l-3 -3 M58 6 l3 -3" stroke="${c[0]}" stroke-width="2" stroke-linecap="round"/>`;
+  const S_=Math.max(r.width*2,r.height*1.5);ovl({left:r.left+r.width/2-S_/2,top:r.bottom-S_*.92,width:S_,height:S_},`<svg viewBox="0 0 100 100"><ellipse class="ar" cx="50" cy="88" rx="44" ry="10" fill="none" stroke="${c[1]}" stroke-width="4"/><ellipse class="ar" style="animation-delay:120ms" cx="50" cy="88" rx="30" ry="7" fill="none" stroke="${c[2]}" stroke-width="3"/>${glow}${pr}${hand}</svg>`,'aura',ms+200)}
+function nameTag(el,text,cls){if(!el)return;const r=el.getBoundingClientRect();const d=ovl({left:r.left+r.width/2-60,top:cls==='foe'?r.bottom-4:r.top-22,width:120,height:20},`<span>${text}</span>`,'ntag '+(cls||''),900*spd()+300)}
+function prjSvg(kind,el,w){const c=ELC(el);
+  if(kind==='heal')return `<circle r="9" fill="#8cff9a" stroke="#fff" stroke-width="3"/><path d="M-2 -6h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#2f9e44"/>`;
+  if(kind==='phys'){if(w==='bow')return `<path d="M-22 0 H12" stroke="#7a4e30" stroke-width="3"/><path d="M12 -6 L24 0 L12 6z" fill="${c[1]}" stroke="#2b2a1e" stroke-width="1.5"/><path d="M-22 0 l-6 -6 M-22 0 l-6 6" stroke="#e05050" stroke-width="2.5"/>`;
+    if(w==='staff')return `<circle r="10" fill="${c[1]}" stroke="#fff" stroke-width="3"/><path d="M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2z" fill="#fff"/>`;
+    if(w==='throw')return `<circle r="8" fill="#9a8a70" stroke="#2b2a1e" stroke-width="2"/>`;
+    return `<path d="M-40 -3 L14 -1 L22 0 L14 1 L-40 3z" fill="#fff" opacity=".9"/><path d="M-30 -8 L10 -3 M-30 8 L10 3" stroke="${c[1]}" stroke-width="2.5" stroke-linecap="round"/>`}
+  if(el==='fire')return `<circle r="13" fill="${c[2]}" opacity=".6"/><circle r="9" fill="${c[1]}"/><circle r="4.5" fill="${c[0]}"/><path d="M-10 -4 Q-24 0 -34 -2 M-10 4 Q-24 2 -32 6" stroke="${c[1]}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+  if(el==='ice')return `<path d="M-10 0 L0 -6 L18 0 L0 6z" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/><path d="M-16 -6 L-24 -8 M-16 6 L-24 8" stroke="${c[0]}" stroke-width="2"/>`;
+  if(el==='bolt')return `<path d="M-30 -4 L-12 2 L-6 -6 L8 2 L14 -4 L26 0" stroke="${c[1]}" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M-30 -4 L-12 2 L-6 -6 L8 2 L14 -4 L26 0" stroke="#fff" stroke-width="2" fill="none"/>`;
+  if(el==='wind')return `<g fill="none" stroke-linecap="round"><path d="M-12 0 A12 12 0 1 1 12 0" stroke="${c[1]}" stroke-width="5"/><path d="M-6 0 A6 6 0 1 0 6 0" stroke="${c[2]}" stroke-width="3"/></g>`;
+  if(el==='light')return `<circle r="11" fill="${c[1]}" opacity=".8"/><circle r="5" fill="#fff"/>${[0,1,2,3].map(i=>`<rect x="-1.5" y="-18" width="3" height="10" fill="${c[2]}" transform="rotate(${i*90})"/>`).join('')}`;
+  return `<circle r="10" fill="#c9b6ff" stroke="#fff" stroke-width="3"/>`}
+function shoot(fromEl,toEl,kind,el,w,ms){if(!fromEl||!toEl)return Promise.resolve();const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
+  const x0=a.left+a.width/2,y0=a.top+a.height*.35,x1=b.left+b.width/2,y1=b.top+b.height*.5,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
+  const d=ovl({left:0,top:0,width:60,height:60},`<svg viewBox="-30 -30 60 60" width="60" height="60" style="overflow:visible">${prjSvg(kind,el,w)}</svg>`,'prj',ms+80);
+  const rot=kind==='phys'||el==='ice'||el==='bolt'||el==='fire'?ang:0,arc=kind==='phys'&&w!=='throw'?0:-Math.min(60,Math.abs(x1-x0)*.25+20);
+  const T=(x,y,s)=>`translate(${x-30}px,${y-30}px) rotate(${rot}deg) scale(${s})`;
+  try{d.animate([{transform:T(x0,y0,.5),opacity:.2},{transform:T((x0+x1)/2,(y0+y1)/2+arc,1.15),opacity:1,offset:.5},{transform:T(x1,y1,1.25),opacity:1}],{duration:ms,easing:'ease-in',fill:'forwards'})}catch(e){}
+  return new Promise(r=>setTimeout(r,ms))}
+/* だれかの 行動の前振りと 飛んでいく所まで。tg は 敵か味方（複数可） */
+async function perform(m,o){
+  if(!B)return;const K=spd(),phys=o.kind==='phys',melee=phys&&!['bow','staff','throw'].includes(o.w);
+  const wu=Math.round((phys?300:480)*K),fl=Math.round((melee?200:320)*K);
+  if(o.name)skName(o.name);
+  nameTag(m==='pet'?document.querySelector('#petbox svg'):actorEl(m),m==='pet'?PETS[B.pet.id].name:nm(m),'ally');
+  setPose(m,melee?'lunge':o.kind==='heal'||o.kind==='buff'?'pray':'cast',wu+fl+260*K);
+  aura(m,o.el,o.kind==='buff'?'heal':o.kind,wu+fl);
+  await new Promise(r=>setTimeout(r,wu));
+  const from=m==='pet'?document.querySelector('#petbox svg'):actorEl(m),T=(o.tg||[]).filter(Boolean);
+  if(!T.length||o.kind==='buff'){await new Promise(r=>setTimeout(r,fl*.6));return}
+  const els=T.map(t=>t.m?$('foes')?.children[B.foes.indexOf(t)]?.querySelector('svg'):actorEl(t));
+  await Promise.all(els.map((e,i)=>new Promise(r=>setTimeout(r,i*50*K)).then(()=>shoot(from,e,o.kind==='mag'||o.kind==='debuff'?'mag':o.kind,o.el,o.w,fl))));
+}
+/* 当たったときの 数字と ゆれ */
+function popNum(el,txt,cls){if(!el)return;const r=el.getBoundingClientRect();const d=ovl({left:r.left+r.width/2-40,top:r.top+r.height*.25,width:80,height:30},`<b>${txt}</b>`,'pnum '+(cls||''),1000)}
+function shake(big){const s=$('stage');if(!s)return;s.classList.remove('shk','shk2');void s.offsetWidth;s.classList.add(big?'shk2':'shk');setTimeout(()=>s.classList.remove('shk','shk2'),450)}
 function skName(t){const e=$('skname');if(!e)return;e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 async function useSkill(m,id,t){
   skName(SKILLS[id].name);
-  {const k=SKILLS[id];actAnim(m,k.kind==='mag'||k.kind==='debuff'?'mag':k.kind==='heal'||k.kind==='buff'||k.revive?'heal':'atk',k.el)}
+  {const k=SKILLS[id];actAnim(m,k.kind==='mag'||k.kind==='debuff'?'mag':k.kind==='heal'||k.kind==='buff'||k.revive?'heal':'atk',k.el);
+   await perform(m,{kind:k.revive||k.kind==='heal'?'heal':k.kind==='buff'?'buff':k.kind==='mag'?'mag':k.kind==='debuff'?'debuff':'phys',el:k.el||(k.kind==='mag'?null:gear(m).el),w:wtOf(m),tg:k.revive||k.kind==='buff'?[]:k.kind==='heal'?(k.all?alive():[weakest()]):k.rand?[foesUp()[0]]:targets(k,t)})}
   B.fx={kind:SKILLS[id].kind==='mag'?'mag':'phys',el:SKILLS[id].el||(SKILLS[id].kind==='mag'?null:gear(m).el),w:wtOf(m)};
   const k=SKILLS[id],st=bst(m),g=gear(m),n=k.hits||1;m.mp-=k.mp;
   if(k.revive){blog(`${nm(m)}は ${k.name}を となえた！`);revive(k.revive);return}
@@ -2588,6 +2661,7 @@ async function useCombo(id,t){
   B.fx={kind:'mag',el:COMBOS[id].el};skName('合体技 '+COMBOS[id].name);
   const k=COMBOS[id],team=comboTeam(id,alive().filter(rdy),B.cur);
   team.forEach(x=>{x.mp-=k.mp;setG(x,0);actAnim(x,'mag',k.el)});
+  await Promise.all(team.map(x=>perform(x,{kind:'mag',el:k.el,tg:k.rand?[foesUp()[0]]:targets(k,t)})));
   blog(`${team.map(nm).join('と')}の 合体技「${k.name}」！`);
   $('stage').classList.add('combo');await wait(500);$('stage').classList.remove('combo');
   const sum=team.reduce((a,x)=>{const s=bst(x);return a+Math.max(s.atk,s.mag)},0);
@@ -2614,7 +2688,7 @@ async function act(a){
   if(a==='atk'||a==='def'||a.startsWith('i:'))actAnim(m,a==='atk'?'atk':a==='def'?'def':'item');
   const st=bst(m);
   B.fx={kind:'phys',el:gear(m).el,w:wtOf(m)};
-  if(a==='atk'){const f=pickT(t),r=dmg(f,st.atk,edef(f),1,false,gear(m).el,st.spd);hitE(f,r,`${nm(m)}の こうげき！`)}
+  if(a==='atk'){const f=pickT(t);await perform(m,{kind:'phys',el:gear(m).el,w:wtOf(m),tg:[f]});const r=dmg(f,st.atk,edef(f),1,false,gear(m).el,st.spd);hitE(f,r,`${nm(m)}の こうげき！`)}
   else if(a==='def'){B.guard.add(m);blog(`${nm(m)}は 身をまもっている。`)}
   else if(a==='run'){
     const sp=alive().reduce((s,x)=>s+statsOf(x).spd,0)/alive().length,es=foesUp().reduce((s,f)=>s+f.st.spd,0)/foesUp().length;
@@ -2624,8 +2698,9 @@ async function act(a){
   }else if(a.startsWith('i:')){
     const k=a.slice(2),c=CONS[k];S.bag[k]--;
     if(c.run){blog(`${nm(m)}は ${c.name}を なげた！ すがたを くらまして にげた。`);return endBattle()}
-    if(c.hit){B.fx={kind:'mag',el:c.el};skName(c.name);const f=pickT(t),mo=f.m,w=(mo.weak||[]).includes(c.el),rs=(mo.res||[]).includes(c.el);hitE(f,{x:Math.round(c.hit*(w?1.5:1)*(rs?.5:1)),weak:w,resist:rs},`${nm(m)}は ${c.name}を なげた！`)}
+    if(c.hit){B.fx={kind:'mag',el:c.el};const f=pickT(t);await perform(m,{kind:'phys',w:'throw',el:c.el,name:c.name,tg:[f]});const mo=f.m,w=(mo.weak||[]).includes(c.el),rs=(mo.res||[]).includes(c.el);hitE(f,{x:Math.round(c.hit*(w?1.5:1)*(rs?.5:1)),weak:w,resist:rs},`${nm(m)}は ${c.name}を なげた！`)}
     else{
+      await perform(m,{kind:'heal',name:c.name,tg:c.revive?[]:[c.cure&&!c.hp?alive().find(x=>ps(x).poison)||m:weakest()]});
       blog(`${nm(m)}は ${c.name}を つかった。`);
       if(c.revive)revive(c.revive);
       else{
@@ -2653,8 +2728,8 @@ async function foeAct0(f){
     const tg=alive()[rnd(0,alive().length-1)],st=bst(tg),g=gear(tg),el=mo.el||null,cut=el&&g.res.has(el);
     let x=Math.max(1,Math.round(f.st.atk-st.def*0.5+rnd(-2,2)));const crit=Math.random()<.05;
     if(crit)x=Math.round(x*1.6);if(cut)x=Math.max(1,Math.round(x/2));if(B.guard.has(tg))x=Math.max(1,Math.round(x/2));
-    foeAnim(f,'atk');await wait(230);AU.se('ehit');
-    tg.hp=Math.max(0,tg.hp-x);actAnim(tg,'hurt');
+    {const fe=$('foes')?.children[B.foes.indexOf(f)]?.querySelector('svg');nameTag(fe,f.name,'foe');foeAnim(f,'atk');if(el)await shoot(fe,actorEl(tg),'mag',el,null,Math.round(300*spd()));else await wait(230)}AU.se('ehit');
+    tg.hp=Math.max(0,tg.hp-x);actAnim(tg,'hurt');popNum(actorEl(tg),x,'ally');if(crit)shake(1);
     $('stage').classList.remove('shake');void $('stage').offsetWidth;$('stage').classList.add('shake');
     blog(`${f.name}の ${el?EL[el]+'の':''}こうげき！ ${crit?'つうこん！ ':''}${cut?'装備が防いだ！ ':''}${nm(tg)}に ${x} のダメージ`);
     if(tg.hp<=0){await wait(300);blog(`${nm(tg)}は 戦闘不能に なった…`)}
@@ -2881,7 +2956,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 23:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 23:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
