@@ -382,7 +382,9 @@ const CONS = {
   enseki:{name:'爆炎石',p:70,desc:'火属性で 60 のダメージ',hit:60,el:'fire'},
   hyoseki:{name:'凍結石',p:70,desc:'氷属性で 60 のダメージ',hit:60,el:'ice'},
   raiseki:{name:'雷撃石',p:70,desc:'雷属性で 60 のダメージ',hit:60,el:'bolt'},
-  kemuri:{name:'けむり玉',p:30,desc:'かならず にげられる',run:1}
+  kemuri:{name:'けむり玉',p:30,desc:'かならず にげられる',run:1},
+  // 12-25 NAKAI: 宿屋が遠いときの テント（戦闘の外で使う、85%まで回復、宿屋より少し割高）
+  tent:{name:'テント',p:150,desc:'戦闘の外で使う。仲間みんなの HPとMPを 最大の85%まで 回復',tent:.85,field:1}
 };
 /* スキル屋の本（どのジョブでも覚えた技を使える） */
 const BOOKS = [
@@ -457,10 +459,10 @@ function sprite(m){
 const KEY='hoshifumi.v1';
 // 仲間（見た目と最初のジョブ）
 const MEMBERS={
-  hero:{name:'あなた',hair:'#4a3426',job:'swordsman',start:['wood_sword','cloth']},
-  rio:{name:'リオ',hair:'#e0a43a',job:'starcaster',start:['oak_staff','cloth'],talk:'星の呪文なら まかせて！'},
-  mina:{name:'ミナ',hair:'#c2476b',long:1,job:'mender',start:['pray_mace','cloth'],talk:'けがをしたら すぐ言ってね。'},
-  kai:{name:'カイ',hair:'#2f3a4a',job:'ranger',start:['hunt_bow','cloth'],talk:'弓の腕は だれにも負けない。'}
+  hero:{name:'あなた',hair:'#4a3426',sex:'m',hs:'spiky',eye:'#3a2a1a',job:'swordsman',start:['wood_sword','cloth']},
+  rio:{name:'リオ',hair:'#e0a43a',sex:'f',hs:'pony',eye:'#2a5aa8',job:'starcaster',start:['oak_staff','cloth'],talk:'星の呪文なら まかせて！'},
+  mina:{name:'ミナ',hair:'#c2476b',long:1,sex:'f',hs:'long',eye:'#7a2a4a',job:'mender',start:['pray_mace','cloth'],talk:'けがをしたら すぐ言ってね。'},
+  kai:{name:'カイ',hair:'#2f3a4a',sex:'m',hs:'messy',eye:'#1a3a2a',skin:'#e9bd94',job:'ranger',start:['hunt_bow','cloth'],talk:'弓の腕は だれにも負けない。'}
 };
 const PMAX=3; // いっしょに歩ける人数
 function newJobs(){const j={};for(const k in JOBS)j[k]={lv:1,exp:0};return j}
@@ -754,24 +756,90 @@ const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(L
 const MIMG={};for(const m of MONS)MIMG[m.id]=bake(sprite(m),'0 0 100 100',100,100,.4);
 const OPAL=['#7fd6c8','#c89be8','#f3a6a0','#a8d878'].map(c=>bake(sprite({shape:'cham',c}),'0 0 100 100',100,100,.4));
 const WEAPON={sword:'<path d="M46 30 L52 4" stroke="#e8eef2" stroke-width="4"/><path d="M42 30 L52 32" stroke="#c9a03a" stroke-width="4"/>',staff:'<path d="M48 64 L50 6" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#8fe3ff"/>',mace:'<path d="M48 60 L50 18" stroke="#8a5a3a" stroke-width="4"/><circle cx="50" cy="14" r="7" fill="#c9cfd4"/>',bow:'<path d="M46 8 Q60 32 46 56" stroke="#8a5a3a" stroke-width="4" fill="none"/><path d="M46 8 L46 56" stroke="#eee" stroke-width="1.5"/>'};
+// 12-25 NAKAI要望：キャラクター・男女・ジョブで ひと目で見分けがつく絵（オリジナル）
+// 男女で体つきと顔、キャラごとに髪型と色、ジョブごとに 服・かぶり物・武器・小物が変わる
+const JOBLOOK={
+  swordsman:{kind:'tunic',body:'#b3bdc7',trim:'#7d8894',cape:'#c0392b',leg:'#4a4036',boot:'#6b4a2e',belt:'#8a5a3a'},
+  starcaster:{kind:'robe',body:'#3b5bdb',trim:'#ffd34a',leg:'#2a3a8a',boot:'#2a3a8a',belt:'#ffd34a'},
+  mender:{kind:'robe',body:'#f4efe2',trim:'#3fa34d',leg:'#c9bfa6',boot:'#8a6a4a',belt:'#3fa34d'},
+  ranger:{kind:'tunic',body:'#6f9a3e',trim:'#8a5a3a',cape:'#2f7d3a',leg:'#5b4a3a',boot:'#7a4e30',belt:'#5a3a22'}
+};
+const STAR=(x,y,r,c)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return `<path d="${d}z" fill="${c}" stroke="#2b2a1e" stroke-width="1.2"/>`};
 function heroInner(job,dir,fr,look=MEMBERS.hero){
-  const j=JOBS[job],cape=j.cape,SK='#f6d2b0',HR=look.hair,TU='#eadbb8',BE='#8a5a3a',LG='#5b4a3a';
-  const wp=dx=>`<g transform="translate(${dx},0)">${WEAPON[j.weapons[0]]}</g>`;
-  const a=fr?-3:0,b=fr?0:-3; // 足踏み
-  const legs=`<rect x="21" y="${62+a}" width="7" height="${14+a/2}" fill="${LG}"/><rect x="32" y="${62+b}" width="7" height="${14+b/2}" fill="${LG}"/>`;
-  const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="2" fill="#222"/>`;
-  const lk=look.long?{front:`<path d="M16 24 Q12 40 17 46 L21 26z M44 24 Q48 40 43 46 L39 26z" fill="${HR}" ${OL}/>`,fdiag:`<path d="M18 24 Q13 40 18 46 L22 26z" fill="${HR}" ${OL}/>`,side:`<path d="M21 26 Q14 42 22 48 L28 30z" fill="${HR}" ${OL}/>`,bdiag:`<path d="M17 28 Q16 46 30 47 Q42 46 42 30z" fill="${HR}" ${OL}/>`,back:`<path d="M17 28 Q16 47 30 48 Q44 47 43 28z" fill="${HR}" ${OL}/>`}:{};
-  return heroBody(dir)+(lk[dir]||'');
-  function heroBody(dir){
-  switch(dir){
-    case 'front':return `<g ${OL}><path d="M14 46 L30 30 L46 46 L44 70 L16 70z" fill="${cape}"/>${legs}<path d="M19 40 L41 40 L43 64 L17 64z" fill="${TU}"/><rect x="17" y="54" width="26" height="5" fill="${BE}"/><circle cx="30" cy="26" r="13" fill="${SK}"/><path d="M16 25 Q18 8 30 9 Q44 8 44 25 Q38 17 30 18 Q22 17 16 25z" fill="${HR}"/></g>${eye(25,27)}${eye(35,27)}${wp(0)}`;
-    case 'fdiag':return `<g ${OL}><path d="M11 46 L27 30 L43 46 L40 70 L12 70z" fill="${cape}"/>${legs}<path d="M20 40 L41 40 L43 64 L18 64z" fill="${TU}"/><rect x="18" y="54" width="25" height="5" fill="${BE}"/><circle cx="31" cy="26" r="13" fill="${SK}"/><path d="M18 30 Q14 10 31 9 Q45 9 45 24 Q40 17 33 18 Q26 18 22 24 Q20 28 18 30z" fill="${HR}"/></g>${eye(31,27)}${eye(39,27)}${wp(1)}`;
-    case 'side':{
-      const l1=fr?'M26 62 L22 76 L28 77 L31 63z':'M26 62 L18 75 L24 77 L31 63z',l2=fr?'M30 62 L34 76 L40 76 L35 62z':'M30 62 L38 75 L44 74 L35 62z';
-      return `<g ${OL}><path d="M26 36 L10 70 L32 68 L34 40z" fill="${cape}"/><path d="${l1}" fill="${LG}"/><path d="${l2}" fill="${LG}"/><path d="M23 40 L37 40 L39 64 L21 64z" fill="${TU}"/><rect x="21" y="54" width="18" height="5" fill="${BE}"/><circle cx="32" cy="26" r="13" fill="${SK}"/><path d="M45 28 L48 30 L44 31" fill="${SK}"/><path d="M19 30 Q16 9 32 10 Q45 10 45 21 Q38 17 33 20 Q30 24 29 31 Q24 33 19 30z" fill="${HR}"/></g>${eye(40,26)}${wp(-4)}`;}
-    case 'bdiag':return `${wp(-34)}<g ${OL}>${legs}<path d="M19 40 L41 40 L43 64 L17 64z" fill="${TU}"/><path d="M13 38 L29 33 L45 38 L45 65 L13 65z" fill="${cape}"/><circle cx="31" cy="26" r="13" fill="${SK}"/><path d="M17 30 Q14 10 31 9 Q46 10 44 23 Q41 28 39 34 Q28 38 17 30z" fill="${HR}"/><ellipse cx="42" cy="28" rx="3" ry="4" fill="${SK}"/></g>`;
-    default:return `${wp(-36)}<g ${OL}>${legs}<path d="M19 40 L41 40 L43 64 L17 64z" fill="${TU}"/><path d="M14 38 L30 33 L46 38 L46 65 L14 65z" fill="${cape}"/><circle cx="30" cy="26" r="13" fill="${SK}"/><path d="M17 31 Q14 10 30 9 Q46 10 43 31 Q30 37 17 31z" fill="${HR}"/></g><path d="M22 18 Q30 14 38 18" stroke="rgba(255,255,255,.25)" stroke-width="2" fill="none"/>`;
-  }}
+  const J=JOBLOOK[job]||JOBLOOK.swordsman,F=look.sex==='f',SK=look.skin||'#f6d2b0',HR=look.hair,EY=look.eye||'#222';
+  const face=dir==='front'||dir==='fdiag'||dir==='side',side=dir==='side',back=dir==='back'||dir==='bdiag';
+  const hx={front:30,fdiag:31,side:32,bdiag:31,back:30}[dir];
+  const a=fr?-3:0,b=fr?0:-3;
+  // 足
+  let legs;
+  if(side){const l1=fr?'M26 60 L22 75 L28 76 L31 61z':'M26 60 L18 74 L24 76 L31 61z',l2=fr?'M30 60 L34 75 L40 75 L35 60z':'M30 60 L38 74 L44 73 L35 60z';
+    legs=J.kind==='robe'?`<ellipse cx="${fr?26:21}" cy="75" rx="4" ry="2.4" fill="${J.boot}"/><ellipse cx="${fr?37:41}" cy="74" rx="4" ry="2.4" fill="${J.boot}"/>`:`<path d="${l1}" fill="${J.leg}"/><path d="${l2}" fill="${J.leg}"/>`;}
+  else legs=J.kind==='robe'?`<ellipse cx="24" cy="${75+a/2}" rx="4.5" ry="2.6" fill="${J.boot}"/><ellipse cx="36" cy="${75+b/2}" rx="4.5" ry="2.6" fill="${J.boot}"/>`
+    :`<rect x="21" y="${60+a}" width="7" height="${15+a/2}" fill="${J.leg}"/><rect x="32" y="${60+b}" width="7" height="${15+b/2}" fill="${J.leg}"/><rect x="20" y="${71+a/2}" width="9" height="5" fill="${J.boot}"/><rect x="31" y="${71+b/2}" width="9" height="5" fill="${J.boot}"/>`;
+  // 胴（男は肩はば広め、女は細めで すそが広がる）
+  const w=side?(F?7:8):(F?9:11.5),c=side?30:30;
+  let torso;
+  if(J.kind==='robe')torso=`<path d="M${c-w} 40 Q${c} ${F?37:36} ${c+w} 40 L${c+w+(F?8:6)} 74 L${c-w-(F?8:6)} 74z" fill="${J.body}"/>`;
+  else torso=F?`<path d="M${c-w} 40 Q${c} 37 ${c+w} 40 L${c+w-1} 53 L${c+w+5} 66 L${c-w-5} 66 L${c-w+1} 53z" fill="${J.body}"/>`:`<path d="M${c-w} 40 Q${c} 36 ${c+w} 40 L${c+w+1} 64 L${c-w-1} 64z" fill="${J.body}"/>`;
+  // 服の飾り
+  let deco='';
+  if(job==='swordsman'&&!back)deco=`<path d="M${c} 42 L${c} 54" stroke="${J.trim}" stroke-width="2"/><path d="M${c-w+2} 46 Q${c} 50 ${c+w-2} 46" stroke="${J.trim}" stroke-width="1.6" fill="none"/>`+(side?`<ellipse cx="${c}" cy="41" rx="6" ry="4" fill="#d6dde3" ${OL}/>`:`<ellipse cx="${c-w}" cy="41" rx="${F?5:6}" ry="4" fill="#d6dde3" ${OL}/><ellipse cx="${c+w}" cy="41" rx="${F?5:6}" ry="4" fill="#d6dde3" ${OL}/>`);
+  if(job==='starcaster')deco=(back?'':`<path d="M${c} 40 L${c} 74" stroke="${J.trim}" stroke-width="2"/>`)+`<path d="M${c-w-(F?7:5)} 71 L${c+w+(F?7:5)} 71" stroke="${J.trim}" stroke-width="2.4"/>`+[[c-5,52],[c+6,60],[c-7,66],[c+3,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#ffe98a"/>`).join('');
+  if(job==='mender')deco=(back?'':`<rect x="${c-2.5}" y="41" width="5" height="33" fill="${J.trim}"/><path d="M${c} 45 q-4 3 0 7 q4 -3 0 -7z" fill="#ffffff" stroke="#2b2a1e" stroke-width="1"/>`)+`<path d="M${c-w-(F?7:5)} 71 L${c+w+(F?7:5)} 71" stroke="${J.trim}" stroke-width="2.4"/>`;
+  if(job==='ranger')deco=back?'':(side?`<path d="M${c-w} 41 L${c+w} 41 L${c+w} 56 L${c-w} 56z" fill="${J.trim}" ${OL}/>`:`<path d="M${c-w+1} 41 L${c-3} 41 L${c-3} 56 L${c-w+1} 56z M${c+3} 41 L${c+w-1} 41 L${c+w-1} 56 L${c+3} 56z" fill="${J.trim}" ${OL}/><path d="M${c-w+1} 41 L${c+w-1} 58" stroke="#5a3a22" stroke-width="2.5"/>`);
+  const belt=J.kind==='robe'?`<rect x="${c-w}" y="53" width="${w*2}" height="4" fill="${J.belt}"/>`:`<rect x="${c-w-(F?0:1)}" y="${F?51:54}" width="${w*2+(F?0:2)}" height="4" fill="${J.belt}"/>`;
+  // マントや外套（前からは肩のうしろ、うしろからは背中いっぱい）
+  let capeB='',capeF='';
+  if(J.cape){const L=job==='ranger'?56:70;
+    if(dir==='front'||dir==='fdiag')capeB=`<path d="M${c-w-3} 44 L${c} 32 L${c+w+3} 44 L${c+w+5} ${L} L${c-w-5} ${L}z" fill="${J.cape}"/>`;
+    else if(side)capeB=`<path d="M26 36 L${job==='ranger'?16:10} ${L} L30 ${L-2} L33 40z" fill="${J.cape}"/>`;
+    else capeF=`<path d="M${c-w-3} 38 L${c} 33 L${c+w+3} 38 L${c+w+5} ${L} L${c-w-5} ${L}z" fill="${J.cape}"/>`+(job==='swordsman'?`<path d="M${c} 40 L${c} ${L-2}" stroke="#9a2a1e" stroke-width="1.5"/>`:'');}
+  // 手
+  const hands=back?'':side?`<circle cx="38" cy="54" r="3.2" fill="${SK}" ${OL}/>`:`<circle cx="${c-w-1}" cy="54" r="3.2" fill="${SK}" ${OL}/><circle cx="${c+w+1}" cy="54" r="3.2" fill="${SK}" ${OL}/>`;
+  // 頭と髪
+  const head=`<circle cx="${hx}" cy="26" r="13" fill="${SK}"/>`+(side?`<path d="M45 28 L48 30 L44 31" fill="${SK}"/>`:'');
+  const HB={front:`M16 25 Q18 8 30 9 Q44 8 44 25 Q38 17 30 18 Q22 17 16 25z`,fdiag:`M18 30 Q14 10 31 9 Q45 9 45 24 Q40 17 33 18 Q26 18 22 24 Q20 28 18 30z`,
+    side:`M19 30 Q16 9 32 10 Q45 10 45 21 Q38 17 33 20 Q30 24 29 31 Q24 33 19 30z`,bdiag:`M17 30 Q14 10 31 9 Q46 10 44 23 Q41 28 39 34 Q28 38 17 30z`,back:`M17 31 Q14 10 30 9 Q46 10 43 31 Q30 37 17 31z`}[dir];
+  let hairB='',hairF=`<path d="${HB}" fill="${HR}"/>`;
+  const hs=look.hs,cov=job!=='swordsman'; // 帽子やフードのときは 髪の上のとげを出さない
+  if(hs==='spiky'&&!cov)hairF+=`<path d="${{front:'M18 16 L17 5 L24 11 L27 2 L32 10 L37 3 L39 11 L45 7 L43 17z',fdiag:'M20 16 L19 5 L26 11 L30 2 L34 10 L40 4 L41 12 L47 9 L44 18z',side:'M21 17 L18 6 L26 11 L30 3 L34 11 L40 6 L41 13 L47 12 L44 19z',bdiag:'M18 18 L16 7 L24 11 L28 3 L33 10 L39 4 L40 12 L46 9 L44 20z',back:'M17 18 L15 7 L23 11 L27 2 L32 10 L38 3 L40 11 L46 8 L44 19z'}[dir]}" fill="${HR}"/>`;
+  if(hs==='messy')hairF+=`<path d="${{front:'M15 24 L11 30 L18 28z M45 24 L49 30 L42 28z'+(cov?'':' M24 10 L22 4 L29 9 L33 3 L35 10z'),fdiag:'M17 26 L12 32 L20 30z M45 22 L50 27 L43 26z'+(cov?'':' M26 10 L25 4 L31 9 L36 3 L37 10z'),side:'M19 28 L13 33 L21 32z'+(cov?'':' M26 10 L24 4 L31 9 L36 4 L37 11z'),bdiag:'M16 28 L11 34 L19 33z M44 26 L49 32 L42 31z'+(cov?'':' M25 10 L23 4 L30 9 L35 3 L36 10z'),back:'M16 28 L11 34 L19 33z M44 28 L49 34 L41 33z'+(cov?'':' M24 10 L22 4 L29 9 L34 3 L36 10z')}[dir]}" fill="${HR}"/>`;
+  if(hs==='pony'){const t={front:'M42 16 Q54 20 52 42 Q47 34 42 26z',fdiag:'M41 14 Q53 16 53 38 Q48 31 42 24z',side:'M20 16 Q6 22 10 44 Q15 34 21 27z',bdiag:'M30 14 Q20 26 26 46 Q32 38 34 22z',back:'M27 14 Q22 32 30 48 Q38 32 33 14z'}[dir];
+    (back?(hairF+=`<path d="${t}" fill="${HR}"/>`):(hairB+=`<path d="${t}" fill="${HR}"/>`));hairF+=`<circle cx="${{front:43,fdiag:42,side:21,bdiag:31,back:30}[dir]}" cy="16" r="2.6" fill="#ff7aa8"/>`}
+  if(hs==='long'){const t={front:`<path d="M16 24 Q11 42 17 48 L21 26z M44 24 Q49 42 43 48 L39 26z" fill="${HR}"/>`,fdiag:`<path d="M18 24 Q12 42 18 48 L22 26z" fill="${HR}"/>`,side:`<path d="M21 26 Q13 44 22 50 L28 30z" fill="${HR}"/>`,bdiag:`<path d="M16 28 Q14 48 30 49 Q43 48 43 30z" fill="${HR}"/>`,back:`<path d="M16 28 Q14 49 30 50 Q46 49 44 28z" fill="${HR}"/>`}[dir];hairF+=t}
+  // 顔（男はまゆ、女はまつ毛とほお）
+  let fc='';
+  if(face){const E=dir==='front'?[[25,27],[35,27]]:dir==='fdiag'?[[31,27],[39,27]]:[[40,26]];
+    for(const [x,y] of E){fc+=`<ellipse cx="${x}" cy="${y}" rx="${F?2.3:2}" ry="${F?2.8:2.2}" fill="${EY}"/><circle cx="${x+.7}" cy="${y-.9}" r=".8" fill="#fff"/>`;
+      fc+=F?`<path d="M${x-2.6} ${y-2.6} L${x+2.4} ${y-3.4}" stroke="#2b2a1e" stroke-width="1.3"/>`:`<path d="M${x-2.8} ${y-4.2} L${x+2.6} ${y-4.6}" stroke="${HR}" stroke-width="2" stroke-linecap="round"/>`}
+    const mx=dir==='front'?30:dir==='fdiag'?35:41;fc+=`<path d="M${mx-2} 33 Q${mx} ${F?35:34.2} ${mx+2} 33" stroke="#7a3a2a" stroke-width="1.3" fill="none"/>`;
+    if(F)fc+=E.map(([x,y])=>`<ellipse cx="${x-(dir==='side'?-1:x<30?1:-1)}" cy="${y+4.5}" rx="2.4" ry="1.3" fill="#ff8a9a" opacity=".55"/>`).join('');}
+  // かぶり物
+  let hat='',hatB='';
+  if(job==='swordsman'){hat=back?`<path d="M17 22 Q30 17 43 22" stroke="#d9b84a" stroke-width="3" fill="none"/>`:side?`<path d="M20 20 Q32 14 45 19" stroke="#d9b84a" stroke-width="3" fill="none"/><circle cx="44" cy="19" r="2.2" fill="#e0302e" ${OL}/>`:`<path d="M${hx-13} 20 Q${hx} 13 ${hx+13} 20" stroke="#d9b84a" stroke-width="3" fill="none"/><path d="M${hx} 12 L${hx+3} 16 L${hx} 20 L${hx-3} 16z" fill="#e0302e" ${OL}/>`}
+  if(job==='starcaster'){const tx=side?-8:back?2:dir==='fdiag'?6:5;
+    hat=`<ellipse cx="${hx}" cy="16" rx="${side?17:19}" ry="4.5" fill="#2f4ab8" ${OL}/><path d="M${hx-11} 15 Q${hx-6} 6 ${hx+tx-2} -1 Q${hx+tx+6} 0 ${hx+tx+9} 5 Q${hx+tx+3} 3 ${hx+tx+1} 5 Q${hx+5} 10 ${hx+11} 15z" fill="#3b5bdb" ${OL}/><path d="M${hx-11} 14 Q${hx} 17 ${hx+11} 14" stroke="#ffd34a" stroke-width="2.2" fill="none"/>`+(back?'':STAR(hx+(side?3:0),9,4,'#ffe14a'))}
+  if(job==='mender'){hatB=`<path d="M${hx-15} 34 Q${hx-17} 7 ${hx} 7 Q${hx+17} 7 ${hx+15} 34 L${hx+12} 44 L${hx-12} 44z" fill="#f4efe2" ${OL}/>`;
+    hat=back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="#f4efe2" ${OL}/><path d="M${hx} 10 L${hx} 36" stroke="#3fa34d" stroke-width="2.4"/>`
+      :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="#f4efe2" ${OL}/><path d="M${hx-12} 19 Q${hx} 11 ${hx+12} 19" stroke="#3fa34d" stroke-width="2" fill="none"/><path d="M${hx+(side?6:0)} 9.5 q-3.5 3 0 6.5 q3.5 -3 0 -6.5z" fill="#3fa34d" stroke="#2b2a1e" stroke-width="1"/>`}
+  if(job==='ranger'){hat=`<path d="M${hx-15} 24 Q${hx-15} 6 ${hx} 6 Q${hx+15} 6 ${hx+15} 24 Q${hx+9} 14 ${hx} 14 Q${hx-9} 14 ${hx-15} 24z" fill="#2f7d3a" ${OL}/><path d="M${hx+9} 10 Q${hx+18} 0 ${hx+22} -2 Q${hx+18} 6 ${hx+11} 13z" fill="#e0402e" ${OL}/>`+(back?`<path d="M${hx-10} 30 L${hx} 40 L${hx+10} 30" fill="#2f7d3a" ${OL}/>`:'')}
+  // 武器と小物
+  const wd={front:0,fdiag:1,side:-4,bdiag:-34,back:-36}[dir];
+  const WP={
+    swordsman:`<path d="M48 50 L53 16" stroke="#2b2a1e" stroke-width="5.5" stroke-linecap="round"/><path d="M48 50 L53 16" stroke="#e8eef2" stroke-width="3.5" stroke-linecap="round"/><path d="M43 49 L54 51" stroke="#c9a03a" stroke-width="3.5" stroke-linecap="round"/><path d="M47 53 L46 58" stroke="#6b4a2e" stroke-width="3"/>`,
+    starcaster:`<path d="M47 74 L49 14" stroke="#6b4a2e" stroke-width="3.5"/>${STAR(49,10,7,'#ffe14a')}<circle cx="49" cy="10" r="2" fill="#fff"/>`,
+    mender:`<path d="M47 72 L49 16" stroke="#8a6a4a" stroke-width="3.5"/><circle cx="49" cy="11" r="6.5" fill="none" stroke="#d9b84a" stroke-width="3"/><path d="M49 7 q-3 3 0 7 q3 -3 0 -7z" fill="#3fa34d"/>`,
+    ranger:`<path d="M44 26 Q60 44 44 68" stroke="#7a4e30" stroke-width="3.5" fill="none"/><path d="M44 26 L44 68" stroke="#eee" stroke-width="1.2"/><path d="M38 47 L54 47" stroke="#c9a03a" stroke-width="1.8"/><path d="M54 47 L50 45 L50 49z" fill="#d6dde3"/>`
+  }[job]||'';
+  const wp=`<g transform="translate(${wd},0)" ${OL.replace('2.5','1.6')}>${WP}</g>`;
+  // 盾（剣士）と 矢筒（狩人）
+  let shield='',quiver='';
+  if(job==='swordsman'){if(dir==='front'||dir==='fdiag')shield=`<path d="M${c-w-8} 45 L${c-w+4} 45 L${c-w+4} 55 Q${c-w-2} 64 ${c-w-8} 55z" fill="#2f5aa8" ${OL}/><path d="M${c-w-2} 48 L${c-w-2} 58 M${c-w-6} 51 L${c-w+2} 51" stroke="#ffd34a" stroke-width="2"/>`;
+    else if(back)shield=`<circle cx="${c}" cy="50" r="9" fill="#2f5aa8" ${OL}/><circle cx="${c}" cy="50" r="3" fill="#ffd34a"/>`}
+  if(job==='ranger'){quiver=back?`<path d="M${c+2} 43 L${c} 38 M${c+6} 42 L${c+5} 37 M${c+10} 44 L${c+11} 39" stroke="#e0402e" stroke-width="2"/><rect x="${c+1}" y="42" width="9" height="20" rx="2" fill="#7a4e30" transform="rotate(14 ${c+5} 52)" ${OL}/>`:side?`<rect x="18" y="36" width="7" height="20" rx="2" fill="#7a4e30" transform="rotate(-20 21 46)" ${OL}/><path d="M17 36 L13 30 M21 35 L19 28" stroke="#e0402e" stroke-width="2"/>`:''}
+  const tail=back&&job==='mender'&&(hs==='long'||hs==='pony')?`<path d="${hs==='long'?`M${hx-9} 36 Q${hx-10} 50 ${hx} 51 Q${hx+10} 50 ${hx+9} 36z`:`M${hx-4} 36 Q${hx-5} 46 ${hx} 50 Q${hx+5} 46 ${hx+4} 36z`}" fill="${HR}" ${OL}/>`:'';
+  if(back)return wp+`<g ${OL}>${legs}${torso}${belt}${capeF}${head}${hatB}${hairF}</g>${shield}${quiver}<g>${hat}</g>${tail}`;
+  return `<g ${OL}>${capeB}${hairB}${side?quiver:''}${legs}${torso}</g>${deco}<g ${OL}>${belt}${hatB}${head}${hairF}</g>${fc}<g>${hat}</g><g ${OL}>${hands}</g>${shield}${wp}`;
 }
 const DIRS=['back','bdiag','side','fdiag','front'],SPR={};
 function heroSprites(m){
@@ -887,8 +955,8 @@ function annoNeed(){
   }
 }
 let lmCache=[],lmAt=null,lmDirty=true;
-// 12-25 NAKAI: 500mごとに宿屋（HP・MP全回復）。緯度経度の500mます目に1けん、場所はます目ごとに決まる（端末の中で計算）
-const INN_D=500;let INNS=[];
+// 12-25 NAKAI: 集落（宿屋とお店）。緯度経度の1000mます目に1つ、場所はます目ごとに決まる（端末の中で計算）
+const INN_D=1000;let INNS=[]; // 12-25 NAKAI: 500mごとの宿屋はやめ、宿屋とお店のそろった集落を 約1000mごとに
 function innsAround(){
   const ll=toLL(me),dla=INN_D/111320,dln=INN_D/(111320*Math.cos(35.6*Math.PI/180)),a0=Math.floor(ll.lat/dla),b0=Math.floor(ll.lng/dln),out=[];
   for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++){
@@ -906,11 +974,16 @@ function innsAround(){
     }else{ // 自動の地形では 道のそばの 水でない所へ
       let best=null;for(let r=0;r<=60&&!best;r+=6)for(let k=0;k<12&&!best;k++){const x=q.x+Math.cos(k*.5236)*r,y=q.y+Math.sin(k*.5236)*r,rd=roadD(x,y);if(rd>6&&rd<11&&fbm(x/55,y/55)>=.36&&!(mtnN(x,y)>.64&&townN(x,y)<=.55))best={x,y}}
       if(best)q=best}
-    const l2=toLL(q);out.push({n:'宿屋',c:'宿',inn:a+'_'+b,lat:l2.lat,lng:l2.lng,x:q.x,y:q.y,d:dist(q,me)});
+    const l2=toLL(q),shop=true;out.push({n:shop?'宿屋・お店':'宿屋',c:'宿',shop,inn:a+'_'+b,lat:l2.lat,lng:l2.lng,x:q.x,y:q.y,d:dist(q,me)});
   }
   return out.sort((p,q)=>p.d-q.d);
 }
 function innNear(){return INNS.length?INNS.reduce((p,q)=>dist(q,me)<dist(p,me)?q:p):null}
+function shopNear(){const L=INNS.filter(o=>o.shop);return L.length?L.reduce((p,q)=>dist(q,me)<dist(p,me)?q:p):null}
+// 12-25 NAKAI: お店は メニューからいつでもではなく、集落（宿屋と同じ所、約1000mごと）・一本道の町・ダンジョンの入口で使う
+let shopHere=null;
+const shopOK=()=>{if(shopHere&&dist(shopHere,me)<45)return true;const o=shopNear();return !!o&&dist(o,me)<45};
+function openShop(){shopHere={...me};openPanel('shop')}
 let innHere=null;
 function innCheck(){
   const o=innNear();if(!o)return;const d=dist(o,me);
@@ -919,7 +992,7 @@ function innCheck(){
   innHere=o.inn;const cost=10*party().length;
   if(S.auto){const need=party().some(m=>{const st=statsOf(m);return m.hp<st.hp*.7||m.mp<st.mp*.5});
     if(need&&S.gold>=cost)inn();else toast('宿屋を 通りすぎた（オート中）');return}
-  dialog('宿屋に着いた',`<p>${cost} G で 泊まると、HPとMPが 全回復します。<br><small>いまの所持金 ${S.gold} G</small></p>`,[{id:'inn',t:`泊まる（${cost} G）`,hot:1,fn:inn},{id:'x',t:'泊まらない'}]);
+  dialog(o.shop?'集落に着いた':'宿屋に着いた',`<p>${o.shop?'宿屋と お店（武器・防具・道具・技の本）が あります。<br>':''}宿屋は ${cost} G で HPとMPが 全回復します。<br><small>いまの所持金 ${S.gold} G</small></p>`,[{id:'inn',t:`泊まる（${cost} G）`,hot:1,keep:o.shop?1:0,fn:inn},...(o.shop?[{id:'shop',t:'お店を見る',fn:openShop}]:[]),{id:'x',t:o.shop?'先へ進む':'泊まらない'}]);
 }
 // 近くの看板（多くても18こ）
 function landmarks(){
@@ -944,7 +1017,7 @@ function drawSign(o,sx,sy,k,t){
     const w=3.2*k,h=3.4*k,x=sx+2.4*k;cx.fillStyle='#d0473a';cx.fillRect(x-w/2,sy-h,w*.14,h);cx.fillRect(x+w/2-w*.14,sy-h,w*.14,h);
     cx.fillRect(x-w*.65,sy-h-.35*k,w*1.3,.35*k);cx.fillRect(x-w*.5,sy-h*.78,w,.25*k);
   }else if(o.c==='塔'){const w=1.6*k,h=9*k,x=sx+2.6*k;cx.fillStyle=o.n.includes('ツリー')?'#d8e2ee':'#e05a2e';cx.beginPath();cx.moveTo(x-w,sy);cx.lineTo(x-w*.12,sy-h);cx.lineTo(x+w*.12,sy-h);cx.lineTo(x+w,sy);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-w*.5,sy-h*.55,w,.4*k)}
-  else if(o.c==='宿'){const w=11*k,img=PAL[phase()].dark?INNIMG.n:INNIMG.d;cx.drawImage(img,sx+.6*k,sy-w,w,w)}
+  else if(o.c==='宿'){const w=11*k,dk=PAL[phase()].dark,img=dk?INNIMG.n:INNIMG.d;if(o.shop){const si=dk&&PROPS_N.shop0?PROPS_N.shop0:PROPS.shop0.c;cx.drawImage(si,sx-11.6*k,sy-w*.95,w*.95,w*.95)}cx.drawImage(img,sx+.6*k,sy-w,w,w)}
   else if(o.c==='駅'){const w=4.4*k,h=2.6*k,x=sx+3*k;cx.fillStyle='#e8e2cf';cx.fillRect(x-w/2,sy-h,w,h);cx.fillStyle='#2f8f5b';cx.fillRect(x-w*.6,sy-h-.5*k,w*1.2,.6*k);cx.fillStyle='#5a7a9a';cx.fillRect(x-w*.35,sy-h*.7,w*.7,h*.35)}
   // 看板
   const ph=2.6*k,fs=Math.max(10,Math.min(22,1.25*k)),tw=(cx.font=`${fs}px "DotGothic16",sans-serif`,cx.measureText(o.n).width),bw=tw+fs*1.9,bh=fs*1.55,top=sy-ph-bh;
@@ -1167,7 +1240,7 @@ function drawMini(t){
   const px=(me.x-MM.at.x)/MM.S,py=-(me.y-MM.at.y)/MM.S;g.drawImage(MM.c,-n/2-px,-n/2-py,n,n);
   const P2=(x,y)=>[(x-me.x)/MM.S,-(y-me.y)/MM.S];
   if(PAL[phase()].dark){g.fillStyle='rgba(8,16,52,.4)';g.fillRect(-n,-n,n*2,n*2)}
-  for(const o of lmCache){const [a,b]=P2(o.x,o.y);if(o.inn){g.fillStyle='#fff';g.fillRect(a-3,b-3,6,6);g.fillStyle=LMC.宿;g.fillRect(a-2.2,b-2.2,4.4,4.4);continue}g.fillStyle=LMC[o.c]||LMC.地;g.fillRect(a-1.6,b-1.6,3.2,3.2)}
+  for(const o of lmCache){const [a,b]=P2(o.x,o.y);if(o.inn){g.fillStyle=o.shop?'#ffd36b':'#fff';g.fillRect(a-3,b-3,6,6);g.fillStyle=LMC.宿;g.fillRect(a-2.2,b-2.2,4.4,4.4);continue}g.fillStyle=LMC[o.c]||LMC.地;g.fillRect(a-1.6,b-1.6,3.2,3.2)}
   for(const s of spawns){const [a,b]=P2(s.x,s.y);g.fillStyle=s.elite?'#ff3a3a':s.m.rare?'#ffffff':'#ff9a3a';g.beginPath();g.arc(a,b,s.elite||s.m.rare?1.8:1.3,0,7);g.fill()}
   const dv=destView();
   if(dv){let [a,b]=P2(dv.q.x,dv.q.y);const r=Math.hypot(a,b),lim=30;if(r>lim){a*=lim/r;b*=lim/r}
@@ -1188,7 +1261,7 @@ function pickDest(){
   const here=toLL(me),seen=new Set,list=[];
   const add=(n,lat,lng,tag,inn)=>{if(seen.has(n))return;const q=toXY({lat,lng}),d=dist(q,me);if(d<40)return;seen.add(n);list.push({n,lat,lng,d,tag,inn})};
   const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();add(b.name,b.lat,b.lng,'一本道の次')}
-  {const o=innNear();if(o)add('宿屋',o.lat,o.lng,'いちばん近い宿屋',o.inn)}
+  {const o=innNear();if(o)add(o.n,o.lat,o.lng,'いちばん近い宿屋',o.inn);const q=shopNear();if(q)add(q.n,q.lat,q.lng,'いちばん近いお店',q.inn)}
   [...lmCache].filter(o=>!o.inn).sort((a,b)=>a.d-b.d).slice(0,5).forEach(o=>add(o.n,o.lat,o.lng,'近く'));
   LMB.map(a=>({n:a[0],lat:a[2],lng:a[3]})).sort((a,b)=>dist(toXY(a),me)-dist(toXY(b),me)).slice(0,4).forEach(o=>add(o.n,o.lat,o.lng,'名所'));
   FAR.forEach(o=>add(o.n,o.lat,o.lng,'名所'));
@@ -1269,7 +1342,7 @@ function draw(t){
   // 立っているもの（奥から順に）
   const L=[];
   for(let i=Math.floor((me.x-240)/CH);i<=Math.floor((me.x+240)/CH);i++)for(let j=Math.floor((me.y-240)/CH);j<=Math.floor((me.y+240)/CH);j++)
-    for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;if(!PROPS[o.t].small&&INNS.some(n=>Math.abs(n.x+6-o.x)<10&&Math.abs(n.y-o.y)<9))continue;const pr=PROPS[o.t],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
+    for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;if(!PROPS[o.t].small&&INNS.some(n=>Math.abs(n.x+(n.shop?0:6)-o.x)<(n.shop?16:10)&&Math.abs(n.y-o.y)<9))continue;const pr=PROPS[o.t],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
   for(const v of farView())if(v.o.n!=='富士山'&&v.d<MAXD+40){const q=toXY(v.o),hh=v.o.n==='東京タワー'?70:110,img=pl.dark?v.o.img.n:v.o.img.d;L.push({x:q.x,y:q.y,p:{w:hh*v.o.ar,h:hh,c:img,bld:1}})}
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   for(const s of spawns)L.push({x:s.x,y:s.y,s});
@@ -1496,7 +1569,7 @@ function cmds(v){
   $('foes').classList.toggle('picking',v==='tg');
   const m=B.cur,head=m?`<div class="cmdh">${nm(m)}（${JOBS[m.job].name}）は どうする？</div>`:'';
   if(v==='main')c.innerHTML=head+`<button class="cmd" data-a="atk">こうげき</button><button class="cmd" data-a="sk">とくぎ</button><button class="cmd" data-a="it">どうぐ</button><button class="cmd" data-a="def">ぼうぎょ</button><button class="cmd" data-a="run">にげる</button><button class="cmd" data-a="sw" ${benchUp().length?'':'disabled'}>交代</button>`;
-  else if(v==='it'){const has=Object.keys(CONS).filter(k=>S.bag[k]>0);c.innerHTML=head+`<button class="cmd" data-a="back">もどる</button>`+has.map(k=>`<button class="cmd" data-a="i:${k}" ${CONS[k].revive&&!canRevive()?'disabled':''}>${CONS[k].name}<small>×${S.bag[k]}</small></button>`).join('')+(has.length?'':'<button class="cmd" disabled>なにもない</button>')}
+  else if(v==='it'){const has=Object.keys(CONS).filter(k=>S.bag[k]>0&&!CONS[k].field);c.innerHTML=head+`<button class="cmd" data-a="back">もどる</button>`+has.map(k=>`<button class="cmd" data-a="i:${k}" ${CONS[k].revive&&!canRevive()?'disabled':''}>${CONS[k].name}<small>×${S.bag[k]}</small></button>`).join('')+(has.length?'':'<button class="cmd" disabled>なにもない</button>')}
   else if(v==='sk'){
     const cb=Object.keys(COMBOS).map(comboBtn).join('');
     c.innerHTML=head+`<button class="cmd" data-a="back">もどる</button>`+skillsOf(m).map(id=>skBtn(m,id)).join('')+(cb?`<div class="cmdh">合体技</div>`+cb:'');
@@ -1908,7 +1981,7 @@ function walkBox(){
     if(g&&Math.abs(R.km-g.km)<1e-6)h+=`<div class="nx">${g.name}の入口</div>`;
     else{const left=(n.km-R.km)*1000,real=left/R.scale;h+=`<div class="nx">${n.name}まで ${km(left)}<small>歩くのは あと約${km(real)}（×${R.scale}）</small></div>`}}
   else if(R&&R.on&&R.done)h+=`<div class="nx">一本道 クリア！</div>`;
-  {const o=innNear();if(o)h+=`<small class="inn">宿屋まで ${km(dist(o,me))}</small>`}
+  {const o=innNear(),q=shopNear();if(o)h+=`<small class="inn">宿屋・お店まで ${km(dist(o,me))}</small>`}
   e.innerHTML=h;
 }
 function walkTxt(){
@@ -1917,7 +1990,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 10:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 12:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2004,7 +2077,8 @@ function panel(){
   if(tab==='set'){settings($('pbody'));return}
   document.querySelectorAll('#panel [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   const m=mem(sel),st=statsOf(m),p=m.jobs[m.job],pb=$('pbody');
-  if(tab==='shop'){shop(pb);return}
+  if(tab==='shop'){if(shopOK()){shop(pb);return}const o=shopNear();
+    pb.innerHTML=`<h3>お店</h3><p>お店は、宿屋のある<b>集落</b>（約1000mごと。看板は「宿屋・お店」）、一本道の町、ダンジョンの入口にあります。そこに着いたら 使えます。</p>${o?`<p>いちばん近いお店まで <b>${km(dist(o,me))}</b>。ナビマップを タップすると 目的地に えらべます。</p>`:''}`;return}
   if(tab==='road'){roadPanel(pb);return}
   let h=chips();
   if(tab==='status'){
@@ -2017,10 +2091,13 @@ function panel(){
       <p>パーティ ${S.active.length}/${PMAX}人：${party().map(nm).join('・')}</p></div>
       <h2>おぼえた とくぎ</h2>${JOBS[m.job].skills.map(([l,id])=>{const k=SKILLS[id];return `<div class="item" ${l>p.lv?'disabled':''}><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}</small></span><span class="tag">Lv${l}</span></div>`}).join('')}${S.learned.map(id=>{const k=SKILLS[id];return `<div class="item"><span class="nm">${k.name}<small>MP${k.mp}　${skDesc(k)}　本で覚えた</small></span></div>`}).join('')}
       <h2>合体技（条件のジョブの仲間が パーティにそろうと使える）</h2>${comboList()}
-      <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（バトル中に使えます）</p>
+      <h2>どうぐ（みんなで共有）</h2><p>${Object.keys(CONS).filter(k=>S.bag[k]>0).map(k=>`${CONS[k].name}×${S.bag[k]}`).join('、')||'なにも持っていない'}（テント以外は バトル中に使えます）</p>${S.bag.tent>0?`<button class="btn" id="bTent">テントを使う（あと ${S.bag.tent}こ）</button>`:''}
       <h2>歩いた距離（GPSで実際に歩いた分）</h2>${walkTxt()}
       <p>ゲームの中で進んだ距離（デモ歩行もふくむ） ${km(S.dist)}　／　たおした数 ${S.kills}</p>`;
     pb.innerHTML=h;
+    $('bTent')?.addEventListener('click',()=>{if(!(S.bag.tent>0))return;S.bag.tent--;
+      for(const m of S.party){const st=statsOf(m);m.hp=Math.max(m.hp,Math.round(st.hp*.85));m.mp=Math.max(m.mp,Math.round(st.mp*.85))}
+      save();hud();toast('テントで ひと休み。HPとMPが 85%まで もどった');openPanel('status')});
     $('bJoin')?.addEventListener('click',()=>{
       if(S.active.includes(m.id))S.active=S.active.filter(x=>x!==m.id);
       else if(S.active.length>=PMAX){toast(`パーティは ${PMAX}人までです。だれかを外してください`);return}
@@ -2110,17 +2187,17 @@ function nextDialog(){if(dq.length&&!$('evt').classList.contains('on')&&!$('batt
 function inn(){
   const cost=10*party().length;
   if(S.gold<cost){toast(`宿代 ${cost} G が足りない`);return}
-  S.gold-=cost;for(const m of party()){const st=statsOf(m);m.hp=st.hp;m.mp=st.mp}hud();toast('ぐっすり休んだ。HPとMPが全回復！');
+  S.gold-=cost;for(const m of S.party){const st=statsOf(m);m.hp=st.hp;m.mp=st.mp}/* 控えの仲間も 全回復 */hud();toast('ぐっすり休んだ。HPとMPが全回復！');
 }
 function arrive(p){
   if(p.type==='dungeon'){
-    dialog(p.name,`<p>${p.desc}</p><p>モンスター3体とボス「${p.boss.name}」がいる。目安 Lv${p.lv}。クリアするまで先には進めない。</p>`,[{id:'in',t:S.auto?'中に入る（中はオートで戦う）':'中に入る',hot:1,fn:()=>enterDungeon(p)},...(S.auto?[{id:'lv',t:'入らずにオートでレベル上げ',fn:()=>toast('入口のまわりで戦い続けます。入るときは「一本道」から')}]:[]),{id:'x',t:S.auto?'オートをやめる':'あとで',fn:()=>{if(S.auto)setAuto(false)}}]);
+    dialog(p.name,`<p>${p.desc}</p><p>モンスター3体とボス「${p.boss.name}」がいる。目安 Lv${p.lv}。クリアするまで先には進めない。</p>`,[{id:'in',t:S.auto?'中に入る（中はオートで戦う）':'中に入る',hot:1,fn:()=>enterDungeon(p)},...(S.auto?[]:[{id:'inn',t:`泊まる（${10*party().length} G）`,keep:1,fn:inn},{id:'shop',t:'入口のお店を見る',fn:openShop}]),...(S.auto?[{id:'lv',t:'入らずにオートでレベル上げ',fn:()=>toast('入口のまわりで戦い続けます。入るときは「一本道」から')}]:[]),{id:'x',t:S.auto?'オートをやめる':'あとで',fn:()=>{if(S.auto)setAuto(false)}}]);
   }else if(p.type==='goal'){
     S.road.done=true;S.gold+=500;hud();
     dialog('ゴール！ 市川に着いた',`<p>川崎から都内を通り、市川まで 約${p.km}km の一本道を歩ききった！ ほうびに 500 G。</p>`,[{id:'x',t:'やったね',hot:1}]);if(S.auto)setAuto(false);
   }else if(S.auto){toast(`${p.name}を 通りすぎた（オート中）`);
   }else{
-    dialog(`${p.name}に着いた`,`<p>${p.desc||''}</p><p>宿屋では ${10*party().length} G で HPとMPが全回復します。</p>`,[{id:'inn',t:'宿屋に泊まる',keep:1,fn:inn},{id:'shop',t:'お店を見る',fn:()=>openPanel('shop')},{id:'x',t:'先へ進む',hot:1}]);
+    dialog(`${p.name}に着いた`,`<p>${p.desc||''}</p><p>宿屋では ${10*party().length} G で HPとMPが全回復します。</p>`,[{id:'inn',t:'宿屋に泊まる',keep:1,fn:inn},{id:'shop',t:'お店を見る',fn:openShop},{id:'x',t:'先へ進む',hot:1}]);
   }
 }
 /* --- ダンジョン：3連戦のあとボス --- */
