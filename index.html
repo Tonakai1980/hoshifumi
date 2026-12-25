@@ -121,6 +121,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bpl .who[data-pose],#petbox[data-pose]{animation-duration:var(--pd,900ms);animation-timing-function:ease-out;animation-fill-mode:both;position:relative;z-index:3}
 #bpl .who[data-pose="cast"],#petbox[data-pose="cast"]{animation-name:pcast}@keyframes pcast{0%{transform:none}25%{transform:translateY(-12px) scale(1.12)}75%{transform:translateY(-16px) scale(1.15)}100%{transform:none}}
 #bpl .who[data-pose="pray"],#petbox[data-pose="pray"]{animation-name:ppray}@keyframes ppray{0%{transform:none}30%{transform:translateY(-8px) scale(1.08)}80%{transform:translateY(-10px) scale(1.1)}100%{transform:none}}
+#bpl .who[data-pose="jump"]{animation-name:pjump}@keyframes pjump{0%{transform:none}18%{transform:translateY(8px) scale(1.06,.9)}40%{transform:translateY(-120vh) scale(1.2);opacity:1}62%{transform:translateY(-120vh);opacity:0}72%{transform:translateY(-30px) scale(1.1);opacity:1}100%{transform:none}}
+.bov.notes .nt{animation:nt .9s ease-out infinite both}@keyframes nt{from{transform:translateY(10px);opacity:0}30%{opacity:1}to{transform:translateY(-30px);opacity:0}}
+.bov.summon{animation:sum 1.2s ease-out both}@keyframes sum{0%{opacity:0;transform:translateY(-30px) scale(.5)}25%{opacity:1;transform:none}70%{opacity:1;transform:translateY(6px) scale(1.05)}100%{opacity:0;transform:translateY(40px) scale(1.25)}}
+.bov.sumt{display:flex;align-items:flex-start;justify-content:center;animation:sum 1.2s ease-out both}.sumtag{margin-top:-14px;padding:2px 10px;border-radius:10px;background:rgba(8,12,30,.85);color:#fff;font-size:13px;font-weight:bold;text-shadow:0 0 6px var(--c);border:1px solid var(--c)}
 #bpl .who[data-pose="lunge"],#petbox[data-pose="lunge"]{animation-name:plunge}@keyframes plunge{0%{transform:none}28%{transform:translateY(6px) scale(.94,1.04)}55%{transform:translateY(-40px) scale(1.18)}75%{transform:translateY(-36px) scale(1.15)}100%{transform:none}}
 #battle .stage.shk{animation:shk .3s}#battle .stage.shk2{animation:shk2 .42s}@keyframes shk{25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,1px)}}@keyframes shk2{15%{transform:translate(-8px,4px)}35%{transform:translate(8px,-4px)}55%{transform:translate(-6px,3px)}75%{transform:translate(5px,-2px)}}
 .fx .arw{animation:fxarw .26s ease-out both}@keyframes fxarw{from{transform:translate(-40px,36px);opacity:.4}to{transform:none;opacity:1}}
@@ -149,6 +153,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.chip{display:flex;flex-direction:column;align-items:center;background:#0b302f;border:2px solid #2e6966;border-radius:6px;padding:4px;font-size:13px;line-height:1.2;min-height:44px}.chip small{display:block;font-size:11px;opacity:.7}.chip[aria-pressed=true]{border-color:var(--accent);background:#174f4d}
 .cmd{min-height:50px;background:var(--deep2);border:2px solid var(--paper);border-radius:5px;font-size:17px;text-align:left;padding:6px 12px}
 .cmd small{float:right;opacity:.75;font-size:13px;margin-top:3px}
+.cmd.sk{display:flex;flex-direction:column;justify-content:center;line-height:1.05;min-width:0;padding-top:2px!important;padding-bottom:2px!important}.cmd.sk .n,.cmd.sk small{flex:none}.cmd.sk .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmd.sk small{float:none;margin:1px 0 0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmd[disabled]{opacity:.4}
 .cmd.wide{grid-column:1/-1;text-align:center;background:var(--accent);color:#1c0d08;border-color:#1c0d08}
 /* panel */
@@ -320,7 +325,7 @@ svg[data-an="a-hurt"]{animation-name:ahurt!important;animation-duration:.45s!imp
 /* ===== データ ===== */
 const STAT = ['hp','mp','atk','def','mag','spd'];
 const SN = {hp:'HP',mp:'MP',atk:'こうげき',def:'しゅび',mag:'まりょく',spd:'すばやさ'};
-const WT = {sword:'剣',staff:'杖',bow:'弓',mace:'鎚'};
+const WT = {sword:'剣',staff:'杖',bow:'弓',mace:'鎚',fist:'拳',spear:'槍',knife:'短刀',harp:'竪琴'};
 const SLOT = {weapon:'武器',head:'頭',armor:'からだ',acc:'装飾品'};
 const EL = {fire:'火',ice:'氷',bolt:'雷',wind:'風',light:'光'};
 const STN = {poison:'どく',sleep:'ねむり',defdown:'しゅびダウン',atkup:'こうげきアップ',defup:'しゅびアップ'};
@@ -367,6 +372,47 @@ const SKILLS = {
   nemuriya:{name:'眠り矢',mp:5,kind:'phys',pow:1.0,st:'sleep',ch:.6},
   kagenui:{name:'影縫い矢',mp:6,kind:'phys',pow:2.4},
   arashi:{name:'嵐の矢雨',mp:10,kind:'phys',pow:.9,hits:4,el:'wind',rand:1},
+  // 12-25 追加ジョブ（NAKAI了承の6種）
+  // 格闘家：素手の連続攻撃・会心が出やすい（crit=会心の上乗せ）
+  renda:{name:'れんだ',mp:3,kind:'phys',pow:.75,hits:2,crit:.08},
+  seiken:{name:'せいけん突き',mp:4,kind:'phys',pow:1.8,crit:.25},
+  kiai:{name:'気合いだめ',mp:5,kind:'buff',st:'atkup'},
+  senpuu:{name:'旋風げり',mp:7,kind:'phys',pow:1.15,all:1,el:'wind'},
+  hyakuretsu:{name:'百れつ拳',mp:12,kind:'phys',pow:.6,hits:6,crit:.1},
+  // 槍使い：高く跳んで 上から一撃（jump）
+  tsuki:{name:'まっすぐ突き',mp:3,kind:'phys',pow:1.6},
+  tenkake:{name:'天かけ',mp:5,kind:'phys',pow:2.2,jump:1},
+  raisou:{name:'いかずち槍',mp:5,kind:'phys',pow:1.8,el:'bolt'},
+  nagi:{name:'なぎはらい',mp:7,kind:'phys',pow:1.1,all:1},
+  ryusei:{name:'流星おとし',mp:13,kind:'phys',pow:3.5,jump:1,el:'light'},
+  // 忍び：とても素早い・毒や眠り
+  kagebashiri:{name:'影ばしり',mp:3,kind:'phys',pow:.85,hits:2},
+  dokuba:{name:'毒の刃',mp:4,kind:'phys',pow:1.1,st:'poison',ch:.9},
+  nemuribari:{name:'眠り針',mp:5,kind:'phys',pow:.8,st:'sleep',ch:.7},
+  kemuridama:{name:'けむり玉',mp:6,kind:'debuff',st:'sleep',ch:.5,all:1},
+  shuriken:{name:'手裏剣あらし',mp:9,kind:'phys',pow:.8,hits:4,rand:1},
+  oboro:{name:'おぼろ斬り',mp:12,kind:'phys',pow:2.9},
+  // 重騎士：守りが固く 仲間をかばう（cover）
+  tateuchi:{name:'盾うち',mp:3,kind:'phys',pow:1.3,st:'defdown',ch:.5},
+  kabau:{name:'かばう',mp:4,kind:'cover'},
+  teppeki:{name:'鉄壁の陣',mp:6,kind:'buff',st:'defup'},
+  seitotsu:{name:'聖なる突撃',mp:7,kind:'phys',pow:2.0,el:'light'},
+  daichi:{name:'大地わり',mp:11,kind:'phys',pow:1.6,all:1},
+  // 吟遊詩人：歌で 仲間全員を強く（song）
+  yuuki:{name:'勇気の歌',mp:4,kind:'buff',st:'atkup',song:1},
+  shirabe:{name:'いやしの調べ',mp:5,kind:'heal',pow:1.3,all:1,song:1},
+  tate_uta:{name:'守りの歌',mp:4,kind:'buff',st:'defup',song:1},
+  komori:{name:'子守歌',mp:6,kind:'debuff',st:'sleep',ch:.6,all:1,song:1},
+  midare:{name:'みだれの旋律',mp:6,kind:'debuff',st:'defdown',ch:.8,all:1,song:1},
+  hibiki:{name:'ひびきの波',mp:8,kind:'mag',pow:2.0,el:'wind',all:1,song:1},
+  daigassho:{name:'星の大合唱',mp:14,kind:'heal',pow:2.8,all:1,cure:1,song:1},
+  // 召喚士：星の獣を呼んで 敵全体（sum=呼ぶ獣）
+  sh_tori:{name:'よびだし・ほむら鳥',mp:5,kind:'mag',pow:1.2,el:'fire',all:1,sum:'bird'},
+  sh_ookami:{name:'よびだし・こおり狼',mp:6,kind:'mag',pow:1.35,el:'ice',all:1,sum:'wolf'},
+  sh_ryu:{name:'よびだし・いかずち竜',mp:8,kind:'mag',pow:1.6,el:'bolt',all:1,sum:'dragon'},
+  sh_shika:{name:'よびだし・はやて鹿',mp:10,kind:'mag',pow:2.0,el:'wind',all:1,sum:'deer'},
+  sh_kujira:{name:'よびだし・星くじら',mp:14,kind:'mag',pow:2.6,el:'light',all:1,sum:'whale'},
+  sh_ou:{name:'よびだし・星獣王',mp:20,kind:'mag',pow:3.5,el:'light',all:1,sum:'king'},
   // 秘伝書
   hyoujin:{name:'氷刃',mp:5,kind:'phys',pow:1.9,el:'ice'},
   raitotsu:{name:'雷突き',mp:5,kind:'phys',pow:1.9,el:'bolt'},
@@ -380,13 +426,17 @@ const COMBOS = {
   raikouya:{name:'雷光の矢雨',mp:12,kind:'combo',pow:.95,hits:3,el:'bolt',rand:1,req:{starcaster:4,ranger:5},desc:'星術師の雷を狩人の矢にまとわせて3回放つ'},
   hoshifuri:{name:'星降りの祈り',mp:14,kind:'combo',pow:1.8,el:'light',all:1,req:{mender:5,starcaster:5},desc:'2人で祈って星を降らせ、みんなのHPもかいふく',heal:.6},
   reppuu:{name:'烈風乱舞',mp:12,kind:'combo',pow:.85,hits:4,el:'wind',rand:1,req:{swordsman:6,ranger:6},desc:'剣士と狩人が左右から4回たたみかける'},
+  soukoku:{name:'天地双撃',mp:12,kind:'combo',pow:2.7,req:{brawler:5,lancer:5},desc:'槍使いが空から、格闘家が地から 同時に打ちこむ'},
+  kagehomura:{name:'影ほむらの陣',mp:12,kind:'combo',pow:1.6,el:'fire',all:1,req:{shinobi:5,starcaster:5},desc:'忍びの影に 星術師の炎を走らせ 敵全体を焼く'},
+  seijou:{name:'聖盾の祈り',mp:12,kind:'combo',pow:2.2,el:'light',heal:.25,req:{knight:5,mender:5},desc:'重騎士の盾に光を集めて打ち、みんなのHPも少しかいふく'},
+  seijuuka:{name:'星獣の歌',mp:16,kind:'combo',pow:2.0,el:'light',all:1,req:{bard:6,summoner:6},desc:'歌に呼ばれた星の獣が 敵全体をかけぬける'},
   tenkyu:{name:'天穹三連星',mp:24,kind:'combo',pow:4.2,el:'light',all:1,req:{swordsman:8,starcaster:8,ranger:8},desc:'3人の力を重ねる大技'}
 };
 Object.assign(SKILLS,COMBOS);
 function skDesc(k){
   const e=k.el?EL[k.el]+'属性の':'';
-  const base={phys:e+'技',mag:e+'呪文',heal:k.revive?'たおれた仲間を生きかえらせる':k.pow>50?'HPをぜんかいふく':k.all?'みんなのHPをかいふく':'HPをかいふく',buff:'みんなに'+STN[k.st],debuff:'敵を'+STN[k.st]+'にする',combo:e+'合体技'}[k.kind];
-  return base+(k.all?'・敵全体':'')+(k.rand?'・ランダムな敵に':'')+(k.hits?`・${k.hits}回`:'')+(k.st&&k.kind!=='buff'&&k.kind!=='debuff'?`・${STN[k.st]}`:'')+(k.cure?'・どくを治す':'');
+  const base={phys:e+'技',mag:e+'呪文',heal:k.revive?'たおれた仲間を生きかえらせる':k.pow>50?'HPをぜんかいふく':k.all?'みんなのHPをかいふく':'HPをかいふく',buff:'みんなに'+STN[k.st],debuff:'敵を'+STN[k.st]+'にする',combo:e+'合体技',cover:'しばらく 仲間への攻撃を 代わりに受ける（ダメージ半分）'}[k.kind];
+  return (k.song?'歌・':'')+(k.sum?'星の獣を呼ぶ・':'')+(k.jump?'高く跳んで上から・':'')+base+(k.crit?'・会心が出やすい':'')+(k.all&&k.kind!=='heal'&&k.kind!=='buff'?'・敵全体':'')+(k.rand?'・ランダムな敵に':'')+(k.hits?`・${k.hits}回`:'')+(k.st&&k.kind!=='buff'&&k.kind!=='debuff'?`・${STN[k.st]}`:'')+(k.cure?'・どくを治す':'');
 }
 
 const JOBS = {
@@ -401,8 +451,29 @@ const JOBS = {
     weapons:['mace','staff'],skills:[[1,'iyashi'],[3,'seida'],[4,'mamori'],[5,'iyashiame'],[6,'daiyashi'],[8,'hikarinoya'],[10,'fukkatsu'],[12,'michiru']]},
   ranger:{name:'狩人',cape:'#2f9e44',desc:'素早さが自慢。毒や眠りの矢で相手を弱らせる。',
     base:{hp:32,mp:16,atk:10,def:6,mag:4,spd:11},grow:{hp:5,mp:3,atk:2,def:1,mag:1,spd:3},
-    weapons:['bow','sword'],skills:[[1,'nerai'],[3,'dokuya'],[5,'nemuriya'],[7,'kagenui'],[9,'arashi']]}
+    weapons:['bow','sword'],skills:[[1,'nerai'],[3,'dokuya'],[5,'nemuriya'],[7,'kagenui'],[9,'arashi']]},
+  // 12-25 NAKAI了承の 追加6種
+  brawler:{name:'格闘家',cape:'#d03a2a',desc:'素手の連続攻撃が得意で、会心が出やすい。',crit:.1,
+    base:{hp:38,mp:12,atk:13,def:6,mag:2,spd:9},grow:{hp:7,mp:3,atk:3,def:1,mag:0,spd:2},
+    weapons:['fist'],skills:[[1,'renda'],[3,'seiken'],[5,'kiai'],[7,'senpuu'],[10,'hyakuretsu']]},
+  lancer:{name:'槍使い',cape:'#4a2f8a',desc:'高く跳んで、上から大きな一撃をあびせる。',
+    base:{hp:36,mp:14,atk:12,def:7,mag:3,spd:7},grow:{hp:6,mp:3,atk:3,def:2,mag:0,spd:1},
+    weapons:['spear'],skills:[[1,'tsuki'],[3,'tenkake'],[5,'raisou'],[7,'nagi'],[10,'ryusei']]},
+  shinobi:{name:'忍び',cape:'#b0302a',desc:'とても素早く、毒や眠りで敵を弱らせる。',
+    base:{hp:28,mp:16,atk:10,def:5,mag:5,spd:14},grow:{hp:5,mp:3,atk:2,def:1,mag:1,spd:3},
+    weapons:['knife'],skills:[[1,'kagebashiri'],[3,'dokuba'],[5,'nemuribari'],[7,'kemuridama'],[9,'shuriken'],[11,'oboro']]},
+  knight:{name:'重騎士',cape:'#1f3a7a',desc:'守りが固く、仲間をかばう。動きはおそい。',
+    base:{hp:48,mp:14,atk:11,def:12,mag:3,spd:3},grow:{hp:9,mp:3,atk:3,def:3,mag:0,spd:1},
+    weapons:['sword','mace'],skills:[[1,'tateuchi'],[3,'kabau'],[5,'teppeki'],[7,'seitotsu'],[10,'daichi']]},
+  bard:{name:'吟遊詩人',cape:'#2f8a8a',desc:'歌で仲間全員を強くし、敵をねむらせる。',
+    base:{hp:30,mp:22,atk:7,def:5,mag:9,spd:8},grow:{hp:5,mp:4,atk:1,def:1,mag:2,spd:2},
+    weapons:['harp'],skills:[[1,'yuuki'],[2,'shirabe'],[4,'tate_uta'],[5,'komori'],[7,'midare'],[9,'hibiki'],[11,'daigassho']]},
+  summoner:{name:'召喚士',cape:'#5a2f7a',desc:'星の獣を呼び出して、敵全体を攻撃する。打たれ弱い。',
+    base:{hp:26,mp:26,atk:4,def:5,mag:12,spd:6},grow:{hp:4,mp:5,atk:1,def:1,mag:3,spd:1},
+    weapons:['staff'],skills:[[1,'sh_tori'],[3,'sh_ookami'],[5,'sh_ryu'],[7,'sh_shika'],[9,'sh_kujira'],[12,'sh_ou']]}
 };
+/* 転職したとき 使える武器を持っていなければ、そのジョブのはじめの武器を1つもらう */
+const JOBSTART={swordsman:'wood_sword',starcaster:'oak_staff',mender:'pray_mace',ranger:'hunt_bow',brawler:'leather_fist',lancer:'wood_spear',shinobi:'kodachi',knight:'wood_sword',bard:'wood_harp',summoner:'oak_staff'};
 
 /* 装備：段階ごとに強くなる。el=攻撃の属性 res=半減する属性 guard=防ぐ状態異常 */
 const ITEMS = {
@@ -426,6 +497,19 @@ const ITEMS = {
   pray_mace:{name:'祈りの鎚',slot:'weapon',wt:'mace',b:{atk:3,mag:3},r:1,p:50},
   silver_mace:{name:'聖銀の鎚',slot:'weapon',wt:'mace',b:{atk:8,mag:6},r:2,p:300},
   shine_mace:{name:'光輝の鎚',slot:'weapon',wt:'mace',b:{atk:14,mag:10},el:'light',r:3},
+  // 12-25 追加ジョブの武器
+  leather_fist:{name:'革の手甲',slot:'weapon',wt:'fist',b:{atk:4},r:1,p:40},
+  iron_fist:{name:'鉄の手甲',slot:'weapon',wt:'fist',b:{atk:9,spd:1},r:2,p:220},
+  tiger_fist:{name:'虎爪の手甲',slot:'weapon',wt:'fist',b:{atk:15,spd:2},r:2,p:600},
+  wood_spear:{name:'木の槍',slot:'weapon',wt:'spear',b:{atk:4},r:1,p:40},
+  iron_spear:{name:'鉄の槍',slot:'weapon',wt:'spear',b:{atk:10},r:2,p:240},
+  bolt_spear:{name:'いかずちの槍',slot:'weapon',wt:'spear',b:{atk:14},el:'bolt',r:2,p:680},
+  kodachi:{name:'小太刀',slot:'weapon',wt:'knife',b:{atk:3,spd:1},r:1,p:35},
+  steel_knife:{name:'鋼の短刀',slot:'weapon',wt:'knife',b:{atk:8,spd:2},r:2,p:210},
+  wind_knife:{name:'はやての短刀',slot:'weapon',wt:'knife',b:{atk:11,spd:4},el:'wind',r:2,p:640},
+  wood_harp:{name:'木の竪琴',slot:'weapon',wt:'harp',b:{atk:2,mag:3},r:1,p:45},
+  silver_harp:{name:'銀の竪琴',slot:'weapon',wt:'harp',b:{atk:3,mag:7,mp:4},r:2,p:320},
+  star_harp:{name:'星の竪琴',slot:'weapon',wt:'harp',b:{atk:4,mag:11,mp:8},r:2,p:660},
   // 頭
   wood_hat:{name:'木の帽子',slot:'head',b:{def:1},r:1,p:15},
   // 12-25 東海道の名産（宿場に着くと もらえる。店売りなし）
@@ -753,7 +837,7 @@ const AU=(()=>{
 })();
 /* ===== 12-25 NAKAI要望：技を使う味方・相棒・モンスターの動き ===== */
 const AN={}; // だれが いつから どの動き（欄が作りなおされても 動きがとぎれないように）
-const JOBANIM={swordsman:'a-sw',starcaster:'a-mag',mender:'a-me',ranger:'a-ra'};
+const JOBANIM={swordsman:'a-sw',starcaster:'a-mag',mender:'a-me',ranger:'a-ra',brawler:'a-sw',lancer:'a-sw',shinobi:'a-ra',knight:'a-sw',bard:'a-me',summoner:'a-mag'};
 function actAnim(m,kind,el){
   const id=m==='pet'?'pet':m.id;
   const cls=kind==='hurt'?'a-hurt':kind==='mag'?'a-mag':kind==='heal'?'a-me':kind==='item'?'a-item':kind==='def'?'a-def':m==='pet'?'a-pet':(JOBANIM[m.job]||'a-sw');
@@ -1275,6 +1359,7 @@ function upgrade(){
     for(const id of ['rio','mina','kai']){const m={id,job:MEMBERS[id].job,jobs:newJobs(),hp:null,mp:null};giveStart(m);S.party.push(m)}
     delete S.job;delete S.jobs;delete S.eq;delete S.hp;delete S.mp;
   }
+  for(const m of S.party)for(const k in JOBS)m.jobs[k]??={lv:1,exp:0}; // 12-25 ジョブを10種に（1人旅のデータも 引きついだあとで足す）
 }
 upgrade();
 function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1553,7 +1638,13 @@ const JOBLOOK={
   swordsman:{kind:'tunic',body:'#b3bdc7',trim:'#7d8894',cape:'#c0392b',leg:'#4a4036',boot:'#6b4a2e',belt:'#8a5a3a'},
   starcaster:{kind:'robe',body:'#3b5bdb',trim:'#ffd34a',leg:'#2a3a8a',boot:'#2a3a8a',belt:'#ffd34a'},
   mender:{kind:'robe',body:'#f4efe2',trim:'#3fa34d',leg:'#c9bfa6',boot:'#8a6a4a',belt:'#3fa34d'},
-  ranger:{kind:'tunic',body:'#6f9a3e',trim:'#8a5a3a',cape:'#2f7d3a',leg:'#5b4a3a',boot:'#7a4e30',belt:'#5a3a22'}
+  ranger:{kind:'tunic',body:'#6f9a3e',trim:'#8a5a3a',cape:'#2f7d3a',leg:'#5b4a3a',boot:'#7a4e30',belt:'#5a3a22'},
+  brawler:{kind:'tunic',body:'#f3efe4',trim:'#d03a2a',leg:'#f3efe4',boot:'#e8c8a0',belt:'#d03a2a'},
+  lancer:{kind:'tunic',body:'#7a5cc0',trim:'#d6dde3',cape:'#4a2f8a',leg:'#3a2f5a',boot:'#5a4a7a',belt:'#d6dde3'},
+  shinobi:{kind:'tunic',body:'#3a3f55',trim:'#9aa3c0',leg:'#2a2e40',boot:'#2a2e40',belt:'#b0302a'},
+  knight:{kind:'tunic',body:'#8d99a6',trim:'#d9b84a',cape:'#1f3a7a',leg:'#5f6a76',boot:'#4a525c',belt:'#d9b84a'},
+  bard:{kind:'tunic',body:'#e0803a',trim:'#ffd34a',cape:'#2f8a8a',leg:'#6a3a2a',boot:'#8a5a2e',belt:'#7a3a1e'},
+  summoner:{kind:'robe',body:'#5a2f7a',trim:'#7fe0d0',leg:'#3a1f5a',boot:'#3a1f5a',belt:'#7fe0d0'}
 };
 const STAR=(x,y,r,c)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return `<path d="${d}z" fill="${c}" stroke="#2b2a1e" stroke-width="1.2"/>`};
 function heroInner(job,dir,fr,look=MEMBERS.hero){
@@ -1578,10 +1669,18 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   if(job==='starcaster')deco=(back?'':`<path d="M${c} 40 L${c} 74" stroke="${J.trim}" stroke-width="2"/>`)+`<path d="M${c-w-(F?7:5)} 71 L${c+w+(F?7:5)} 71" stroke="${J.trim}" stroke-width="2.4"/>`+[[c-5,52],[c+6,60],[c-7,66],[c+3,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#ffe98a"/>`).join('');
   if(job==='mender')deco=(back?'':`<rect x="${c-2.5}" y="41" width="5" height="33" fill="${J.trim}"/><path d="M${c} 45 q-4 3 0 7 q4 -3 0 -7z" fill="#ffffff" stroke="#2b2a1e" stroke-width="1"/>`)+`<path d="M${c-w-(F?7:5)} 71 L${c+w+(F?7:5)} 71" stroke="${J.trim}" stroke-width="2.4"/>`;
   if(job==='ranger')deco=back?'':(side?`<path d="M${c-w} 41 L${c+w} 41 L${c+w} 56 L${c-w} 56z" fill="${J.trim}" ${OL}/>`:`<path d="M${c-w+1} 41 L${c-3} 41 L${c-3} 56 L${c-w+1} 56z M${c+3} 41 L${c+w-1} 41 L${c+w-1} 56 L${c+3} 56z" fill="${J.trim}" ${OL}/><path d="M${c-w+1} 41 L${c+w-1} 58" stroke="#5a3a22" stroke-width="2.5"/>`);
+  // 12-25 追加ジョブの服の飾り
+  if(job==='brawler'&&!back)deco=side?`<path d="M${c-w} 41 L${c+w} 52" stroke="#e0d8c4" stroke-width="2"/>`:`<path d="M${c-6} 40 L${c} 52 L${c+6} 40" stroke="#d8cfb8" stroke-width="2" fill="none"/>`;
+  if(job==='brawler')deco+=`<path d="M${c-w-1} ${F?55:58} l-5 9 l4 1z M${c+w+1} ${F?55:58} l5 9 l-4 1z" fill="#d03a2a" ${OL}/>`;
+  if(job==='lancer'&&!back)deco=`<path d="M${c-w+1} 42 L${c} 50 L${c+w-1} 42" stroke="${J.trim}" stroke-width="2.2" fill="none"/>`+(side?`<ellipse cx="${c}" cy="41" rx="6" ry="4" fill="#b8a6e8" ${OL}/>`:`<ellipse cx="${c-w}" cy="41" rx="5" ry="4" fill="#b8a6e8" ${OL}/><ellipse cx="${c+w}" cy="41" rx="5" ry="4" fill="#b8a6e8" ${OL}/>`);
+  if(job==='shinobi')deco=(back?'':`<path d="M${c-w+1} 41 L${c+w-1} 56 M${c+w-1} 41 L${c-w+1} 56" stroke="${J.trim}" stroke-width="1.6"/>`)+`<path d="M${c-5} 40 Q${c} 43 ${c+5} 40" stroke="#b0302a" stroke-width="4" fill="none"/>`;
+  if(job==='knight'&&!back)deco=`<path d="M${c-w+1} 44 L${c+w-1} 44 M${c-w+1} 50 L${c+w-1} 50" stroke="#6a7682" stroke-width="1.6"/><path d="M${c} 41 L${c} 62" stroke="${J.trim}" stroke-width="2"/>`+(side?`<ellipse cx="${c}" cy="41" rx="7" ry="5" fill="#c8d0d8" ${OL}/>`:`<ellipse cx="${c-w}" cy="41" rx="${F?6:7}" ry="5" fill="#c8d0d8" ${OL}/><ellipse cx="${c+w}" cy="41" rx="${F?6:7}" ry="5" fill="#c8d0d8" ${OL}/>`);
+  if(job==='bard'&&!back)deco=`<path d="M${c-w+1} 44 Q${c} 49 ${c+w-1} 44" stroke="${J.trim}" stroke-width="2" fill="none"/><circle cx="${c}" cy="42" r="2.4" fill="#ffd34a" ${OL}/>`;
+  if(job==='summoner')deco=(back?`<circle cx="${c}" cy="54" r="6" fill="none" stroke="${J.trim}" stroke-width="1.8"/>`:`<path d="M${c} 40 L${c} 74" stroke="${J.trim}" stroke-width="2"/><circle cx="${c}" cy="47" r="2.6" fill="#7fe0d0" ${OL}/>`)+`<path d="M${c-w-(F?7:5)} 71 L${c+w+(F?7:5)} 71" stroke="${J.trim}" stroke-width="2.4"/>`;
   const belt=J.kind==='robe'?`<rect x="${c-w}" y="53" width="${w*2}" height="4" fill="${J.belt}"/>`:`<rect x="${c-w-(F?0:1)}" y="${F?51:54}" width="${w*2+(F?0:2)}" height="4" fill="${J.belt}"/>`;
   // マントや外套（前からは肩のうしろ、うしろからは背中いっぱい）
   let capeB='',capeF='';
-  if(J.cape){const L=job==='ranger'?56:70;
+  if(J.cape){const L=job==='ranger'||job==='bard'?56:job==='brawler'?62:70;
     if(dir==='front'||dir==='fdiag')capeB=`<path d="M${c-w-3} 44 L${c} 32 L${c+w+3} 44 L${c+w+5} ${L} L${c-w-5} ${L}z" fill="${J.cape}"/>`;
     else if(side)capeB=`<path d="M26 36 L${job==='ranger'?16:10} ${L} L30 ${L-2} L33 40z" fill="${J.cape}"/>`;
     else capeF=`<path d="M${c-w-3} 38 L${c} 33 L${c+w+3} 38 L${c+w+5} ${L} L${c-w-5} ${L}z" fill="${J.cape}"/>`+(job==='swordsman'?`<path d="M${c} 40 L${c} ${L-2}" stroke="#9a2a1e" stroke-width="1.5"/>`:'');}
@@ -1592,7 +1691,7 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   const HB={front:`M16 25 Q18 8 30 9 Q44 8 44 25 Q38 17 30 18 Q22 17 16 25z`,fdiag:`M18 30 Q14 10 31 9 Q45 9 45 24 Q40 17 33 18 Q26 18 22 24 Q20 28 18 30z`,
     side:`M19 30 Q16 9 32 10 Q45 10 45 21 Q38 17 33 20 Q30 24 29 31 Q24 33 19 30z`,bdiag:`M17 30 Q14 10 31 9 Q46 10 44 23 Q41 28 39 34 Q28 38 17 30z`,back:`M17 31 Q14 10 30 9 Q46 10 43 31 Q30 37 17 31z`}[dir];
   let hairB='',hairF=`<path d="${HB}" fill="${HR}"/>`;
-  const hs=look.hs,cov=job!=='swordsman'; // 帽子やフードのときは 髪の上のとげを出さない
+  const hs=look.hs,cov=job!=='swordsman'&&job!=='brawler'; // 帽子やフードのときは 髪の上のとげを出さない
   if(hs==='spiky'&&!cov)hairF+=`<path d="${{front:'M18 16 L17 5 L24 11 L27 2 L32 10 L37 3 L39 11 L45 7 L43 17z',fdiag:'M20 16 L19 5 L26 11 L30 2 L34 10 L40 4 L41 12 L47 9 L44 18z',side:'M21 17 L18 6 L26 11 L30 3 L34 11 L40 6 L41 13 L47 12 L44 19z',bdiag:'M18 18 L16 7 L24 11 L28 3 L33 10 L39 4 L40 12 L46 9 L44 20z',back:'M17 18 L15 7 L23 11 L27 2 L32 10 L38 3 L40 11 L46 8 L44 19z'}[dir]}" fill="${HR}"/>`;
   if(hs==='messy')hairF+=`<path d="${{front:'M15 24 L11 30 L18 28z M45 24 L49 30 L42 28z'+(cov?'':' M24 10 L22 4 L29 9 L33 3 L35 10z'),fdiag:'M17 26 L12 32 L20 30z M45 22 L50 27 L43 26z'+(cov?'':' M26 10 L25 4 L31 9 L36 3 L37 10z'),side:'M19 28 L13 33 L21 32z'+(cov?'':' M26 10 L24 4 L31 9 L36 4 L37 11z'),bdiag:'M16 28 L11 34 L19 33z M44 26 L49 32 L42 31z'+(cov?'':' M25 10 L23 4 L30 9 L35 3 L36 10z'),back:'M16 28 L11 34 L19 33z M44 28 L49 34 L41 33z'+(cov?'':' M24 10 L22 4 L29 9 L34 3 L36 10z')}[dir]}" fill="${HR}"/>`;
   if(hs==='pony'){const t={front:'M42 16 Q54 20 52 42 Q47 34 42 26z',fdiag:'M41 14 Q53 16 53 38 Q48 31 42 24z',side:'M20 16 Q6 22 10 44 Q15 34 21 27z',bdiag:'M30 14 Q20 26 26 46 Q32 38 34 22z',back:'M27 14 Q22 32 30 48 Q38 32 33 14z'}[dir];
@@ -1614,19 +1713,42 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
     hat=back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="#f4efe2" ${OL}/><path d="M${hx} 10 L${hx} 36" stroke="#3fa34d" stroke-width="2.4"/>`
       :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="#f4efe2" ${OL}/><path d="M${hx-12} 19 Q${hx} 11 ${hx+12} 19" stroke="#3fa34d" stroke-width="2" fill="none"/><path d="M${hx+(side?6:0)} 9.5 q-3.5 3 0 6.5 q3.5 -3 0 -6.5z" fill="#3fa34d" stroke="#2b2a1e" stroke-width="1"/>`}
   if(job==='ranger'){hat=`<path d="M${hx-15} 24 Q${hx-15} 6 ${hx} 6 Q${hx+15} 6 ${hx+15} 24 Q${hx+9} 14 ${hx} 14 Q${hx-9} 14 ${hx-15} 24z" fill="#2f7d3a" ${OL}/><path d="M${hx+9} 10 Q${hx+18} 0 ${hx+22} -2 Q${hx+18} 6 ${hx+11} 13z" fill="#e0402e" ${OL}/>`+(back?`<path d="M${hx-10} 30 L${hx} 40 L${hx+10} 30" fill="#2f7d3a" ${OL}/>`:'')}
+  // 12-25 追加ジョブの かぶり物
+  if(job==='brawler'){hat=`<path d="M${hx-13} 19 Q${hx} 14 ${hx+13} 19 L${hx+13} 22 Q${hx} 17 ${hx-13} 22z" fill="#d03a2a" ${OL}/>`+(back?`<path d="M${hx} 21 L${hx-5} 36 L${hx-1} 36 L${hx+1} 24 L${hx+5} 35 L${hx+8} 34z" fill="#d03a2a" ${OL}/>`:side?`<path d="M20 20 L10 30 L13 31 L22 23z" fill="#d03a2a" ${OL}/>`:'')}
+  if(job==='lancer'){hat=`<path d="M${hx-14} 24 Q${hx-14} 6 ${hx} 6 Q${hx+14} 6 ${hx+14} 24 Q${hx+8} 16 ${hx} 16 Q${hx-8} 16 ${hx-14} 24z" fill="#7a5cc0" ${OL}/><path d="M${hx-12} 18 L${hx-24} 6 L${hx-14} 10z M${hx+12} 18 L${hx+24} 6 L${hx+14} 10z" fill="#d6dde3" ${OL}/>`+(back?'':`<path d="M${hx} 7 L${hx+3} 13 L${hx} 17 L${hx-3} 13z" fill="#ffd34a" ${OL}/>`)}
+  if(job==='shinobi'){hatB=`<path d="M${hx-14} 30 Q${hx-15} 9 ${hx} 9 Q${hx+15} 9 ${hx+14} 30z" fill="#2a2e40" ${OL}/>`;
+    hat=(back?`<path d="M${hx-14} 30 Q${hx-15} 8 ${hx} 8 Q${hx+15} 8 ${hx+14} 30 Q${hx} 36 ${hx-14} 30z" fill="#2a2e40" ${OL}/>`
+      :`<path d="M${hx-14} 24 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 24 Q${hx+8} 18 ${hx} 18 Q${hx-8} 18 ${hx-14} 24z" fill="#2a2e40" ${OL}/><path d="M${hx-(side?2:13)} 30 Q${hx+(side?6:0)} 36 ${hx+13} 30 L${hx+13} 37 Q${hx} 41 ${hx-(side?2:13)} 37z" fill="#2a2e40" ${OL}/>`)
+      +`<path d="M${hx-13} 17 Q${hx} 12 ${hx+13} 17" stroke="#b0302a" stroke-width="2.6" fill="none"/>`+(side||back?`<path d="M${hx-(side?12:0)} 17 L${hx-(side?22:4)} 30 L${hx-(side?18:-2)} 30z" fill="#b0302a" ${OL}/>`:'')}
+  if(job==='knight'){hat=back?`<path d="M${hx-14} 30 Q${hx-15} 7 ${hx} 7 Q${hx+15} 7 ${hx+14} 30 Q${hx} 36 ${hx-14} 30z" fill="#a8b2bc" ${OL}/><path d="M${hx} 3 Q${hx+4} 14 ${hx} 30" stroke="#c0392b" stroke-width="4" fill="none"/>`
+      :`<path d="M${hx-14} 25 Q${hx-14} 7 ${hx} 7 Q${hx+14} 7 ${hx+14} 25 L${hx+14} 33 L${hx+10} 34 L${hx+10} 22 Q${hx} 18 ${hx-10} 22 L${hx-10} 34 L${hx-14} 33z" fill="#a8b2bc" ${OL}/><path d="M${hx-10} 22 L${hx+10} 22" stroke="#5f6a76" stroke-width="2"/><path d="M${hx} 3 Q${hx+6} 6 ${hx+4} 12" stroke="#c0392b" stroke-width="4" fill="none"/>`}
+  if(job==='bard'){hat=`<ellipse cx="${hx+(side?2:1)}" cy="15" rx="15" ry="6" fill="#2f8a8a" ${OL}/><path d="M${hx-12} 15 Q${hx} 18 ${hx+13} 15" stroke="#ffd34a" stroke-width="1.8" fill="none"/>`+`<path d="M${hx+(back?-4:8)} 12 Q${hx+(back?-14:22)} ${back?0:-2} ${hx+(back?-20:28)} -4 Q${hx+(back?-12:18)} 6 ${hx+(back?-6:11)} 14z" fill="#ffd34a" ${OL}/>`}
+  if(job==='summoner'){hatB=`<path d="M${hx-15} 34 Q${hx-17} 7 ${hx} 7 Q${hx+17} 7 ${hx+15} 34 L${hx+12} 44 L${hx-12} 44z" fill="#4a2468" ${OL}/>`;
+    hat=(back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="#5a2f7a" ${OL}/>`
+      :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="#5a2f7a" ${OL}/><path d="M${hx+(side?5:0)} 10 l3 4 l-3 4 l-3 -4z" fill="#7fe0d0" stroke="#2b2a1e" stroke-width="1"/>`)
+      +`<path d="M${hx-11} 10 Q${hx-16} 0 ${hx-12} -4 Q${hx-10} 3 ${hx-7} 8z M${hx+11} 10 Q${hx+16} 0 ${hx+12} -4 Q${hx+10} 3 ${hx+7} 8z" fill="#e9e0ff" ${OL}/>`}
   // 武器と小物
   const wd={front:0,fdiag:1,side:-4,bdiag:-34,back:-36}[dir];
   const WP={
     swordsman:`<path d="M48 50 L53 16" stroke="#2b2a1e" stroke-width="5.5" stroke-linecap="round"/><path d="M48 50 L53 16" stroke="#e8eef2" stroke-width="3.5" stroke-linecap="round"/><path d="M43 49 L54 51" stroke="#c9a03a" stroke-width="3.5" stroke-linecap="round"/><path d="M47 53 L46 58" stroke="#6b4a2e" stroke-width="3"/>`,
     starcaster:`<path d="M47 74 L49 14" stroke="#6b4a2e" stroke-width="3.5"/>${STAR(49,10,7,'#ffe14a')}<circle cx="49" cy="10" r="2" fill="#fff"/>`,
     mender:`<path d="M47 72 L49 16" stroke="#8a6a4a" stroke-width="3.5"/><circle cx="49" cy="11" r="6.5" fill="none" stroke="#d9b84a" stroke-width="3"/><path d="M49 7 q-3 3 0 7 q3 -3 0 -7z" fill="#3fa34d"/>`,
+    brawler:`<circle cx="${c+w+1}" cy="54" r="5.5" fill="#a86a3a"/><path d="M${c+w-2} 51 L${c+w+4} 51 M${c+w-2} 54 L${c+w+4} 54" stroke="#6b4a2e" stroke-width="1.2"/>`+(side?'':`<circle cx="${c-w-1}" cy="54" r="5.5" fill="#a86a3a"/>`),
+    lancer:`<path d="M49 76 L52 2" stroke="#2b2a1e" stroke-width="4.5"/><path d="M49 76 L52 2" stroke="#8a6a4a" stroke-width="2.8"/><path d="M52 -8 L56 4 L52 8 L48 4z" fill="#e8eef2" stroke="#2b2a1e" stroke-width="1.4"/><path d="M47 10 L57 10" stroke="#d9b84a" stroke-width="3"/><path d="M52 12 l-6 6 M52 12 l6 6" stroke="#c0392b" stroke-width="2"/>`,
+    shinobi:`<path d="M46 56 L52 38" stroke="#2b2a1e" stroke-width="4.5" stroke-linecap="round"/><path d="M46 56 L52 38" stroke="#d6dde3" stroke-width="2.6" stroke-linecap="round"/><path d="M42 56 L50 58" stroke="#b0302a" stroke-width="3" stroke-linecap="round"/>`,
+    knight:`<path d="M48 50 L53 14" stroke="#2b2a1e" stroke-width="6" stroke-linecap="round"/><path d="M48 50 L53 14" stroke="#e8eef2" stroke-width="4" stroke-linecap="round"/><path d="M42 49 L55 51" stroke="#d9b84a" stroke-width="4" stroke-linecap="round"/>`,
+    bard:`<path d="M42 62 Q38 44 46 38 Q48 46 50 46 Q52 46 54 38 Q62 44 58 62z" fill="none" stroke="#c9a03a" stroke-width="3.2"/><path d="M42 62 L58 62" stroke="#8a5a2e" stroke-width="3.5"/><path d="M47 46 L47 61 M50 46 L50 61 M53 46 L53 61" stroke="#fff" stroke-width=".9"/>`,
+    summoner:`<path d="M47 74 L49 14" stroke="#4a3a5a" stroke-width="3.5"/><path d="M49 2 L55 10 L49 18 L43 10z" fill="#7fe0d0" stroke="#2b2a1e" stroke-width="1.5"/><circle cx="49" cy="10" r="9" fill="none" stroke="#e9e0ff" stroke-width="1.6" stroke-dasharray="3 3"/>`,
     ranger:`<path d="M44 26 Q60 44 44 68" stroke="#7a4e30" stroke-width="3.5" fill="none"/><path d="M44 26 L44 68" stroke="#eee" stroke-width="1.2"/><path d="M38 47 L54 47" stroke="#c9a03a" stroke-width="1.8"/><path d="M54 47 L50 45 L50 49z" fill="#d6dde3"/>`
   }[job]||'';
-  const wp=`<g transform="translate(${wd},0)" ${OL.replace('2.5','1.6')}>${WP}</g>`;
+  const wp=job=='brawler'&&back?'':`<g transform="translate(${job==='brawler'?0:wd},0)" ${OL.replace('2.5','1.6')}>${WP}</g>`;
   // 盾（剣士）と 矢筒（狩人）
   let shield='',quiver='';
   if(job==='swordsman'){if(dir==='front'||dir==='fdiag')shield=`<path d="M${c-w-8} 45 L${c-w+4} 45 L${c-w+4} 55 Q${c-w-2} 64 ${c-w-8} 55z" fill="#2f5aa8" ${OL}/><path d="M${c-w-2} 48 L${c-w-2} 58 M${c-w-6} 51 L${c-w+2} 51" stroke="#ffd34a" stroke-width="2"/>`;
     else if(back)shield=`<circle cx="${c}" cy="50" r="9" fill="#2f5aa8" ${OL}/><circle cx="${c}" cy="50" r="3" fill="#ffd34a"/>`}
+  if(job==='knight'){if(dir==='front'||dir==='fdiag')shield=`<path d="M${c-w-11} 42 L${c-w+5} 42 L${c-w+5} 58 Q${c-w-3} 68 ${c-w-11} 58z" fill="#1f3a7a" ${OL}/><path d="M${c-w-3} 45 L${c-w-3} 62 M${c-w-9} 50 L${c-w+3} 50" stroke="#d9b84a" stroke-width="2.4"/>`;
+    else if(back)shield=`<path d="M${c-11} 40 L${c+11} 40 L${c+11} 56 Q${c} 68 ${c-11} 56z" fill="#1f3a7a" ${OL}/><path d="M${c} 43 L${c} 62 M${c-7} 49 L${c+7} 49" stroke="#d9b84a" stroke-width="2.4"/>`;
+    else shield=`<path d="M18 42 L28 42 L28 58 Q23 66 18 58z" fill="#1f3a7a" ${OL}/>`}
   if(job==='ranger'){quiver=back?`<path d="M${c+2} 43 L${c} 38 M${c+6} 42 L${c+5} 37 M${c+10} 44 L${c+11} 39" stroke="#e0402e" stroke-width="2"/><rect x="${c+1}" y="42" width="9" height="20" rx="2" fill="#7a4e30" transform="rotate(14 ${c+5} 52)" ${OL}/>`:side?`<rect x="18" y="36" width="7" height="20" rx="2" fill="#7a4e30" transform="rotate(-20 21 46)" ${OL}/><path d="M17 36 L13 30 M21 35 L19 28" stroke="#e0402e" stroke-width="2"/>`:''}
   const tail=back&&job==='mender'&&(hs==='long'||hs==='pony')?`<path d="${hs==='long'?`M${hx-9} 36 Q${hx-10} 50 ${hx} 51 Q${hx+10} 50 ${hx+9} 36z`:`M${hx-4} 36 Q${hx-5} 46 ${hx} 50 Q${hx+5} 46 ${hx+4} 36z`}" fill="${HR}" ${OL}/>`:'';
   if(back)return wp+`<g ${OL}>${legs}${torso}${belt}${capeF}${head}${hatB}${hairF}</g>${shield}${quiver}<g>${hat}</g>${tail}`;
@@ -2455,7 +2577,7 @@ async function nextActor(){
   B.cur=null;pbar();cmds('wait');
 }
 const canRevive=()=>party().some(m=>m.hp<=0);
-function skBtn(m,id){const k=SKILLS[id];const dis=m.mp<k.mp||(k.revive&&!canRevive());return `<button class="cmd" data-a="s:${id}" ${dis?'disabled':''}>${k.name}<small>${k.all?'全体 ':''}MP${k.mp}</small></button>`}
+function skBtn(m,id){const k=SKILLS[id];const dis=m.mp<k.mp||(k.revive&&!canRevive());return `<button class="cmd sk" data-a="s:${id}" ${dis?'disabled':''}><span class="n">${k.name.replace(/^よびだし・/,'')}</span><small>${k.sum?'よびだし ':''}${k.all?'全体 ':''}MP${k.mp}</small></button>`}
 function comboBtn(id){const k=COMBOS[id],t=comboTeam(id,alive().filter(rdy),B.cur);if(!t)return '';const dis=t.some(x=>x.mp<k.mp);return `<button class="cmd" data-a="c:${id}" ${dis?'disabled':''}>${k.name}<small>${t.filter(x=>x!==B.cur).map(nm).join('・')}と</small></button>`}
 function cmds(v){
   const c=$('cmds');c.scrollTop=0;c.classList.toggle('two',v==='sk'||v==='it'||v==='tg');
@@ -2544,8 +2666,9 @@ function autoSwap(){
 }
 $('foes').onclick=e=>{const f=e.target.closest('.foe');if(!f||!B?.pend||B.busy||B.foes[+f.dataset.f].hp<=0)return;act('t:'+f.dataset.f)};
 // a=攻める力 d=守る力 mag=呪文か el=属性 spd=会心の出やすさ
-function dmg(f,a,d,pow,mag,el,spd=0){
-  const crit=!mag&&Math.random()<0.05+spd/300,m=f.m;
+const critB=(m,k)=>(JOBS[m.job].crit||0)+(k&&k.crit||0); // 格闘家は 会心が出やすい
+function dmg(f,a,d,pow,mag,el,spd=0,cb=0){
+  const crit=!mag&&Math.random()<0.05+spd/300+cb,m=f.m;
   const weak=!!el&&(m.weak||[]).includes(el),resist=!!el&&(m.res||[]).includes(el);
   let x=a*pow-d*(mag?0.25:0.5)+rnd(-2,2);
   x=Math.max(1,Math.round(x*(crit?1.6:1)*(weak?1.5:1)*(resist?.5:1)));
@@ -2570,6 +2693,10 @@ function fxSvg(kind,el,w){
   if(kind==='slash'&&w==='fang')return `<g class="bite-t"><path d="M14 20 Q50 34 86 20 L80 34 L72 26 L64 40 L56 28 L50 44 L44 28 L36 40 L28 26 L20 34z" fill="#fff" stroke="#2b2a1e" stroke-width="2" stroke-linejoin="round"/></g><g class="bite-b"><path d="M14 84 Q50 70 86 84 L80 70 L72 78 L64 64 L56 76 L50 60 L44 76 L36 64 L28 78 L20 70z" fill="#fff" stroke="#2b2a1e" stroke-width="2" stroke-linejoin="round"/></g>${ec?`<circle class="pop" cx="50" cy="52" r="10" fill="${ec}"/>`:''}`;
   if(kind==='slash'&&w==='claw')return [0,1,2].map(i=>`<path class="sl" style="animation-delay:${i*.06}s" d="M${74+i*10} ${12+i*4} Q${54+i*10} ${48} ${24+i*10} ${84-i*2}" fill="none" stroke="${i===1&&ec?ec:'#fff'}" stroke-width="${i===1?6:5}" stroke-linecap="round"/>`).join('')+[0,1,2].map(i=>`<path class="sl" style="animation-delay:${.04+i*.06}s" d="M${74+i*10} ${12+i*4} Q${54+i*10} ${48} ${24+i*10} ${84-i*2}" fill="none" stroke="#e04a4a" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>`).join('');
   if(kind==='slash'&&w==='mace')return `<g class="pop"><path d="M50 14 L58 38 L84 32 L64 50 L84 68 L58 62 L50 88 L42 62 L16 68 L36 50 L16 32 L42 38z" fill="${ec||'#ffe9a8'}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="#fff"/></g>`;
+  if(kind==='slash'&&w==='fist')return `<g class="pop"><path d="M50 18 L56 40 L80 30 L64 50 L86 62 L60 62 L62 88 L48 68 L30 86 L36 62 L12 60 L34 48 L18 28 L42 38z" fill="${ec||'#fff2c0'}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g><g class="pop" style="animation-delay:.05s"><rect x="36" y="40" width="28" height="22" rx="8" fill="#fff" stroke="#2b2a1e" stroke-width="2"/><path d="M43 40 L43 50 M50 40 L50 50 M57 40 L57 50" stroke="#2b2a1e" stroke-width="2"/></g>`;
+  if(kind==='slash'&&w==='spear')return `<path class="sl" d="M10 92 L80 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="sl" d="M18 96 L84 30" stroke="${ec||'#d8d0ff'}" stroke-width="2.5" stroke-linecap="round" style="animation-delay:.04s"/><g class="pop" style="animation-delay:.08s"><circle cx="78" cy="24" r="14" fill="none" stroke="${ec||'#fff'}" stroke-width="4"/>${[0,1,2,3,4,5].map(i=>`<rect x="76.5" y="2" width="3" height="12" fill="#fff" transform="rotate(${i*60} 78 24)"/>`).join('')}</g>`;
+  if(kind==='slash'&&w==='knife')return `<path class="sl" d="M22 18 L78 76" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path class="sl" style="animation-delay:.1s" d="M80 20 L24 78" stroke="${ec||'#e0e6ff'}" stroke-width="4.5" stroke-linecap="round"/><path class="sl" style="animation-delay:.16s" d="M30 50 L74 50" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  if(kind==='slash'&&w==='harp')return [[30,40],[64,30],[48,62],[74,64],[24,70]].map(([x,y],i)=>`<g class="rise" style="animation-delay:${i*.06}s"><path d="M${x} ${y} L${x} ${y-16} L${x+10} ${y-19} L${x+10} ${y-4}" stroke="${ec||'#ffd34a'}" stroke-width="2.6" fill="none"/><ellipse cx="${x-3}" cy="${y}" rx="4.5" ry="3.5" fill="${ec||'#ffd34a'}" stroke="#2b2a1e" stroke-width="1"/><ellipse cx="${x+7}" cy="${y-4}" rx="4.5" ry="3.5" fill="${ec||'#ffd34a'}" stroke="#2b2a1e" stroke-width="1"/></g>`).join('');
   if(kind==='slash')return `<path class="sl" d="M18 14 L84 82" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path class="sl" d="M30 10 L90 70" stroke="${c?c[1]:'#ffe9a8'}" stroke-width="3" stroke-linecap="round" style="animation-delay:.06s"/>`;
   if(el==='fire'&&kind!=='slash')return [[22,.8,0],[38,1.1,.06],[52,1.3,.02],[66,1,.09],[80,.75,.04]].map(([x,h,d])=>`<path class="flm" style="animation-delay:${d}s" d="M${x-12} 100 Q${x-14} ${100-40*h} ${x-2} ${100-70*h} Q${x} ${100-50*h} ${x+5} ${100-62*h} Q${x+14} ${100-34*h} ${x+12} 100z" fill="${c[1]}" stroke="${c[2]}" stroke-width="2"/><path class="flm" style="animation-delay:${d+.03}s" d="M${x-6} 100 Q${x-6} ${100-26*h} ${x} ${100-42*h} Q${x+7} ${100-24*h} ${x+6} 100z" fill="${c[0]}"/>`).join('');
   if(el==='fire')return `<g class="pop"><circle cx="50" cy="56" r="42" fill="${c[2]}" opacity=".5"/><circle cx="50" cy="56" r="30" fill="${c[1]}"/><circle cx="50" cy="58" r="15" fill="${c[0]}"/><path d="M24 34 Q30 6 42 26 Q50 -4 58 24 Q70 6 76 34" fill="${c[1]}"/></g>`;
@@ -2584,7 +2711,7 @@ function fxSvg(kind,el,w){
   return '';
 }
 function fxOn(host,kind,el,ms=650,w){if(!host)return;const d=document.createElement('div');d.className='fx';d.innerHTML=`<svg viewBox="0 0 100 100">${fxSvg(kind,el,w)}</svg>`;host.append(d);setTimeout(()=>d.remove(),ms)}
-const WSE={staff:'staff',bow:'arrow',fang:'bite',claw:'claw',mace:'blunt'};
+const WSE={staff:'staff',bow:'arrow',fang:'bite',claw:'claw',mace:'blunt',fist:'blunt',spear:'arrow',knife:'claw',harp:'staff'};
 function tint(f,el){const v=$('foes')?.children[B.foes.indexOf(f)]?.querySelector('.mv');if(!v||!el)return;v.dataset.tint=el;clearTimeout(v._tt);v._tt=setTimeout(()=>delete v.dataset.tint,520*spd())}
 const fxFoe=(f,kind,el,w)=>(AU.se(kind==='slash'?(el||WSE[w]||'slash'):(el||kind)),tint(f,kind==='slash'?null:el),fxOn($('foes').children[B.foes.indexOf(f)],kind,el,650,w));
 // 仲間の欄は 作りなおされることがあるので、画面に重ねた別の層に出す
@@ -2628,6 +2755,7 @@ function prjSvg(kind,el,w){const c=ELC(el);
   if(kind==='heal')return `<circle r="9" fill="#8cff9a" stroke="#fff" stroke-width="3"/><path d="M-2 -6h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#2f9e44"/>`;
   if(kind==='phys'){if(w==='bow')return `<path d="M-22 0 H12" stroke="#7a4e30" stroke-width="3"/><path d="M12 -6 L24 0 L12 6z" fill="${c[1]}" stroke="#2b2a1e" stroke-width="1.5"/><path d="M-22 0 l-6 -6 M-22 0 l-6 6" stroke="#e05050" stroke-width="2.5"/>`;
     if(w==='staff')return `<circle r="10" fill="${c[1]}" stroke="#fff" stroke-width="3"/><path d="M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2z" fill="#fff"/>`;
+    if(w==='harp')return `<g transform="rotate(${-0})"><path d="M2 6 L2 -12 L12 -14 L12 2" stroke="${c[1]}" stroke-width="3" fill="none"/><ellipse cx="-1" cy="6" rx="5" ry="4" fill="${c[1]}" stroke="#2b2a1e" stroke-width="1.2"/><ellipse cx="9" cy="2" rx="5" ry="4" fill="${c[1]}" stroke="#2b2a1e" stroke-width="1.2"/></g>`;
     if(w==='throw')return `<circle r="8" fill="#9a8a70" stroke="#2b2a1e" stroke-width="2"/>`;
     return `<path d="M-40 -3 L14 -1 L22 0 L14 1 L-40 3z" fill="#fff" opacity=".9"/><path d="M-30 -8 L10 -3 M-30 8 L10 3" stroke="${c[1]}" stroke-width="2.5" stroke-linecap="round"/>`}
   if(el==='fire')return `<circle r="13" fill="${c[2]}" opacity=".6"/><circle r="9" fill="${c[1]}"/><circle r="4.5" fill="${c[0]}"/><path d="M-10 -4 Q-24 0 -34 -2 M-10 4 Q-24 2 -32 6" stroke="${c[1]}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
@@ -2639,20 +2767,49 @@ function prjSvg(kind,el,w){const c=ELC(el);
 function shoot(fromEl,toEl,kind,el,w,ms,sc=1){if(!fromEl||!toEl)return Promise.resolve();const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
   const x0=a.left+a.width/2,y0=a.top+a.height*.35,x1=b.left+b.width/2,y1=b.top+b.height*.5,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
   const d=ovl({left:0,top:0,width:60,height:60},`<svg viewBox="-30 -30 60 60" width="60" height="60" style="overflow:visible">${prjSvg(kind,el,w)}</svg>`,'prj',ms+80);
-  const rot=kind==='phys'||el==='ice'||el==='bolt'||el==='fire'?ang:0,arc=kind==='phys'&&w!=='throw'?0:-Math.min(60,Math.abs(x1-x0)*.25+20);
+  const rot=(kind==='phys'&&w!=='harp')||el==='ice'||el==='bolt'||el==='fire'?ang:0,arc=kind==='phys'&&w!=='throw'&&w!=='harp'?0:-Math.min(60,Math.abs(x1-x0)*.25+20);
   const T=(x,y,s)=>`translate(${x-30}px,${y-30}px) rotate(${rot}deg) scale(${s*sc})`;
   try{d.animate([{transform:T(x0,y0,.5),opacity:.2},{transform:T((x0+x1)/2,(y0+y1)/2+arc,1.15),opacity:1,offset:.5},{transform:T(x1,y1,1.25),opacity:1}],{duration:ms,easing:'ease-in',fill:'forwards'})}catch(e){}
   return new Promise(r=>setTimeout(r,ms))}
+/* 12-25 追加ジョブの演出 */
+// 吟遊詩人：音符が まわりに ふわっと出る
+function notes(m,ms){const e=actorEl(m);if(!e)return;const r=e.getBoundingClientRect();
+  ovl({left:r.left-r.width*.3,top:r.top-r.height*.4,width:r.width*1.6,height:r.height*1.4},`<svg viewBox="0 0 100 100">${[[18,70],[38,50],[62,62],[82,44],[50,30],[28,36]].map(([x,y],i)=>`<g class="nt" style="animation-delay:${i*90}ms"><path d="M${x} ${y} L${x} ${y-14} L${x+8} ${y-16}" stroke="${['#ffd34a','#7fe0d0','#ff8ab0'][i%3]}" stroke-width="2.6" fill="none"/><ellipse cx="${x-3}" cy="${y}" rx="4.5" ry="3.4" fill="${['#ffd34a','#7fe0d0','#ff8ab0'][i%3]}" stroke="#2b2a1e" stroke-width="1"/></g>`).join('')}</svg>`,'notes',ms)}
+// 槍使い：高く跳んで 画面の外へ → 敵の真上から 落ちてくる
+async function jumpPerform(m,o,K){const sl=ms=>new Promise(r=>setTimeout(r,ms)),up=Math.round(520*K),dn=Math.round(260*K);
+  setPose(m,'jump',up+dn+Math.round(600*K));AU.se('charge');await sl(up);
+  const T=(o.tg||[]).filter(Boolean);
+  for(const t of T){const e=$('foes')?.children[B.foes.indexOf(t)]?.querySelector('svg');if(!e)continue;
+    const top={getBoundingClientRect:()=>{const b=e.getBoundingClientRect();return {left:b.left+b.width*.3,top:-120,width:b.width*.4,height:0}}};
+    await shoot(top,e,'phys',o.el,'spear',dn,1.6)}
+  shake(1)}
+// 召喚士：星の獣が 敵の上に あらわれて かけぬける
+const SUMN={bird:'ほむら鳥',wolf:'こおり狼',dragon:'いかずち竜',deer:'はやて鹿',whale:'星くじら',king:'星獣王'};
+function sumSvg(k,c){const g=`fill="${c[1]}" stroke="${c[0]}" stroke-width="3" stroke-linejoin="round"`,eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/><circle cx="${x}" cy="${y}" r="1.6" fill="${c[2]}"/>`;
+  if(k==='bird')return `<path d="M100 70 Q60 20 10 30 Q50 40 70 64 Q40 60 20 76 Q60 74 84 80z M100 70 Q140 20 190 30 Q150 40 130 64 Q160 60 180 76 Q140 74 116 80z" ${g}/><ellipse cx="100" cy="74" rx="18" ry="12" ${g}/><path d="M92 84 Q100 112 86 118 Q102 110 108 86z" ${g}/><circle cx="100" cy="60" r="10" ${g}/><path d="M108 60 L120 63 L108 66z" fill="${c[0]}"/>${eye(103,58)}`;
+  if(k==='wolf')return `<path d="M40 64 Q60 44 110 48 Q130 36 140 30 L146 42 Q160 46 166 58 Q150 62 142 60 Q138 80 128 96 L118 96 Q122 80 116 72 Q90 76 72 72 Q66 88 58 98 L48 98 Q54 84 52 72 Q30 74 20 56 Q34 62 40 64z" ${g}/><path d="M140 30 L138 18 L148 32z" ${g}/>${eye(148,44)}`;
+  if(k==='dragon')return `<path d="M14 92 Q40 50 70 80 Q100 108 120 70 Q136 40 160 50 L184 44 L176 58 Q186 66 170 70 Q150 66 140 80 Q118 120 74 100 Q44 84 26 104z" ${g}/><path d="M160 50 L154 30 L166 46 M168 48 L174 28 L176 50" stroke="${c[0]}" stroke-width="4" fill="none"/>${eye(170,56)}`;
+  if(k==='deer')return `<path d="M50 60 Q80 48 124 54 Q134 42 140 34 Q152 34 156 44 L148 48 Q140 62 134 66 Q132 82 130 100 L122 100 L120 74 Q92 78 70 74 L66 100 L58 100 L56 72 Q44 70 50 60z" ${g}/><path d="M142 34 L134 14 M138 24 L128 18 M148 34 L158 12 M154 22 L166 18" stroke="${c[0]}" stroke-width="4" stroke-linecap="round" fill="none"/>${eye(148,42)}`;
+  if(k==='whale')return `<path d="M16 64 Q20 30 90 30 Q160 30 170 62 Q178 54 194 40 Q190 62 196 82 Q178 74 168 72 Q150 100 90 100 Q24 100 16 64z" ${g}/><path d="M40 78 Q90 92 150 78" stroke="${c[0]}" stroke-width="3" fill="none"/><path d="M80 30 Q76 10 66 4 M88 30 Q92 8 104 2" stroke="${c[0]}" stroke-width="3" fill="none"/>${eye(46,60)}${[0,1,2,3,4].map(i=>STAR(70+i*22,52+(i%2)*10,5,'#fff')).join('')}`;
+  return `${[...Array(12)].map((_,i)=>`<path d="M100 60 L${(100+Math.cos(i/12*6.283)*58).toFixed(0)} ${(60+Math.sin(i/12*6.283)*50).toFixed(0)}" stroke="${c[1]}" stroke-width="10" stroke-linecap="round" opacity=".8"/>`).join('')}<circle cx="100" cy="62" r="34" ${g}/><path d="M76 34 L84 14 L92 30 L100 8 L108 30 L116 14 L124 34z" fill="#ffd34a" stroke="#2b2a1e" stroke-width="2"/>${eye(88,58)}${eye(112,58)}<path d="M90 76 Q100 84 110 76" stroke="${c[2]}" stroke-width="3" fill="none"/>${STAR(100,26,5,'#fff')}`}
+async function summon(k,el,K){const f=$('foes');if(!f)return null;const r=f.getBoundingClientRect(),c=ELC(el),ms=Math.round(1000*K);
+  const w=Math.min(r.width*.8,300),h=w*.6,box={left:r.left+(r.width-w)/2,top:Math.max(4,r.top-h*.35),width:w,height:h};
+  AU.se('charge');ovl(box,`<svg viewBox="0 0 200 120"><g style="filter:drop-shadow(0 0 8px ${c[1]})">${sumSvg(k,c)}</g></svg>`,'summon',ms+200);
+  const tg=ovl(box,`<div class="sumtag" style="--c:${c[1]}">${SUMN[k]||''}</div>`,'sumt',ms+200);
+  await new Promise(r=>setTimeout(r,ms*.6));return {getBoundingClientRect:()=>({left:box.left+box.width*.35,top:box.top+box.height*.3,width:box.width*.3,height:box.height*.3})}}
 /* だれかの 行動の前振りと 飛んでいく所まで。tg は 敵か味方（複数可） */
 async function perform(m,o){
-  if(!B)return;const K=spd()*(S.msgSpeed==='fast'?.6:1)*(S.auto?.75:1),phys=o.kind==='phys',melee=phys&&!['bow','staff','throw'].includes(o.w);
+  if(!B)return;const K=spd()*(S.msgSpeed==='fast'?.6:1)*(S.auto?.75:1),phys=o.kind==='phys',melee=phys&&!['bow','staff','throw','harp'].includes(o.w)&&!o.jump;
   const wu=Math.round((phys?300:480)*K),fl=Math.round((melee?200:320)*K);
   if(o.name)skName(o.name);
   nameTag(m==='pet'?document.querySelector('#petbox svg'):actorEl(m),m==='pet'?PETS[B.pet.id].name:nm(m),'ally');
-  setPose(m,melee?'lunge':o.kind==='heal'||o.kind==='buff'?'pray':'cast',wu+fl+260*K);
-  aura(m,o.el,o.kind==='buff'?'heal':o.kind,wu+fl);
+  if(o.jump)return jumpPerform(m,o,K);
+  setPose(m,melee?'lunge':o.kind==='heal'||o.kind==='buff'||o.song?'pray':'cast',wu+fl+260*K+(o.sum?700*K:0));
+  aura(m,o.el,o.kind==='buff'||o.kind==='cover'?'heal':o.kind,wu+fl);
+  if(o.song)notes(m,wu+fl+300*K);
   await new Promise(r=>setTimeout(r,wu));
-  const from=m==='pet'?document.querySelector('#petbox svg'):actorEl(m),T=(o.tg||[]).filter(Boolean);
+  let from=m==='pet'?document.querySelector('#petbox svg'):actorEl(m);const T=(o.tg||[]).filter(Boolean);
+  if(o.sum&&T.length){from=await summon(o.sum,o.el,K)}
   if(!T.length||o.kind==='buff'){await new Promise(r=>setTimeout(r,fl*.6));return}
   const els=T.map(t=>t.m?$('foes')?.children[B.foes.indexOf(t)]?.querySelector('svg'):actorEl(t));
   await Promise.all(els.map((e,i)=>new Promise(r=>setTimeout(r,i*50*K)).then(()=>shoot(from,e,o.kind==='mag'||o.kind==='debuff'?'mag':o.kind,o.el,o.w,fl))));
@@ -2664,7 +2821,7 @@ function skName(t){const e=$('skname');if(!e)return;e.textContent=t;e.classList.
 async function useSkill(m,id,t){
   skName(SKILLS[id].name);
   {const k=SKILLS[id];actAnim(m,k.kind==='mag'||k.kind==='debuff'?'mag':k.kind==='heal'||k.kind==='buff'||k.revive?'heal':'atk',k.el);
-   await perform(m,{kind:k.revive||k.kind==='heal'?'heal':k.kind==='buff'?'buff':k.kind==='mag'?'mag':k.kind==='debuff'?'debuff':'phys',el:k.el||(k.kind==='mag'?null:gear(m).el),w:wtOf(m),tg:k.revive||k.kind==='buff'?[]:k.kind==='heal'?(k.all?alive():[weakest()]):k.rand?[foesUp()[0]]:targets(k,t)})}
+   await perform(m,{song:k.song,sum:k.sum,jump:k.jump,kind:k.revive||k.kind==='heal'?'heal':k.kind==='buff'||k.kind==='cover'?'buff':k.kind==='mag'?'mag':k.kind==='debuff'?'debuff':'phys',el:k.el||(k.kind==='mag'?null:gear(m).el),w:wtOf(m),tg:k.revive||k.kind==='buff'?[]:k.kind==='heal'?(k.all?alive():[weakest()]):k.rand?[foesUp()[0]]:targets(k,t)})}
   B.fx={kind:SKILLS[id].kind==='mag'?'mag':'phys',el:SKILLS[id].el||(SKILLS[id].kind==='mag'?null:gear(m).el),w:wtOf(m)};
   const k=SKILLS[id],st=bst(m),g=gear(m),n=k.hits||1;m.mp-=k.mp;
   if(k.revive){blog(`${nm(m)}は ${k.name}を となえた！`);revive(k.revive);return}
@@ -2672,13 +2829,14 @@ async function useSkill(m,id,t){
     blog(`${nm(m)}の ${k.name}！`);const amt=()=>k.pow>50?9999:Math.round(st.mag*k.pow+rnd(0,4));
     if(k.all)alive().forEach(x=>heal(x,amt(),k.cure));else heal(weakest(),amt(),k.cure);return;
   }
+  if(k.kind==='cover'){B.cover={id:m.id,n:3};setTimeout(()=>fxPm(m,'buff'),30);blog(`${nm(m)}は 盾をかまえて 仲間の前に立った！ しばらく 仲間を かばう。`);pbar();return}
   if(k.kind==='buff'){setTimeout(()=>alive().forEach(x=>fxPm(x,'buff')),30);B.pb[k.st]=4;blog(`${nm(m)}の ${k.name}！ みんなの ${STN[k.st]}！`);return}
   blog(`${nm(m)}の ${k.name}！`);
   if(k.kind==='debuff'){for(const f of targets(k,t))applyE(f,k.st,k.ch);return}
   for(let i=0;i<n&&foesUp().length;i++){
     for(const f of k.rand?[foesUp()[rnd(0,foesUp().length-1)]]:targets(k,t)){
       if(f.hp<=0)continue;
-      const r=k.kind==='mag'?dmg(f,st.mag,edef(f),k.pow,true,k.el):dmg(f,st.atk,edef(f),k.pow,false,k.el||g.el,st.spd);
+      const r=k.kind==='mag'?dmg(f,st.mag,edef(f),k.pow,true,k.el):dmg(f,st.atk,edef(f),k.pow,false,k.el||g.el,st.spd,critB(m,k));
       hitE(f,r,'');if(k.st&&f.hp>0)applyE(f,k.st,k.ch);
     }
     if(n>1||k.all)await wait(240);
@@ -2735,7 +2893,7 @@ async function act(a){
   if(a==='atk'||a==='def'||a.startsWith('i:'))actAnim(m,a==='atk'?'atk':a==='def'?'def':'item');
   const st=bst(m);
   B.fx={kind:'phys',el:gear(m).el,w:wtOf(m)};
-  if(a==='atk'){const f=pickT(t);await perform(m,{kind:'phys',el:gear(m).el,w:wtOf(m),tg:[f]});const r=dmg(f,st.atk,edef(f),1,false,gear(m).el,st.spd);hitE(f,r,`${nm(m)}の こうげき！`)}
+  if(a==='atk'){const f=pickT(t);await perform(m,{kind:'phys',el:gear(m).el,w:wtOf(m),tg:[f]});const r=dmg(f,st.atk,edef(f),1,false,gear(m).el,st.spd,critB(m));hitE(f,r,`${nm(m)}の こうげき！`)}
   else if(a==='def'){B.guard.add(m);blog(`${nm(m)}は 身をまもっている。`)}
   else if(a==='run'){
     const sp=alive().reduce((s,x)=>s+statsOf(x).spd,0)/alive().length,es=foesUp().reduce((s,f)=>s+f.st.spd,0)/foesUp().length;
@@ -2772,9 +2930,11 @@ async function foeAct0(f){
       ebar();return;
     }
     if(B.pet&&!B.pet.out&&Math.random()<(B.pet.id==='dog'?.38:.18)){foeAnim(f,'atk');await wait(230);AU.se('ehit');actAnim('pet','hurt');petHit(f);pbar();return}
-    const tg=alive()[rnd(0,alive().length-1)],st=bst(tg),g=gear(tg),el=mo.el||null,cut=el&&g.res.has(el);
+    let tg=alive()[rnd(0,alive().length-1)],cov=0;
+    {const C=B.cover&&mem(B.cover.id);if(C&&C.hp>0&&party().includes(C)&&tg!==C&&Math.random()<.85){tg=C;cov=1;if(--B.cover.n<=0)B.cover=null}else if(C&&C.hp<=0)B.cover=null}
+    const st=bst(tg),g=gear(tg),el=mo.el||null,cut=el&&g.res.has(el);
     let x=Math.max(1,Math.round(f.st.atk-st.def*0.5+rnd(-2,2)));const crit=Math.random()<.05;
-    if(crit)x=Math.round(x*1.6);if(cut)x=Math.max(1,Math.round(x/2));if(B.guard.has(tg))x=Math.max(1,Math.round(x/2));
+    if(crit)x=Math.round(x*1.6);if(cut)x=Math.max(1,Math.round(x/2));if(B.guard.has(tg)||cov)x=Math.max(1,Math.round(x/2));if(cov){blog(`${nm(tg)}が 仲間を かばった！`);setPose(tg,'pray',400)}
     {const fe=$('foes')?.children[B.foes.indexOf(f)]?.querySelector('svg');nameTag(fe,f.name,'foe');foeAnim(f,'atk');if(el)await shoot(fe,actorEl(tg),'mag',el,null,Math.round(300*spd()));else await wait(230)}AU.se('ehit');
     tg.hp=Math.max(0,tg.hp-x);actAnim(tg,'hurt');popNum(actorEl(tg),x,'ally');if(crit)shake(1);
     $('stage').classList.remove('shake');void $('stage').offsetWidth;$('stage').classList.add('shake');
@@ -2949,6 +3109,9 @@ function autoPlan(){
   // 狙う相手: ボス優先、つぎに残りHPが少ない敵
   const tgt=[...up].sort((a,b)=>(b.boss-a.boss)||(a.hp-b.hp))[0];
   const total=up.reduce((a,f)=>a+f.hp,0),strong=up.some(f=>f.boss)||total>60||up.length>=2;
+  // 2.5) 12-25 重騎士は 弱った仲間がいたら かばう。歌や強化は 強い相手のとき まだ効いていなければ
+  {const cv=my.find(id=>SKILLS[id].kind==='cover'&&can(id));if(cv&&!B.cover&&ratio(m)>.5&&alive().some(x=>x!==m&&ratio(x)<.5))return ['s:'+cv]}
+  if(strong&&m.mp>statsOf(m).mp*.3){const bf=my.find(id=>SKILLS[id].kind==='buff'&&!B.pb[SKILLS[id].st]&&can(id));if(bf&&Math.random()<.45)return ['s:'+bf]}
   // 3) 合体技（強敵や群れのときだけ）
   if(strong){
     const pool=alive().filter(rdy);
@@ -3003,7 +3166,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 01:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 02:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3146,6 +3309,11 @@ function panel(){
     pb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
       m.job=b.dataset.j;
       const w=itemAt(m.eq.weapon);if(w&&!canEquip(m,w.k)){m.eq.weapon=null;toast(`${ITEMS[w.k].name}を外した`)}
+      // 使える武器を まだ1つも持っていなければ、そのジョブの はじめの武器を1つもらう（ジョブごとに1回）
+      {const jp=m.jobs[m.job],sk=JOBSTART[m.job];if(!m.eq.weapon){const has=S.inv.filter(i=>!owner(i.u)&&canEquip(m,i.k)).sort((a,b)=>(ITEMS[b.k].b.atk||0)+(ITEMS[b.k].b.mag||0)-(ITEMS[a.k].b.atk||0)-(ITEMS[a.k].b.mag||0))[0];
+        if(has){m.eq.weapon=has.u;setTimeout(()=>toast(`${ITEMS[has.k].name}を 装備した`),900)}
+        else if(sk&&!jp.gift){const u=S.nu++;S.inv.push({u,k:sk});m.eq.weapon=u;setTimeout(()=>toast(`${ITEMS[sk].name}を もらって 装備した`),900)}}
+       if(sk)jp.gift=1}
       clamp();hud();toast(`${nm(m)}は ${JOBS[m.job].name}に転職した！`);panel();
     });
   }
