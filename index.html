@@ -413,6 +413,26 @@ const SKILLS = {
   sh_shika:{name:'よびだし・はやて鹿',mp:10,kind:'mag',pow:2.0,el:'wind',all:1,sum:'deer'},
   sh_kujira:{name:'よびだし・星くじら',mp:14,kind:'mag',pow:2.6,el:'light',all:1,sum:'whale'},
   sh_ou:{name:'よびだし・星獣王',mp:20,kind:'mag',pow:3.5,el:'light',all:1,sum:'king'},
+  // 12-25 基礎：魔法剣士（剣に属性をのせる）
+  hiken:{name:'ほのお剣',mp:3,kind:'phys',pow:1.5,el:'fire'},
+  hyouken:{name:'こおり剣',mp:4,kind:'phys',pow:1.6,el:'ice'},
+  raiken:{name:'いかずち剣',mp:5,kind:'phys',pow:1.7,el:'bolt'},
+  fuuken:{name:'かぜ剣',mp:6,kind:'phys',pow:1.0,el:'wind',all:1},
+  seikoken:{name:'星光剣',mp:11,kind:'phys',pow:2.8,el:'light'},
+  // 12-25 基礎：薬師（薬で治し、毒をまく）
+  kusuri:{name:'くすり調合',mp:3,kind:'heal',pow:1.8,cure:1},
+  dokumaki:{name:'毒のこな',mp:4,kind:'debuff',st:'poison',ch:.6,all:1},
+  ikitsuke:{name:'気つけの香',mp:6,kind:'heal',pow:1.3,all:1,cure:1},
+  shinyaku:{name:'秘伝の薬',mp:8,kind:'heal',pow:4.2,cure:1},
+  fukkatsuyaku:{name:'よみがえり薬',mp:11,kind:'heal',pow:0,revive:.5},
+  // 12-25 上位：聖騎士
+  seiken_p:{name:'聖なる剣',mp:4,kind:'phys',pow:1.9,el:'light'},
+  seiiki:{name:'聖域の盾',mp:6,kind:'buff',st:'defup'},
+  shinpan:{name:'審判の光',mp:12,kind:'mag',pow:2.6,el:'light',all:1},
+  // 12-25 上位：竜騎士
+  ryuuga:{name:'竜牙突き',mp:5,kind:'phys',pow:2.0,el:'fire'},
+  ryujin:{name:'竜神おとし',mp:14,kind:'phys',pow:2.3,jump:1,all:1},
+  senryu:{name:'千竜の舞',mp:12,kind:'phys',pow:.9,hits:5,rand:1,el:'wind'},
   // 秘伝書
   hyoujin:{name:'氷刃',mp:5,kind:'phys',pow:1.9,el:'ice'},
   raitotsu:{name:'雷突き',mp:5,kind:'phys',pow:1.9,el:'bolt'},
@@ -430,6 +450,8 @@ const COMBOS = {
   kagehomura:{name:'影ほむらの陣',mp:12,kind:'combo',pow:1.6,el:'fire',all:1,req:{shinobi:5,starcaster:5},desc:'忍びの影に 星術師の炎を走らせ 敵全体を焼く'},
   seijou:{name:'聖盾の祈り',mp:12,kind:'combo',pow:2.2,el:'light',heal:.25,req:{knight:5,mender:5},desc:'重騎士の盾に光を集めて打ち、みんなのHPも少しかいふく'},
   seijuuka:{name:'星獣の歌',mp:16,kind:'combo',pow:2.0,el:'light',all:1,req:{bard:6,summoner:6},desc:'歌に呼ばれた星の獣が 敵全体をかけぬける'},
+  ryuseiha:{name:'竜星破',mp:14,kind:'combo',pow:2.9,el:'fire',req:{dragoon:5,starcaster:5},desc:'竜騎士が跳び、星術師の炎をまとって落ちてくる'},
+  seiganken:{name:'聖願剣',mp:14,kind:'combo',pow:2.5,el:'light',heal:.3,req:{paladin:5,mender:5},desc:'聖騎士の剣に 癒し手の祈りを重ね、みんなのHPもかいふく'},
   tenkyu:{name:'天穹三連星',mp:24,kind:'combo',pow:4.2,el:'light',all:1,req:{swordsman:8,starcaster:8,ranger:8},desc:'3人の力を重ねる大技'}
 };
 Object.assign(SKILLS,COMBOS);
@@ -459,7 +481,7 @@ const JOBS = {
   lancer:{name:'槍使い',cape:'#4a2f8a',desc:'高く跳んで、上から大きな一撃をあびせる。',
     base:{hp:36,mp:14,atk:12,def:7,mag:3,spd:7},grow:{hp:6,mp:3,atk:3,def:2,mag:0,spd:1},
     weapons:['spear'],skills:[[1,'tsuki'],[3,'tenkake'],[5,'raisou'],[7,'nagi'],[10,'ryusei']]},
-  shinobi:{name:'忍び',cape:'#b0302a',desc:'とても素早く、毒や眠りで敵を弱らせる。',
+  shinobi:{name:'忍び',tier:'adv',from:['ranger','brawler'],cape:'#b0302a',desc:'とても素早く、毒や眠りで敵を弱らせる。',
     base:{hp:28,mp:16,atk:10,def:5,mag:5,spd:14},grow:{hp:5,mp:3,atk:2,def:1,mag:1,spd:3},
     weapons:['knife'],skills:[[1,'kagebashiri'],[3,'dokuba'],[5,'nemuribari'],[7,'kemuridama'],[9,'shuriken'],[11,'oboro']]},
   knight:{name:'重騎士',cape:'#1f3a7a',desc:'守りが固く、仲間をかばう。動きはおそい。',
@@ -468,12 +490,30 @@ const JOBS = {
   bard:{name:'吟遊詩人',cape:'#2f8a8a',desc:'歌で仲間全員を強くし、敵をねむらせる。',
     base:{hp:30,mp:22,atk:7,def:5,mag:9,spd:8},grow:{hp:5,mp:4,atk:1,def:1,mag:2,spd:2},
     weapons:['harp'],skills:[[1,'yuuki'],[2,'shirabe'],[4,'tate_uta'],[5,'komori'],[7,'midare'],[9,'hibiki'],[11,'daigassho']]},
-  summoner:{name:'召喚士',cape:'#5a2f7a',desc:'星の獣を呼び出して、敵全体を攻撃する。打たれ弱い。',
+  summoner:{name:'召喚士',tier:'adv',from:['starcaster','mender','bard'],cape:'#5a2f7a',desc:'星の獣を呼び出して、敵全体を攻撃する。打たれ弱い。',
     base:{hp:26,mp:26,atk:4,def:5,mag:12,spd:6},grow:{hp:4,mp:5,atk:1,def:1,mag:3,spd:1},
-    weapons:['staff'],skills:[[1,'sh_tori'],[3,'sh_ookami'],[5,'sh_ryu'],[7,'sh_shika'],[9,'sh_kujira'],[12,'sh_ou']]}
+    weapons:['staff'],skills:[[1,'sh_tori'],[3,'sh_ookami'],[5,'sh_ryu'],[7,'sh_shika'],[9,'sh_kujira'],[12,'sh_ou']]},
+  // 12-25 NAKAI: 基礎ジョブを10に。魔法剣士・薬師を足す
+  magicsword:{name:'魔法剣士',cape:'#7a1f3a',desc:'剣に火・氷・雷をのせて斬る。攻撃も呪文もそこそこ。',
+    base:{hp:34,mp:18,atk:10,def:7,mag:8,spd:7},grow:{hp:6,mp:4,atk:2,def:2,mag:2,spd:1},
+    weapons:['sword'],skills:[[1,'hiken'],[3,'hyouken'],[5,'raiken'],[7,'fuuken'],[9,'seikoken']]},
+  apothecary:{name:'薬師',cape:'#6b7a3a',desc:'薬を調合して仲間を治し、毒のこなで敵を弱らせる。',
+    base:{hp:32,mp:20,atk:7,def:6,mag:9,spd:7},grow:{hp:5,mp:4,atk:1,def:1,mag:2,spd:2},
+    weapons:['mace','knife'],skills:[[1,'kusuri'],[3,'dokumaki'],[5,'ikitsuke'],[7,'shinyaku'],[10,'fukkatsuyaku']]},
+  // 12-25 NAKAI: 上位ジョブ（from の基礎ジョブを ぜんぶマスターすると 転職できる）
+  paladin:{name:'聖騎士',tier:'adv',from:['swordsman','knight','mender'],cape:'#f2efe6',desc:'光の剣で戦い、仲間をかばい、傷もいやす。守りの上位ジョブ。',
+    base:{hp:52,mp:22,atk:14,def:13,mag:8,spd:5},grow:{hp:9,mp:4,atk:3,def:3,mag:2,spd:1},
+    weapons:['sword','mace'],skills:[[1,'seiken_p'],[2,'iyashi'],[3,'kabau'],[5,'seiiki'],[7,'daiyashi'],[10,'shinpan']]},
+  dragoon:{name:'竜騎士',tier:'adv',from:['lancer','brawler'],cape:'#1f4a5a',desc:'竜の力で高く跳び、敵全体の上に落ちてくる。攻めの上位ジョブ。',
+    base:{hp:44,mp:18,atk:16,def:9,mag:4,spd:9},grow:{hp:8,mp:3,atk:4,def:2,mag:0,spd:2},
+    weapons:['spear'],skills:[[1,'tenkake'],[3,'ryuuga'],[5,'ryusei'],[7,'senryu'],[10,'ryujin']]}
 };
+/* 上位ジョブ：from のジョブを ぜんぶ「マスター」（そのジョブの技を全部おぼえたレベル）すると なれる */
+const masterLv=j=>Math.max(...JOBS[j].skills.map(s=>s[0]));
+const mastered=(m,j)=>m.jobs[j]&&m.jobs[j].lv>=masterLv(j);
+const jobOpen=(m,j)=>!JOBS[j].tier||m.jobs[j]?.open||JOBS[j].from.every(f=>mastered(m,f));
 /* 転職したとき 使える武器を持っていなければ、そのジョブのはじめの武器を1つもらう */
-const JOBSTART={swordsman:'wood_sword',starcaster:'oak_staff',mender:'pray_mace',ranger:'hunt_bow',brawler:'leather_fist',lancer:'wood_spear',shinobi:'kodachi',knight:'wood_sword',bard:'wood_harp',summoner:'oak_staff'};
+const JOBSTART={magicsword:'wood_sword',apothecary:'pray_mace',paladin:'wood_sword',dragoon:'wood_spear',swordsman:'wood_sword',starcaster:'oak_staff',mender:'pray_mace',ranger:'hunt_bow',brawler:'leather_fist',lancer:'wood_spear',shinobi:'kodachi',knight:'wood_sword',bard:'wood_harp',summoner:'oak_staff'};
 
 /* 装備：段階ごとに強くなる。el=攻撃の属性 res=半減する属性 guard=防ぐ状態異常 */
 const ITEMS = {
@@ -837,7 +877,7 @@ const AU=(()=>{
 })();
 /* ===== 12-25 NAKAI要望：技を使う味方・相棒・モンスターの動き ===== */
 const AN={}; // だれが いつから どの動き（欄が作りなおされても 動きがとぎれないように）
-const JOBANIM={swordsman:'a-sw',starcaster:'a-mag',mender:'a-me',ranger:'a-ra',brawler:'a-sw',lancer:'a-sw',shinobi:'a-ra',knight:'a-sw',bard:'a-me',summoner:'a-mag'};
+const JOBANIM={swordsman:'a-sw',starcaster:'a-mag',mender:'a-me',ranger:'a-ra',brawler:'a-sw',lancer:'a-sw',shinobi:'a-ra',knight:'a-sw',bard:'a-me',summoner:'a-mag',magicsword:'a-sw',apothecary:'a-me',paladin:'a-sw',dragoon:'a-sw'};
 function actAnim(m,kind,el){
   const id=m==='pet'?'pet':m.id;
   const cls=kind==='hurt'?'a-hurt':kind==='mag'?'a-mag':kind==='heal'?'a-me':kind==='item'?'a-item':kind==='def'?'a-def':m==='pet'?'a-pet':(JOBANIM[m.job]||'a-sw');
@@ -1360,6 +1400,8 @@ function upgrade(){
     delete S.job;delete S.jobs;delete S.eq;delete S.hp;delete S.mp;
   }
   for(const m of S.party)for(const k in JOBS)m.jobs[k]??={lv:1,exp:0}; // 12-25 ジョブを10種に（1人旅のデータも 引きついだあとで足す）
+  // 12-25 上位ジョブにする前に 忍び・召喚士で遊んでいたら、そのまま使える
+  if(!S.advUp){for(const m of S.party)for(const k in JOBS)if(JOBS[k].tier&&(m.job===k||m.sub===k||m.jobs[k].lv>1||m.jobs[k].exp>0))m.jobs[k].open=1;S.advUp=1}
 }
 upgrade();
 function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1649,11 +1691,17 @@ const JOBLOOK={
   shinobi:{kind:'tunic',body:'#3a3f55',trim:'#9aa3c0',leg:'#2a2e40',boot:'#2a2e40',belt:'#b0302a'},
   knight:{kind:'tunic',body:'#8d99a6',trim:'#d9b84a',cape:'#1f3a7a',leg:'#5f6a76',boot:'#4a525c',belt:'#d9b84a'},
   bard:{kind:'tunic',body:'#e0803a',trim:'#ffd34a',cape:'#2f8a8a',leg:'#6a3a2a',boot:'#8a5a2e',belt:'#7a3a1e'},
-  summoner:{kind:'robe',body:'#5a2f7a',trim:'#7fe0d0',leg:'#3a1f5a',boot:'#3a1f5a',belt:'#7fe0d0'}
+  summoner:{kind:'robe',body:'#5a2f7a',trim:'#7fe0d0',leg:'#3a1f5a',boot:'#3a1f5a',belt:'#7fe0d0'},
+  magicsword:{kind:'tunic',body:'#3a2a4a',trim:'#ffd34a',cape:'#7a1f3a',leg:'#2a2030',boot:'#5a2a3a',belt:'#ffd34a'},
+  apothecary:{kind:'robe',body:'#8a9a5a',trim:'#5a3a22',leg:'#5a4a3a',boot:'#6b4a2e',belt:'#5a3a22',helm:'#c8b890',leaf:'#c0392b'},
+  paladin:{kind:'tunic',body:'#e8e8ee',trim:'#d9b84a',cape:'#f2efe6',leg:'#b8bcc8',boot:'#8a8e9a',belt:'#d9b84a',helm:'#f4f4f8',plume:'#3b5bdb'},
+  dragoon:{kind:'tunic',body:'#2f5a6a',trim:'#e8e0c8',cape:'#1f4a5a',leg:'#1f3a44',boot:'#2a2a2a',belt:'#ff7a1a',helm:'#2f5a6a'}
 };
+const JOBALIAS={magicsword:'swordsman',apothecary:'mender',paladin:'knight',dragoon:'lancer'};
 const STAR=(x,y,r,c)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return `<path d="${d}z" fill="${c}" stroke="#2b2a1e" stroke-width="1.2"/>`};
 function heroInner(job,dir,fr,look=MEMBERS.hero){
-  const J=JOBLOOK[job]||JOBLOOK.swordsman,F=look.sex==='f',SK=look.skin||'#f6d2b0',HR=look.hair,EY=look.eye||'#222';
+  const VJ=job,J=JOBLOOK[job]||JOBLOOK.swordsman;job=JOBALIAS[job]||job; // 12-25 追加の4ジョブは 近いジョブの形を 色と飾りを変えて使う
+  const F=look.sex==='f',SK=look.skin||'#f6d2b0',HR=look.hair,EY=look.eye||'#222';
   const face=dir==='front'||dir==='fdiag'||dir==='side',side=dir==='side',back=dir==='back'||dir==='bdiag';
   const hx={front:30,fdiag:31,side:32,bdiag:31,back:30}[dir];
   const a=fr?-3:0,b=fr?0:-3;
@@ -1714,24 +1762,29 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   if(job==='swordsman'){hat=back?`<path d="M17 22 Q30 17 43 22" stroke="#d9b84a" stroke-width="3" fill="none"/>`:side?`<path d="M20 20 Q32 14 45 19" stroke="#d9b84a" stroke-width="3" fill="none"/><circle cx="44" cy="19" r="2.2" fill="#e0302e" ${OL}/>`:`<path d="M${hx-13} 20 Q${hx} 13 ${hx+13} 20" stroke="#d9b84a" stroke-width="3" fill="none"/><path d="M${hx} 12 L${hx+3} 16 L${hx} 20 L${hx-3} 16z" fill="#e0302e" ${OL}/>`}
   if(job==='starcaster'){const tx=side?-8:back?2:dir==='fdiag'?6:5;
     hat=`<ellipse cx="${hx}" cy="16" rx="${side?17:19}" ry="4.5" fill="#2f4ab8" ${OL}/><path d="M${hx-11} 15 Q${hx-6} 6 ${hx+tx-2} -1 Q${hx+tx+6} 0 ${hx+tx+9} 5 Q${hx+tx+3} 3 ${hx+tx+1} 5 Q${hx+5} 10 ${hx+11} 15z" fill="#3b5bdb" ${OL}/><path d="M${hx-11} 14 Q${hx} 17 ${hx+11} 14" stroke="#ffd34a" stroke-width="2.2" fill="none"/>`+(back?'':STAR(hx+(side?3:0),9,4,'#ffe14a'))}
-  if(job==='mender'){hatB=`<path d="M${hx-15} 34 Q${hx-17} 7 ${hx} 7 Q${hx+17} 7 ${hx+15} 34 L${hx+12} 44 L${hx-12} 44z" fill="#f4efe2" ${OL}/>`;
-    hat=back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="#f4efe2" ${OL}/><path d="M${hx} 10 L${hx} 36" stroke="#3fa34d" stroke-width="2.4"/>`
-      :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="#f4efe2" ${OL}/><path d="M${hx-12} 19 Q${hx} 11 ${hx+12} 19" stroke="#3fa34d" stroke-width="2" fill="none"/><path d="M${hx+(side?6:0)} 9.5 q-3.5 3 0 6.5 q3.5 -3 0 -6.5z" fill="#3fa34d" stroke="#2b2a1e" stroke-width="1"/>`}
+  if(job==='mender'){hatB=`<path d="M${hx-15} 34 Q${hx-17} 7 ${hx} 7 Q${hx+17} 7 ${hx+15} 34 L${hx+12} 44 L${hx-12} 44z" fill="${J.helm||'#f4efe2'}" ${OL}/>`;
+    hat=back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="${J.helm||'#f4efe2'}" ${OL}/><path d="M${hx} 10 L${hx} 36" stroke="${J.leaf||'#3fa34d'}" stroke-width="2.4"/>`
+      :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="${J.helm||'#f4efe2'}" ${OL}/><path d="M${hx-12} 19 Q${hx} 11 ${hx+12} 19" stroke="${J.leaf||'#3fa34d'}" stroke-width="2" fill="none"/><path d="M${hx+(side?6:0)} 9.5 q-3.5 3 0 6.5 q3.5 -3 0 -6.5z" fill="${J.leaf||'#3fa34d'}" stroke="#2b2a1e" stroke-width="1"/>`}
   if(job==='ranger'){hat=`<path d="M${hx-15} 24 Q${hx-15} 6 ${hx} 6 Q${hx+15} 6 ${hx+15} 24 Q${hx+9} 14 ${hx} 14 Q${hx-9} 14 ${hx-15} 24z" fill="#2f7d3a" ${OL}/><path d="M${hx+9} 10 Q${hx+18} 0 ${hx+22} -2 Q${hx+18} 6 ${hx+11} 13z" fill="#e0402e" ${OL}/>`+(back?`<path d="M${hx-10} 30 L${hx} 40 L${hx+10} 30" fill="#2f7d3a" ${OL}/>`:'')}
   // 12-25 追加ジョブの かぶり物
   if(job==='brawler'){hat=`<path d="M${hx-13} 19 Q${hx} 14 ${hx+13} 19 L${hx+13} 22 Q${hx} 17 ${hx-13} 22z" fill="#d03a2a" ${OL}/>`+(back?`<path d="M${hx} 21 L${hx-5} 36 L${hx-1} 36 L${hx+1} 24 L${hx+5} 35 L${hx+8} 34z" fill="#d03a2a" ${OL}/>`:side?`<path d="M20 20 L10 30 L13 31 L22 23z" fill="#d03a2a" ${OL}/>`:'')}
-  if(job==='lancer'){hat=`<path d="M${hx-14} 24 Q${hx-14} 6 ${hx} 6 Q${hx+14} 6 ${hx+14} 24 Q${hx+8} 16 ${hx} 16 Q${hx-8} 16 ${hx-14} 24z" fill="#7a5cc0" ${OL}/><path d="M${hx-12} 18 L${hx-24} 6 L${hx-14} 10z M${hx+12} 18 L${hx+24} 6 L${hx+14} 10z" fill="#d6dde3" ${OL}/>`+(back?'':`<path d="M${hx} 7 L${hx+3} 13 L${hx} 17 L${hx-3} 13z" fill="#ffd34a" ${OL}/>`)}
+  if(job==='lancer'){hat=`<path d="M${hx-14} 24 Q${hx-14} 6 ${hx} 6 Q${hx+14} 6 ${hx+14} 24 Q${hx+8} 16 ${hx} 16 Q${hx-8} 16 ${hx-14} 24z" fill="${J.helm||'#7a5cc0'}" ${OL}/><path d="M${hx-12} 18 L${hx-24} 6 L${hx-14} 10z M${hx+12} 18 L${hx+24} 6 L${hx+14} 10z" fill="#d6dde3" ${OL}/>`+(back?'':`<path d="M${hx} 7 L${hx+3} 13 L${hx} 17 L${hx-3} 13z" fill="#ffd34a" ${OL}/>`)}
   if(job==='shinobi'){hatB=`<path d="M${hx-14} 30 Q${hx-15} 9 ${hx} 9 Q${hx+15} 9 ${hx+14} 30z" fill="#2a2e40" ${OL}/>`;
     hat=(back?`<path d="M${hx-14} 30 Q${hx-15} 8 ${hx} 8 Q${hx+15} 8 ${hx+14} 30 Q${hx} 36 ${hx-14} 30z" fill="#2a2e40" ${OL}/>`
       :`<path d="M${hx-14} 24 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 24 Q${hx+8} 18 ${hx} 18 Q${hx-8} 18 ${hx-14} 24z" fill="#2a2e40" ${OL}/><path d="M${hx-(side?2:13)} 30 Q${hx+(side?6:0)} 36 ${hx+13} 30 L${hx+13} 37 Q${hx} 41 ${hx-(side?2:13)} 37z" fill="#2a2e40" ${OL}/>`)
       +`<path d="M${hx-13} 17 Q${hx} 12 ${hx+13} 17" stroke="#b0302a" stroke-width="2.6" fill="none"/>`+(side||back?`<path d="M${hx-(side?12:0)} 17 L${hx-(side?22:4)} 30 L${hx-(side?18:-2)} 30z" fill="#b0302a" ${OL}/>`:'')}
-  if(job==='knight'){hat=back?`<path d="M${hx-14} 30 Q${hx-15} 7 ${hx} 7 Q${hx+15} 7 ${hx+14} 30 Q${hx} 36 ${hx-14} 30z" fill="#a8b2bc" ${OL}/><path d="M${hx} 3 Q${hx+4} 14 ${hx} 30" stroke="#c0392b" stroke-width="4" fill="none"/>`
-      :`<path d="M${hx-14} 25 Q${hx-14} 7 ${hx} 7 Q${hx+14} 7 ${hx+14} 25 L${hx+14} 33 L${hx+10} 34 L${hx+10} 22 Q${hx} 18 ${hx-10} 22 L${hx-10} 34 L${hx-14} 33z" fill="#a8b2bc" ${OL}/><path d="M${hx-10} 22 L${hx+10} 22" stroke="#5f6a76" stroke-width="2"/><path d="M${hx} 3 Q${hx+6} 6 ${hx+4} 12" stroke="#c0392b" stroke-width="4" fill="none"/>`}
+  if(job==='knight'){hat=back?`<path d="M${hx-14} 30 Q${hx-15} 7 ${hx} 7 Q${hx+15} 7 ${hx+14} 30 Q${hx} 36 ${hx-14} 30z" fill="${J.helm||'#a8b2bc'}" ${OL}/><path d="M${hx} 3 Q${hx+4} 14 ${hx} 30" stroke="${J.plume||'#c0392b'}" stroke-width="4" fill="none"/>`
+      :`<path d="M${hx-14} 25 Q${hx-14} 7 ${hx} 7 Q${hx+14} 7 ${hx+14} 25 L${hx+14} 33 L${hx+10} 34 L${hx+10} 22 Q${hx} 18 ${hx-10} 22 L${hx-10} 34 L${hx-14} 33z" fill="${J.helm||'#a8b2bc'}" ${OL}/><path d="M${hx-10} 22 L${hx+10} 22" stroke="#5f6a76" stroke-width="2"/><path d="M${hx} 3 Q${hx+6} 6 ${hx+4} 12" stroke="${J.plume||'#c0392b'}" stroke-width="4" fill="none"/>`}
   if(job==='bard'){hat=`<ellipse cx="${hx+(side?2:1)}" cy="15" rx="15" ry="6" fill="#2f8a8a" ${OL}/><path d="M${hx-12} 15 Q${hx} 18 ${hx+13} 15" stroke="#ffd34a" stroke-width="1.8" fill="none"/>`+`<path d="M${hx+(back?-4:8)} 12 Q${hx+(back?-14:22)} ${back?0:-2} ${hx+(back?-20:28)} -4 Q${hx+(back?-12:18)} 6 ${hx+(back?-6:11)} 14z" fill="#ffd34a" ${OL}/>`}
   if(job==='summoner'){hatB=`<path d="M${hx-15} 34 Q${hx-17} 7 ${hx} 7 Q${hx+17} 7 ${hx+15} 34 L${hx+12} 44 L${hx-12} 44z" fill="#4a2468" ${OL}/>`;
     hat=(back?`<path d="M${hx-15} 33 Q${hx-17} 6 ${hx} 6 Q${hx+17} 6 ${hx+15} 33 Q${hx} 40 ${hx-15} 33z" fill="#5a2f7a" ${OL}/>`
       :`<path d="M${hx-14} 25 Q${hx-14} 8 ${hx} 8 Q${hx+14} 8 ${hx+14} 25 Q${hx+10} 15 ${hx} 15 Q${hx-10} 15 ${hx-14} 25z" fill="#5a2f7a" ${OL}/><path d="M${hx+(side?5:0)} 10 l3 4 l-3 4 l-3 -4z" fill="#7fe0d0" stroke="#2b2a1e" stroke-width="1"/>`)
       +`<path d="M${hx-11} 10 Q${hx-16} 0 ${hx-12} -4 Q${hx-10} 3 ${hx-7} 8z M${hx+11} 10 Q${hx+16} 0 ${hx+12} -4 Q${hx+10} 3 ${hx+7} 8z" fill="#e9e0ff" ${OL}/>`}
+  // 12-25 追加の4ジョブの 飾り
+  if(VJ==='paladin')hat+=`<path d="M${hx-13} 18 Q${hx-26} 8 ${hx-24} -2 Q${hx-18} 8 ${hx-11} 12z M${hx+13} 18 Q${hx+26} 8 ${hx+24} -2 Q${hx+18} 8 ${hx+11} 12z" fill="#ffd34a" ${OL}/>`;
+  if(VJ==='dragoon')hat+=`<path d="M${hx-10} 10 Q${hx-14} -6 ${hx-4} -10 Q${hx-8} 0 ${hx-5} 8z M${hx+10} 10 Q${hx+14} -6 ${hx+4} -10 Q${hx+8} 0 ${hx+5} 8z" fill="#e8e0c8" ${OL}/>`+(back?'':`<path d="M${hx-6} 18 L${hx} 24 L${hx+6} 18" stroke="#ff7a1a" stroke-width="2" fill="none"/>`);
+  if(VJ==='magicsword'&&!back)deco+=`<circle cx="${c}" cy="47" r="3" fill="#ff7a8a" ${OL}/><path d="M${c-w+1} 58 L${c+w-1} 58" stroke="#ffd34a" stroke-width="1.6"/>`;
+  if(VJ==='apothecary')hat+=back?'':`<rect x="${side?36:c+w-2}" y="50" width="9" height="9" rx="2" fill="#a86a3a" ${OL}/><path d="M${side?38:c+w} 50 q2 -4 5 0" stroke="#2b2a1e" stroke-width="1.4" fill="none"/>`;
   // 武器と小物
   const wd={front:0,fdiag:1,side:-4,bdiag:-34,back:-36}[dir];
   const WP={
@@ -1746,7 +1799,8 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
     summoner:`<path d="M47 74 L49 14" stroke="#4a3a5a" stroke-width="3.5"/><path d="M49 2 L55 10 L49 18 L43 10z" fill="#7fe0d0" stroke="#2b2a1e" stroke-width="1.5"/><circle cx="49" cy="10" r="9" fill="none" stroke="#e9e0ff" stroke-width="1.6" stroke-dasharray="3 3"/>`,
     ranger:`<path d="M44 26 Q60 44 44 68" stroke="#7a4e30" stroke-width="3.5" fill="none"/><path d="M44 26 L44 68" stroke="#eee" stroke-width="1.2"/><path d="M38 47 L54 47" stroke="#c9a03a" stroke-width="1.8"/><path d="M54 47 L50 45 L50 49z" fill="#d6dde3"/>`
   }[job]||'';
-  const wp=job=='brawler'&&back?'':`<g transform="translate(${job==='brawler'?0:wd},0)" ${OL.replace('2.5','1.6')}>${WP}</g>`;
+  const glow=VJ==='magicsword'?`<path d="M48 50 L53 16" stroke="#ff7a8a" stroke-width="9" stroke-linecap="round" opacity=".35"/>`:VJ==='paladin'?`<path d="M48 50 L53 14" stroke="#fff3a8" stroke-width="9" stroke-linecap="round" opacity=".4"/>`:'';
+  const wp=job=='brawler'&&back?'':`<g transform="translate(${job==='brawler'?0:wd},0)" ${OL.replace('2.5','1.6')}>${glow}${WP}</g>`;
   // 盾（剣士）と 矢筒（狩人）
   let shield='',quiver='';
   if(job==='swordsman'){if(dir==='front'||dir==='fdiag')shield=`<path d="M${c-w-8} 45 L${c-w+4} 45 L${c-w+4} 55 Q${c-w-2} 64 ${c-w-8} 55z" fill="#2f5aa8" ${OL}/><path d="M${c-w-2} 48 L${c-w-2} 58 M${c-w-6} 51 L${c-w+2} 51" stroke="#ffd34a" stroke-width="2"/>`;
@@ -2978,6 +3032,8 @@ async function win(){B.over=true;AU.se('win');
       const after=statsOf(m);m.hp+=after.hp-before.hp;m.mp+=after.mp-before.mp;
       await wait(450);blog(`${nm(m)}の ${JOBS[m.job].name}レベルが ${p.lv} に上がった！`);
       const nk=JOBS[m.job].skills.find(x=>x[0]===p.lv);if(nk){await wait(350);blog(`${nm(m)}は「${SKILLS[nk[1]].name}」を おぼえた！`)}
+      if(!JOBS[m.job].tier&&p.lv===masterLv(m.job)){await wait(350);blog(`${nm(m)}は ${JOBS[m.job].name}を マスターした！`);
+        for(const [k,j] of Object.entries(JOBS))if(j.tier&&j.from.includes(m.job)&&!m.jobs[k].open&&jobOpen(m,k)){m.jobs[k].open=1;await wait(350);blog(`上位ジョブ「${j.name}」に 転職できるように なった！`)}}
     }
   }
   // 控えの仲間（戦闘に出ていない4人目）にも 経験値の75%
@@ -3171,7 +3227,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 08:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 09:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3366,7 +3422,11 @@ function panel(){
       clamp();hud();panel();
     });
   }else{
-    h+=Object.entries(JOBS).map(([id,j])=>{const jp=m.jobs[id];return `<div class="card ${id===m.job?'cur':''}"><h3><span>${j.name}</span><span>Lv${jp.lv}</span></h3><p>${j.desc}</p><p>使える武器：${j.weapons.map(w=>WT[w]).join('・')}</p><p>とくぎ：${j.skills.map(([l,s])=>`${SKILLS[s].name}(Lv${l})`).join('、')}</p>${id===m.job?'<p><b>メインジョブ</b></p>':`${id===m.sub?'<p><b>サブジョブ</b>（いまのLvまでの技を使える）</p>':''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-j="${id}">${j.name}に転職する（メイン）</button>${id===m.sub?`<button class="btn" data-sub="">サブを外す</button>`:`<button class="btn" data-sub="${id}">サブにする</button>`}</div>`}</div>`}).join('')
+    const card=([id,j])=>{const jp=m.jobs[id];
+      if(!jobOpen(m,id))return `<div class="card" style="opacity:.85"><h3><span>🔒 ${j.name}</span><span>上位</span></h3><p>${j.desc}</p><p>転職の条件：${j.from.map(f=>`${JOBS[f].name}をマスター（Lv${m.jobs[f].lv}/${masterLv(f)}${mastered(m,f)?' ✓':''}）`).join('、')}</p><p>とくぎ：${j.skills.map(([l,s])=>`${SKILLS[s].name}(Lv${l})`).join('、')}</p></div>`;
+      return `<div class="card ${id===m.job?'cur':''}"><h3><span>${j.tier?'★ ':''}${j.name}${!j.tier&&mastered(m,id)?' <small>マスター</small>':''}</span><span>Lv${jp.lv}</span></h3><p>${j.desc}</p><p>使える武器：${j.weapons.map(w=>WT[w]).join('・')}</p><p>とくぎ：${j.skills.map(([l,s])=>`${SKILLS[s].name}(Lv${l})`).join('、')}</p>${id===m.job?'<p><b>メインジョブ</b></p>':`${id===m.sub?'<p><b>サブジョブ</b>（いまのLvまでの技を使える）</p>':''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-j="${id}">${j.name}に転職する（メイン）</button>${id===m.sub?`<button class="btn" data-sub="">サブを外す</button>`:`<button class="btn" data-sub="${id}">サブにする</button>`}</div>`}</div>`};
+    h+=`<h2>基礎ジョブ（技を全部おぼえると マスター）</h2>`+Object.entries(JOBS).filter(([,j])=>!j.tier).map(card).join('')
+      +`<h2>上位ジョブ（条件の基礎ジョブを ぜんぶマスターすると 転職できる）</h2>`+Object.entries(JOBS).filter(([,j])=>j.tier).map(card).join('')
       +`<p style="opacity:.7;font-size:13px">メインジョブの能力・武器で戦い、経験値もメインに入ります。サブジョブは、そのジョブで育てたレベルまでに おぼえた技と呪文を いっしょに使えます。レベルはジョブごとに別々に育ちます。</p>`;
     pb.innerHTML=h;
     pb.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{m.sub=b.dataset.sub||null;save();hud();toast(m.sub?`${nm(m)}の サブジョブを ${JOBS[m.sub].name}にした`:'サブジョブを 外した');panel()});
