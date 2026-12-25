@@ -71,7 +71,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.pet{display:flex;align-items:center;gap:6px;background:#0b302f;border:2px solid #2e6966;border-radius:8px;padding:4px 6px;text-align:left;color:inherit;font:inherit}.pet[aria-pressed=true]{border-color:#ffd36b;background:#1d4a3a}.pet svg{width:40px;height:40px;flex:none}.pet b{font-weight:400;display:block}.pet small{font-size:11px;opacity:.85}
 #petbox{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;align-items:center;gap:3px;background:rgba(8,18,30,.7);border:2px solid #8fd0a0;border-radius:8px;padding:2px 6px 2px 2px;width:100px}#petbox .gb{height:5px;background:#0b2020;border-radius:3px;overflow:hidden;border:1px solid #2b2a1e}#petbox .gb i{display:block;height:100%;background:#4cd06a}#petbox .gb.mid i{background:#e8c33a}#petbox .gb.lo i{background:#e0483a}#petbox b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#petbox[hidden]{display:none}#battle .stage{padding-top:calc(env(safe-area-inset-top) + 46px)}@media (max-width:360px){#battle #petbox{width:64px}#battle #petbox b{display:none}}#petbox svg{width:30px;height:30px;flex:none}#petbox div{min-width:0;flex:1;font-size:12px;line-height:1.2}#petbox b{font-weight:400;display:block}#petbox .gb{height:5px;margin-top:2px}#petbox small.out{font-size:10px;color:#ffc9a8;white-space:nowrap;display:block}#petbox.out svg{opacity:.4}
 #skname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);z-index:7;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,18,30,.88);border:2px solid #ffd36b;border-radius:8px;padding:3px 14px;font-size:18px;color:#fff;opacity:0;pointer-events:none}#skname.on{animation:skn 1.5s ease-out forwards}@keyframes skn{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}@media (max-width:360px){#skname{font-size:16px;padding:3px 10px}}
-.foe,#bpl .pm{position:relative}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
+.foe,#bpl .pm{position:relative}
+/* 12-25 NAKAI：フィールドの上で戦う（クロノトリガー風の見せ方）。うしろにフィールドを映し、味方は手前に立つ */
+#bfield{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
+#battle .stage{background:#2c6a3f;padding-bottom:164px}#battle .stage>.foes{position:relative;z-index:2}
+#battle #skname,#battle #petbox,#battle #bAutoB{position:absolute;z-index:6}
+#battle .foe{background:none}#battle .foe .fn{display:inline-block;background:rgba(8,18,30,.72);border-radius:6px;padding:1px 6px;text-shadow:0 1px 0 #000}
+#battle .foe svg{filter:drop-shadow(0 8px 0 rgba(0,0,0,.28))}
+#battle #bpl{position:absolute;left:0;right:0;bottom:4px;margin:0 6px;z-index:3;align-items:end}
+#battle #bpl .pm{height:auto;background:none;border:none;padding:0;overflow:visible}
+#battle #bpl .pm:nth-child(2){transform:translateY(-12px)}
+#bpl .who{height:60px;display:flex;justify-content:center}#bpl .who svg{height:60px;width:45px;overflow:visible;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3))}
+#bpl .pm.cur .who{background:radial-gradient(ellipse at 50% 92%,rgba(255,211,107,.75) 0 22%,transparent 46%)}#bpl .pm.cur .who svg{animation:hop .6s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-4px)}}
+#bpl .pm.down .who svg{filter:grayscale(1);opacity:.5;transform:rotate(80deg) translate(14px,0)}
+#bpl .card{background:rgba(7,31,30,.82);border:2px solid #2e6966;border-radius:6px;padding:2px 5px 4px;height:84px;overflow:hidden}#bpl .pm.cur .card{border-color:var(--accent)}#battle #bpl .pm.down{opacity:1}#bpl .pm.down .card{opacity:.6}
+#bpl .gb.at{height:4px;margin-top:3px;border-color:#5a5a2a}#bpl .gb.at i{background:#e8d84a;transition:none}#bpl .gb.at.full i{background:#fff27a;box-shadow:0 0 6px #fff27a}
+#petbox .gb.at{height:3px;margin-top:2px}#petbox .gb.at i{background:#e8d84a}
+.stage.combo #bfield{animation:flash2 .5s}@keyframes flash2{30%{filter:brightness(2.2)}}.fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}.fx svg{width:100%;max-width:170px;aspect-ratio:1;overflow:visible}
 .fx .sl{stroke-dasharray:120;stroke-dashoffset:120;animation:fxsl .32s ease-out forwards}@keyframes fxsl{to{stroke-dashoffset:0}}
 .fx .pop{transform-origin:50px 50px;transform-box:view-box;animation:fxpop .55s ease-out forwards}@keyframes fxpop{0%{transform:scale(.2);opacity:1}70%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
 .fx .fall{animation:fxfall .5s ease-in forwards}@keyframes fxfall{0%{transform:translateY(-40px);opacity:0}30%{opacity:1}100%{transform:translateY(8px);opacity:0}}
@@ -139,9 +155,15 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
   #nav{gap:3px;padding-left:4px;padding-right:4px}#nav .btn{font-size:11px;letter-spacing:-.06em}
   .foe .fn{font-size:12px}.foe .fn small{font-size:10px}.foe svg{max-width:96px}.foe.boss svg{max-width:130px}
   #bpl{gap:4px;margin:6px 4px 0;font-size:11px}#bpl b{font-size:13px}#bpl .pm{padding:3px 4px;height:80px}#bpl .gl{font-size:10px}
+  #battle .stage{padding-bottom:136px}#bpl .who,#bpl .who svg{height:44px}#bpl .who svg{width:33px}#bpl .card{height:78px;padding:2px 4px 3px}#battle #bpl .pm:nth-child(2){transform:translateY(-8px)}
   #blog{font-size:14px;line-height:21px;height:116px}.box{margin:6px 4px;padding:8px}
   #cmds{height:min(30vh,170px);gap:6px;padding:0 4px 6px}.cmd{font-size:15px;min-height:44px;padding:4px 8px}
 }
+/* 低い画面（iPhoneのSafariのバーなど）：敵が60px以上見えて、味方と重ならないように */
+@media (max-height:720px){#blog{height:100px;font-size:14px;line-height:20px}#cmds{height:128px;gap:6px}.cmd{min-height:40px;font-size:15px;padding:3px 8px}.cmdh{font-size:12px;padding-top:0}
+  #battle .stage{padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:124px}#bpl .who,#bpl .who svg{height:38px}#bpl .who svg{width:29px}#bpl .card{height:76px}#battle #bpl .pm:nth-child(2){transform:translateY(-6px)}#skname{top:calc(env(safe-area-inset-top) + 42px)}}
+@media (max-height:600px){#blog{height:80px;font-size:13px;line-height:19px}#cmds{height:112px}.cmd{min-height:36px;font-size:14px}.box{margin:4px;padding:6px 8px}
+  #battle .stage{padding-bottom:110px}#bpl .who,#bpl .who svg{height:32px}#bpl .who svg{width:24px}#bpl .card{height:70px;font-size:10px}#bpl b{font-size:12px}#bpl .gl{font-size:9px;margin-top:1px}#bpl .gb{height:5px}}
 </style>
 </head>
 <body>
@@ -195,10 +217,11 @@ h2{font-size:15px;font-weight:400;opacity:.8;margin:14px 0 6px}
 
 <section class="ov" id="battle">
   <div class="stage" id="stage">
+    <canvas id="bfield" aria-hidden="true"></canvas>
     <div class="foes" id="foes"></div><div id="skname"></div><div id="petbox" hidden></div>
     <button class="btn" id="bAutoB" aria-pressed="false">オート</button>
+    <div id="bpl"></div>
   </div>
-  <div id="bpl"></div>
   <div class="box" id="blog"></div>
   <div id="cmds"></div>
 </section>
@@ -1068,7 +1091,9 @@ function refill(){
   while(spawns.length<10)addSpawn();
 }
 // add: GPSで数えた距離(m)。デモでは省略し、足あとの間かくで数える
+let BHOLD=null;
 function moved(np,add){
+  if($('battle').classList.contains('on')){BHOLD={np,add:add===undefined?(BHOLD&&BHOLD.add!==undefined?BHOLD.add:undefined):((BHOLD?.add||0)+add)};return}
   if(!anchor)anchor={...me};
   let d=dist(anchor,np);
   const mx=np.x-me.x,my=np.y-me.y;if(Math.hypot(mx,my)>.05){face={x:mx,y:my};lastMove=performance.now()}
@@ -1321,6 +1346,11 @@ function drawDest(P,fy,t){
   if(right){cx.moveTo(x,y);cx.lineTo(x-14,y-10);cx.lineTo(x-14,y+10)}else{cx.moveTo(x,y);cx.lineTo(x+14,y-10);cx.lineTo(x+14,y+10)}
   cx.closePath();cx.fill();cx.stroke();tag(right?x-18:x+18,y-9,right?'r':'l');
 }
+function bfCopy(){ // 戦闘中：フィールドの絵を 戦いの場の大きさに合わせて切りとって映す
+  const c=$('bfield'),r=c.getBoundingClientRect();if(!r.width||!cv.width)return;const w=Math.round(r.width*DPR),h=Math.round(r.height*DPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const a=w/h;let sw=cv.width,sh=sw/a;if(sh>cv.height){sh=cv.height;sw=sh*a}const sx=(cv.width-sw)/2,sy=Math.max(0,Math.min(cv.height-sh,cv.height*.97-sh));
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,sx,sy,sw,sh,0,0,w,h);
+}
 function draw(t){
   const P=proj(),{hz,f,h}=P;
   cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=false;
@@ -1374,15 +1404,16 @@ function draw(t){
     for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;if(!PROPS[o.t].small&&INNS.some(n=>Math.abs(n.x+(n.shop?0:6)-o.x)<(n.shop?16:10)&&Math.abs(n.y-o.y)<9))continue;const pr=PROPS[o.t],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
   for(const v of farView())if(v.o.n!=='富士山'&&v.d<MAXD+40){const q=toXY(v.o),hh=v.o.n==='東京タワー'?70:110,img=pl.dark?v.o.img.n:v.o.img.d;L.push({x:q.x,y:q.y,p:{w:hh*v.o.ar,h:hh,c:img,bld:1}})}
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
-  for(const s of spawns)L.push({x:s.x,y:s.y,s});
-  L.push({x:me.x,y:me.y,hm:party()[0],f:face});
+  const inB=$('battle').classList.contains('on'); // 戦闘中は フィールドの主人公・仲間・モンスターを かくす（戦いの場に 立っているため）
+  if(!inB)for(const s of spawns)L.push({x:s.x,y:s.y,s});
+  if(!inB)L.push({x:me.x,y:me.y,hm:party()[0],f:face});
   [...party().slice(1),...(petOn()?[{pet:S.pet}]:[])].forEach((m,i)=>{ // 仲間（と相棒）は 足あとの線を 主人公から2.8mおきに なめらかにたどる
     const want=2.8*(i+1),pts=[me,...trail.slice().reverse()];let left=want,p=null,q=null;
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L_=dist(a,b);if(L_<1e-6)continue;if(left<=L_){const u=left/L_;p={x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};q=a;break}left-=L_}
     if(!p){const a=pts[pts.length-1]||me,b=pts[pts.length-2]||me,dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
       if(l>1e-6){p={x:a.x+dx/l*left,y:a.y+dy/l*left};q=a}else{p={x:me.x+(i?1.6:-1.6),y:me.y-2.5};q=me}}
     const sm=FOL[i]||(FOL[i]={...p});sm.x+=(p.x-sm.x)*.35;sm.y+=(p.y-sm.y)*.35;if(dist(sm,p)>8){sm.x=p.x;sm.y=p.y}
-    L.push(m.pet?{x:sm.x,y:sm.y,pet:m.pet,f:{x:q.x-p.x,y:q.y-p.y}}:{x:sm.x,y:sm.y,hm:m,f:{x:q.x-p.x,y:q.y-p.y}});
+    if(!inB)L.push(m.pet?{x:sm.x,y:sm.y,pet:m.pet,f:{x:q.x-p.x,y:q.y-p.y}}:{x:sm.x,y:sm.y,hm:m,f:{x:q.x-p.x,y:q.y-p.y}});
   });
   const items=[];
   for(const o of L){const q=P.cam(o.x,o.y),dz=q.dz;if(dz<dzMin*.8||dz>MAXD)continue;const k=f/dz,sx=W/2+q.lat*k;if(sx<-200||sx>W+200)continue;items.push({o,dz,k,sx,sy:hz+h*k})}
@@ -1454,6 +1485,7 @@ let dpadV=null;
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 })();
 let tPrev=0;
+let bfT=-1e9;
 function loop(t){
   const dt=Math.min(.1,(t-tPrev)/1000||0);tPrev=t;
   if(!$('battle').classList.contains('on')){
@@ -1476,7 +1508,7 @@ function loop(t){
 
     if(cv.clientWidth!==Math.round(W)||cv.clientHeight!==Math.round(H))resize();
     if(W&&H)draw(t);
-  }
+  }else if(W&&H&&t-bfT>200){bfT=t;draw(t);bfCopy()} // 戦闘中は フィールドを ときどき描いて 戦いの場に映す
   requestAnimationFrame(loop);
 }
 
@@ -1567,33 +1599,76 @@ function startBattle(s){
   if(foes.some(f=>f.m.rare))setTimeout(()=>blog('かたくて ほとんど ダメージが通らない。すぐ にげるかも！'),300);
   $('blog').innerHTML='';
   blog(foes.length>1?`${foes.map(f=>f.name).join('、')}が あらわれた！`:`${foes[0].name}が あらわれた！`);
-  $('battle').classList.add('on');ebar();petBar();nextActor();
+  $('battle').classList.add('on');ebar();atbInit();petBar();pbar();cmds('wait');
 }
 function ebar(){
   B.foes.forEach((f,i)=>{const e=$('foes').children[i];e.classList.toggle('dead',f.hp<=0);e.querySelector('i').style.width=(100*Math.max(0,f.hp)/f.st.hp)+'%';e.querySelector('span').textContent=Object.keys(f.es).map(k=>STN[k]).join(' ')});
 }
 function pbar(){
   $('bpl').innerHTML=party().map(m=>{const st=statsOf(m),x=[...Object.keys(B.ps[m.id]||{}),...Object.keys(B.pb)].map(k=>STN[k]).join(' ');
-    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">戦闘不能</span>':x?` <span class="st">${x}</span>`:''}</div>
+    return `<div class="pm ${B.cur===m?'cur':''} ${m.hp<=0?'down':''}"><div class="who"><svg viewBox="0 0 60 80">${heroInner(m.job,'back',0,MEMBERS[m.id])}</svg></div><div class="card"><div class="pn"><b>${nm(m)}</b> <small>${JOBS[m.job].name}${lvOf(m)}</small>${m.hp<=0?' <span class="st">戦闘不能</span>':x?` <span class="st">${x}</span>`:''}</div>
       <div class="gl"><span>HP</span><span class="gv">${m.hp}/${st.hp}</span></div><div class="gb hp ${m.hp/st.hp<.25?'lo':m.hp/st.hp<.5?'mid':''}"><i style="width:${100*Math.max(0,m.hp)/st.hp}%"></i></div>
-      <div class="gl"><span>MP</span><span class="gv">${m.mp}/${st.mp}</span></div><div class="gb mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i></div></div>`}).join('');
+      <div class="gl"><span>MP</span><span class="gv">${m.mp}/${st.mp}</span></div><div class="gb mp"><i style="width:${st.mp?100*m.mp/st.mp:0}%"></i></div><div class="gb at"><i style="width:${B.G?Math.min(100,gOf(m)):0}%"></i></div></div></div>`}).join('');
 }
+/* 12-25 NAKAI要望：ゲージ式。時間がたつと 1人ずつゲージがたまり、満タンになった者から動く（敵と相棒も同じ）。
+   コマンドを選んでいる間は 時間が止まる（オートのときは止めない）。強化などの続く長さは 3秒を1ターンとして数える */
+const gOf=x=>B.G.get(x)||0,setG=(x,v)=>B.G.set(x,v);
+const rdy=x=>x===B.cur||(x.hp>0&&gOf(x)>=50&&!ps(x).sleep); // 合体技に加われる（ゲージ半分から）
+const ATB_T=3000;
+function rateOf(x){const sp=x==='pet'?8+(B.pet?B.pet.pow/3:0):x.st?x.st.spd:bst(x).spd;return 22+Math.max(0,sp)*1.6}
+function atbInit(){B.G=new Map;B.clk=0;for(const m of party())setG(m,rnd(40,85));for(const f of B.foes)setG(f,rnd(5,55)*(f.boss?1.2:1));if(B.pet)setG('pet',rnd(30,70))}
+function atbBars(){if(!B||!B.G)return;const ch=$('bpl').children;party().forEach((m,i)=>{const e=ch[i]?.querySelector('.gb.at');if(e){const v=Math.min(100,gOf(m));e.firstChild.style.width=v+'%';e.classList.toggle('full',v>=100)}});
+  const pe=document.querySelector('#petbox .gb.at');if(pe&&B.pet)pe.firstChild.style.width=Math.min(100,gOf('pet'))+'%'}
+function roundTick(){
+  for(const k in B.pb)if(--B.pb[k]<=0){delete B.pb[k];blog(`${STN[k]}の効果が切れた。`)}
+  for(const f of B.foes)if(f.es.defdown&&--f.es.defdown<=0)delete f.es.defdown;
+  ebar();pbar();
+}
+let atbLast=0;
+function atbTick(){
+  const now=performance.now(),dt=Math.min(120,now-(atbLast||now));atbLast=now;
+  if(!B||!B.G||!$('battle').classList.contains('on')||B.over||B.busy)return;
+  if(!foesUp().length){win();return}
+  if(B.cur){if(!S.auto)return; // 選んでいる間は止める
+    if(now-(B.curAt||0)>650*spd()&&!autoBusy){autoBusy=true;setTimeout(()=>{autoBusy=false;if(S.auto&&B.cur&&!B.busy&&!B.over)autoAct()},0)}}
+  const k=dt/spd()/1000;B.clk+=dt/spd();if(B.clk>=ATB_T){B.clk-=ATB_T;roundTick()}
+  for(const m of party())if(m.hp>0)setG(m,Math.min(100,gOf(m)+rateOf(m)*k));
+  for(const f of foesUp())setG(f,Math.min(100,gOf(f)+rateOf(f)*k));
+  if(B.pet)setG('pet',Math.min(100,gOf('pet')+rateOf('pet')*k));
+  atbBars();
+  const f=foesUp().find(x=>gOf(x)>=100);if(f){foeAct(f);return}
+  if(B.pet&&gOf('pet')>=100){petGo();return}
+  if(!B.cur&&party().some(m=>m.hp>0&&gOf(m)>=100))nextActor();
+}
+let autoBusy=false;setInterval(atbTick,50);
+async function afterOther(){ // 敵や相棒が動いたあと
+  B.busy=false;pbar();ebar();petBar();
+  if(B.over)return;
+  if(!alive().length&&!rescue())return lose();
+  if(B.cur&&B.cur.hp<=0){B.cur=null;cmds('wait')}
+  if(B.cur)cmds('main');else nextActor();
+}
+async function petGo(){B.busy=true;setG('pet',0);const end=await petTurn();if(end)return;afterOther()}
+async function foeAct(f){B.busy=true;setG(f,0);const r=await foeAct0(f);if(r==='end')return;afterOther()}
 async function nextActor(){
-  B.busy=false;
+  B.busy=false;if(B.over)return;
   for(const m of party()){
-    if(B.acted.has(m)||m.hp<=0)continue;
+    if(m.hp<=0||m===B.cur||gOf(m)<100)continue;
+    B.guard.delete(m);
+    if(ps(m).poison){B.busy=true;const p=Math.max(1,Math.round(statsOf(m).hp*.06));m.hp=Math.max(0,m.hp-p);blog(`${nm(m)}は どくで ${p} のダメージ`);pbar();await wait(350);B.busy=false;
+      if(m.hp<=0){blog(`${nm(m)}は 戦闘不能に なった…`);setG(m,0);if(!alive().length&&!rescue())return lose();continue}}
     if(ps(m).sleep){
-      B.acted.add(m);B.busy=true;cmds('wait');
+      setG(m,0);B.busy=true;cmds('wait');
       if(--ps(m).sleep<=0){delete ps(m).sleep;blog(`${nm(m)}は 目をさました！`)}else blog(`${nm(m)}は ねむっている…`);
-      pbar();await wait(500);continue;
+      pbar();await wait(500);B.busy=false;continue;
     }
-    B.cur=m;pbar();cmds('main');return;
+    B.cur=m;B.curAt=performance.now();pbar();cmds('main');return;
   }
-  B.cur=null;pbar();if(await petTurn())return;await enemyTurn();
+  B.cur=null;pbar();cmds('wait');
 }
 const canRevive=()=>party().some(m=>m.hp<=0);
 function skBtn(m,id){const k=SKILLS[id];const dis=m.mp<k.mp||(k.revive&&!canRevive());return `<button class="cmd" data-a="s:${id}" ${dis?'disabled':''}>${k.name}<small>${k.all?'全体 ':''}MP${k.mp}</small></button>`}
-function comboBtn(id){const k=COMBOS[id],t=comboTeam(id,alive().filter(x=>!B.acted.has(x)&&!ps(x).sleep),B.cur);if(!t)return '';const dis=t.some(x=>x.mp<k.mp);return `<button class="cmd" data-a="c:${id}" ${dis?'disabled':''}>${k.name}<small>${t.filter(x=>x!==B.cur).map(nm).join('・')}と</small></button>`}
+function comboBtn(id){const k=COMBOS[id],t=comboTeam(id,alive().filter(rdy),B.cur);if(!t)return '';const dis=t.some(x=>x.mp<k.mp);return `<button class="cmd" data-a="c:${id}" ${dis?'disabled':''}>${k.name}<small>${t.filter(x=>x!==B.cur).map(nm).join('・')}と</small></button>`}
 function cmds(v){
   const c=$('cmds');c.scrollTop=0;c.classList.toggle('two',v==='sk'||v==='it'||v==='tg');
   $('foes').classList.toggle('picking',v==='tg');
@@ -1621,7 +1696,7 @@ const petOn=()=>S.pet&&PETS[S.pet];
 const petLv=()=>{const h=mem('hero');return h?lvOf(h):1};
 function petStart(){if(!petOn())return null;const L=Math.max(...S.party.map(lvOf)),mx=18+L*7;return {id:S.pet,hp:mx,max:mx,pow:6+L*2.4,def:(S.pet==='dog'?7:4)+L*(S.pet==='dog'?2.2:1.5),out:0}}
 function petBar(){const e=$('petbox');if(!e)return;const P=B&&B.pet;if(!P){e.hidden=true;return}e.hidden=false;const k=PETS[P.id];
-  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id)}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}</div>`;e.classList.toggle('out',!!P.out)}
+  e.innerHTML=`<svg viewBox="-2 -4 64 64">${petSvg(P.id)}</svg><div><b>${k.name}</b>${P.out?`<small class="out">休み あと${P.out}</small>`:`<div class="gb hp ${P.hp/P.max<.25?'lo':P.hp/P.max<.5?'mid':''}"><i style="width:${100*P.hp/P.max}%"></i></div>`}<div class="gb at"><i style="width:${B.G?Math.min(100,gOf('pet')):0}%"></i></div></div>`;e.classList.toggle('out',!!P.out)}
 // 相棒の番（仲間のあと、敵の前）。勝ったら true
 async function petTurn(){
   const P=B.pet;if(!P||!foesUp().length)return false;const k=PETS[P.id];
@@ -1659,16 +1734,16 @@ function petHit(f){
 const benchUp=()=>S.party.filter(x=>!S.active.includes(x.id)&&x.hp>0);
 function swapIn(out,inn){
   const i=S.active.indexOf(out.id);if(i<0)return;S.active[i]=inn.id;delete B.ps[out.id];B.joined.add(inn.id);
-  if(B.hp0[inn.id]===undefined)B.hp0[inn.id]=inn.hp;if(B.mp0[inn.id]===undefined)B.mp0[inn.id]=inn.mp;B.acted.add(inn);FOL.length=0;
+  if(B.hp0[inn.id]===undefined)B.hp0[inn.id]=inn.hp;if(B.mp0[inn.id]===undefined)B.mp0[inn.id]=inn.mp;setG(inn,0);FOL.length=0;
 }
 async function doSwap(out,inn){
   const m=B.cur;B.busy=true;cmds('wait');swapIn(out,inn);
   blog(out===m?`${nm(out)}は 控えの ${nm(inn)}と 交代した！`:`${nm(m)}の 合図で、${nm(out)}が さがり ${nm(inn)}が 出てきた！`);
-  if(out!==m)B.acted.add(m);pbar();hud();await wait(450);nextActor();
+  setG(m,0);B.cur=null;pbar();hud();await wait(450);B.busy=false;nextActor();
 }
 // 出ている仲間が 全員 戦闘不能になったら、控えが かけつける
 function rescue(){
-  let ok=false;for(const out of party().filter(x=>x.hp<=0&&x.id!=='hero')){const inn=benchUp()[0];if(!inn)break;swapIn(out,inn);B.acted.delete(inn);blog(`控えの ${nm(inn)}が かけつけた！`);ok=true}
+  let ok=false;for(const out of party().filter(x=>x.hp<=0&&x.id!=='hero')){const inn=benchUp()[0];if(!inn)break;swapIn(out,inn);setG(inn,80);blog(`控えの ${nm(inn)}が かけつけた！`);ok=true}
   if(ok){pbar();hud()}return ok;
 }
 // オート：戦闘不能の仲間や、HPが2割を切った仲間を 元気な控えと交代
@@ -1758,8 +1833,8 @@ async function useSkill(m,id,t){
 }
 async function useCombo(id,t){
   B.fx={kind:'mag',el:COMBOS[id].el};skName('合体技 '+COMBOS[id].name);
-  const k=COMBOS[id],team=comboTeam(id,alive().filter(x=>!B.acted.has(x)&&!ps(x).sleep),B.cur);
-  team.forEach(x=>{x.mp-=k.mp;B.acted.add(x)});
+  const k=COMBOS[id],team=comboTeam(id,alive().filter(rdy),B.cur);
+  team.forEach(x=>{x.mp-=k.mp;setG(x,0)});
   blog(`${team.map(nm).join('と')}の 合体技「${k.name}」！`);
   $('stage').classList.add('combo');await wait(500);$('stage').classList.remove('combo');
   const sum=team.reduce((a,x)=>{const s=bst(x);return a+Math.max(s.atk,s.mag)},0);
@@ -1770,6 +1845,7 @@ async function useCombo(id,t){
   if(k.heal)alive().forEach(x=>heal(x,Math.round(statsOf(x).hp*k.heal)));
 }
 async function act(a){
+  if(a!=='end'&&a!=='dnext'&&(!B||B.over||B.busy||!B.cur))return; // 戦闘のあとや 行動中の入力は受けない
   if(a==='sk')return cmds('sk');
   if(a==='it')return cmds('it');
   if(a==='back'){B.pend=null;return cmds('main')}
@@ -1777,7 +1853,7 @@ async function act(a){
   if(a.startsWith('so:')){if(a==='so:hero')return;B.swOut=a.slice(3);const b=benchUp();if(b.length===1)return doSwap(mem(B.swOut),b[0]);return cmds('swi')}
   if(a.startsWith('si:'))return doSwap(mem(B.swOut),mem(a.slice(3)));
   if(a==='dnext')return dungeonBattle();
-  if(a==='end'){if(DG){DG=null;toast('ダンジョンの外に出た。一本道の画面から入りなおせます')}$('battle').classList.remove('on');hud();refill();nextDialog();return}
+  if(a==='end'){if(DG){DG=null;toast('ダンジョンの外に出た。一本道の画面から入りなおせます')}$('battle').classList.remove('on');if(BHOLD){const h=BHOLD;BHOLD=null;moved(h.np,h.add)}hud();refill();nextDialog();return}
   let t=null;
   if(a.startsWith('t:')){t=B.foes[+a.slice(2)];a=B.pend;B.pend=null;if(!a)return}
   else if(needsTarget(a)){B.pend=a;return cmds('tg')}
@@ -1806,24 +1882,20 @@ async function act(a){
     }
   }else if(a.startsWith('s:'))await useSkill(m,a.slice(2),t);
   else if(a.startsWith('c:'))await useCombo(a.slice(2),t);
-  B.acted.add(m);pbar();hud();
+  setG(m,0);B.cur=null;pbar();hud();
   if(!foesUp().length)return win();
-  await wait(450);nextActor();
+  await wait(450);B.busy=false;nextActor();
 }
-async function enemyTurn(){
-  B.busy=true;cmds('wait');
-  if(!alive().length&&!rescue())return lose();
-  for(const f of B.foes){
-    if(f.hp<=0)continue;
+async function foeAct0(f){
+  if(f.hp<=0||!alive().length)return;const mo=f.m;
     await wait(550);
-    const mo=f.m;
-    if(mo.rare&&Math.random()<mo.flee){f.hp=0;f.fled=1;ebar();blog(`${f.name}は にげだした！`);if(!foesUp().length)return allGone();continue}
-    if(f.es.poison){const p=Math.max(1,Math.round(f.st.hp*.08));f.hp-=p;ebar();blog(`${f.name}は どくで ${p} のダメージ`);if(f.hp<=0){blog(`${f.name}を たおした！`);if(!foesUp().length)return win();continue}await wait(350)}
+    if(mo.rare&&Math.random()<mo.flee){f.hp=0;f.fled=1;ebar();blog(`${f.name}は にげだした！`);if(!foesUp().length){allGone();return 'end'}return}
+    if(f.es.poison){const p=Math.max(1,Math.round(f.st.hp*.08));f.hp-=p;ebar();blog(`${f.name}は どくで ${p} のダメージ`);if(f.hp<=0){blog(`${f.name}を たおした！`);if(!foesUp().length){win();return 'end'}return}await wait(350)}
     if(f.es.sleep){
       if(--f.es.sleep<=0||Math.random()<.25){delete f.es.sleep;blog(`${f.name}は 目をさました！`)}else blog(`${f.name}は ねむっている…`);
-      ebar();continue;
+      ebar();return;
     }
-    if(B.pet&&!B.pet.out&&Math.random()<(B.pet.id==='dog'?.38:.18)){petHit(f);pbar();continue}
+    if(B.pet&&!B.pet.out&&Math.random()<(B.pet.id==='dog'?.38:.18)){petHit(f);pbar();return}
     const tg=alive()[rnd(0,alive().length-1)],st=bst(tg),g=gear(tg),el=mo.el||null,cut=el&&g.res.has(el);
     let x=Math.max(1,Math.round(f.st.atk-st.def*0.5+rnd(-2,2)));const crit=Math.random()<.05;
     if(crit)x=Math.round(x*1.6);if(cut)x=Math.max(1,Math.round(x/2));if(B.guard.has(tg))x=Math.max(1,Math.round(x/2));
@@ -1837,22 +1909,14 @@ async function enemyTurn(){
       else{ps(tg)[mo.inflict]=mo.inflict==='sleep'?rnd(1,2):99;blog(`${nm(tg)}は ${mo.inflict==='sleep'?'ねむってしまった！':'どくに おかされた！'}`)}
     }
     pbar();hud();
-    if(!alive().length&&!rescue())return lose();
-  }
-  for(const m of alive())if(ps(m).poison){await wait(300);const p=Math.max(1,Math.round(statsOf(m).hp*.06));m.hp=Math.max(0,m.hp-p);blog(`${nm(m)}は どくで ${p} のダメージ`);if(m.hp<=0)blog(`${nm(m)}は たおれた…`)}
-  for(const k in B.pb)if(--B.pb[k]<=0){delete B.pb[k];blog(`${STN[k]}の効果が切れた。`)}
-  for(const f of B.foes)if(f.es.defdown&&--f.es.defdown<=0)delete f.es.defdown;
-  ebar();pbar();hud();
-  if(!alive().length&&!rescue())return lose();
-  await wait(400);
-  B.acted=new Set;B.guard=new Set;nextActor();
 }
 // 逃げられて だれもいなくなったとき（たおした相手がいれば その分はもらえる）
 async function allGone(){
+  B.over=true;
   if(B.foes.some(f=>!f.fled))return win();
   await wait(400);blog('モンスターは いなくなった…');const si=spawns.indexOf(B.s);if(si>=0)spawns.splice(si,1);B.won=false;endBattle();
 }
-async function win(){
+async function win(){B.over=true;
   const s=B.s;
   await wait(400);
   let exp=0,gold=0;
@@ -1892,12 +1956,12 @@ async function win(){
   const si=spawns.indexOf(s);if(si>=0)spawns.splice(si,1);
   B.won=true;clamp();endBattle();
 }
-async function endBattle(){await wait(300);if(!B.won)B.s.fled=true;autoCD=performance.now()+2500;// 戦闘のあとは HPぜんかいふく、MPは この戦闘で使った分の半分がもどる
+async function endBattle(){B.over=true;await wait(300);if(!B.won)B.s.fled=true;autoCD=performance.now()+2500;// 戦闘のあとは HPぜんかいふく、MPは この戦闘で使った分の半分がもどる
   // 12-25 NAKAI: HPは この戦闘で受けたダメージの8割がもどる。戦闘不能のままの仲間は 最大HPの50%で復活（全滅のときは 全回復）
   let back=0,hb=0,rv=[];for(const m of S.party.filter(x=>B.joined?B.joined.has(x.id):S.active.includes(x.id))){const st=statsOf(m),h0=B.hp0?.[m.id]??st.hp;if(B.wiped)m.hp=st.hp;else if(m.hp<=0){m.hp=Math.max(1,Math.round(st.hp*.5));rv.push(nm(m))}else{const lost=Math.max(0,h0-m.hp),r=Math.min(st.hp-m.hp,Math.ceil(lost*.8));m.hp+=r;hb+=r}const used=Math.max(0,(B.mp0?.[m.id]??m.mp)-m.mp),r=Math.min(st.mp-m.mp,Math.floor(used/2));m.mp+=r;back+=r}
   if(B.pet){B.pet.hp=B.pet.max;B.pet.out=0;petBar()}B.ps={};B.pb={};B.cur=null;B.pend=null;hud();pbar();if(rv.length&&!B.wiped)blog(`${rv.join('と')}は HP半分で 復活した。`);{const t_=B.wiped?'みんなの HPが ぜんかいふくした。':hb&&back?'受けたダメージの 8割と、使ったMPの 半分が もどった！':hb?'受けたダメージの 8割が もどった！':back?'使ったMPの 半分が もどった！':'';if(t_)blog(t_)};B.dgNext=B.s.dg?dungeonAfter(!!B.won):null;B.busy=false;cmds('end')}
 async function lose(){
-  B.wiped=true;
+  B.over=true;B.wiped=true;
   await wait(400);
   const keep=S.lossMode==='half'?.5:S.lossMode==='none'?1:.8,lost=S.gold-Math.floor(S.gold*keep);
   blog(keep<1?`全員 ちからつきた… ${lost} G 落としてしまった。`:'全員 ちからつきた…');
@@ -1998,7 +2062,7 @@ function autoPlan(){
   // 希少モンスター: 何回も当たる技（合体技もふくむ）を優先し、なければ こうげき
   const rare=up.filter(f=>f.m.rare);
   if(rare.length){
-    const rt=rare.sort((a,b)=>a.hp-b.hp)[0],pool=alive().filter(x=>!B.acted.has(x)&&!ps(x).sleep);
+    const rt=rare.sort((a,b)=>a.hp-b.hp)[0],pool=alive().filter(rdy);
     const cs=Object.keys(COMBOS).filter(id=>COMBOS[id].hits>1&&(()=>{const tm=comboTeam(id,pool,m);return tm&&tm.every(x=>x.mp>=COMBOS[id].mp)})()).sort((a,b)=>COMBOS[b].hits-COMBOS[a].hits);
     if(cs.length)return ['c:'+cs[0],rt];
     const ms=my.filter(id=>SKILLS[id].hits>1&&['phys','mag'].includes(SKILLS[id].kind)&&can(id)).sort((a,b)=>SKILLS[b].hits-SKILLS[a].hits);
@@ -2010,7 +2074,7 @@ function autoPlan(){
   const total=up.reduce((a,f)=>a+f.hp,0),strong=up.some(f=>f.boss)||total>60||up.length>=2;
   // 3) 合体技（強敵や群れのときだけ）
   if(strong){
-    const pool=alive().filter(x=>!B.acted.has(x)&&!ps(x).sleep);
+    const pool=alive().filter(rdy);
     const cs=Object.keys(COMBOS).filter(id=>{const tm=comboTeam(id,pool,m);return tm&&tm.every(x=>x.mp>=COMBOS[id].mp+2)});
     if(cs.length){const best=cs.sort((a,b)=>score(COMBOS[b],up,tgt,3)-score(COMBOS[a],up,tgt,3))[0];return ['c:'+best,tgt]}
   }
@@ -2034,6 +2098,7 @@ function score(k,up,tgt,mul){
   return k.pow*n*e*(k.rand?1:1)/(mul>1?1.4:1);
 }
 function autoAct(){
+  if(!B.cur||B.busy||B.over)return;
   if(autoSwap())return;
   const [a,t]=autoPlan();
   if(needsTarget(a)){B.pend=a;act('t:'+B.foes.indexOf(t&&t.hp>0?t:foesUp()[0]))}
@@ -2060,7 +2125,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 13:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 14:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
