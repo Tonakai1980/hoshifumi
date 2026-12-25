@@ -1630,6 +1630,31 @@ function clockTxt(){
 }
 function envTick(){const th=tTheme()||'',k=th;if(k===ENV.k)return;ENV.k=k;ENV.wb=th==='lake'?.17:th==='sea'?.1:0;ENV.mb=th==='mount'?.12:th==='fuji'?.05:0;ENV.rv=th==='river'?1:0;chunks.clear();MM.at=null;lmDirty=true;lmAt=null}
 setInterval(()=>{try{envTick()}catch(e){}},3000);
+/* ===== 12-25 NAKAI要望：名所に はじめて来たときの おみやげと、訪れた名所の記録 =====
+   GPSで 実際に近づいたときだけ（デモ・画面の操作で動いた分は 数えない）。記録するのは 名前・種類・日付だけで、緯度経度は 残さない */
+const VISIT_POOL=[['yakusou',2,6],['jouyaku',1,3],['shizuku',2,4],['oshizuku',1,1],['dokukeshi',2,3],['enseki',1,2],['hyoseki',1,2],['yomigaeri',1,1],['gold',100,2]];
+const VISIT_BIAS={駅:['yakusou','shizuku'],寺:['shizuku','yomigaeri'],社:['shizuku','dokukeshi'],園:['jouyaku','yakusou'],塔:['oshizuku','gold'],建:['gold','enseki'],道:['yakusou','hyoseki']};
+function visitGift(c){const L=VISIT_POOL.map(([k,n,w])=>[k,n,w+((VISIT_BIAS[c]||[]).includes(k)?4:0)]),T=L.reduce((a,x)=>a+x[2],0);let r=Math.random()*T;for(const x of L){if((r-=x[2])<0)return x}return L[0]}
+function visitTick(){
+  if(mode!=='gps'||Math.hypot(off.x,off.y)>5||(B&&!B.over)||$('evt').classList.contains('on'))return;
+  S.visits??={};const d=today();
+  for(const o of lmCache){if(o.inn||!o.n)continue;const r=/[園塔建寺社]/.test(o.c||'')?45:30;if(dist(o,me)>r)continue;
+    const v=S.visits[o.n];
+    if(v){if(v.last!==d){v.last=d;v.n++;save()}continue}
+    const [k,n]=visitGift(o.c);let got;
+    if(k==='gold'){S.gold+=n;got=`${n} G`}else{S.bag[k]=(S.bag[k]||0)+n;got=`${CONS[k].name}${n>1?' ×'+n:''}`}
+    S.visits[o.n]={c:o.c||'',d,last:d,n:1,it:got};save();AU.se('win');
+    dialog(`${o.n}に はじめて 来た！`,`<p>名所の記録に のこした。</p><p>おみやげに <b>${got}</b> を もらった！</p><p><small>おみやげは はじめて 来たときだけ です。記録は メニューの「図鑑」→「名所の記録」で 見られます。</small></p>`,[{id:'ok',t:'OK',hot:1}]);
+    return}
+}
+setInterval(()=>{try{visitTick()}catch(e){}},2000);
+let BOOKV='mon';
+function visitPanel(pb){
+  S.visits??={};const L=Object.entries(S.visits).sort((a,b)=>(b[1].d+b[1].last).localeCompare(a[1].d+a[1].last));
+  pb.innerHTML=`<h3>名所の記録</h3><p>訪れた名所 <b>${L.length}</b> か所</p>
+    <p><small>GPSで 実際に近づいた 駅・寺社・公園・塔などの名所を 記録します（デモや 画面の操作で動いた分は 入りません）。はじめて来たときだけ、おみやげが もらえます。のこすのは 名前と日付だけ です。</small></p>
+    ${L.length?L.map(([n,v])=>`<div class="item"><span class="nm">${n}${v.c?`<small>${({駅:'駅',寺:'お寺',社:'神社',園:'公園・庭園',塔:'塔',建:'建物',道:'橋・道',地:'街かど'})[v.c]||v.c}</small>`:''}<small>はじめて ${v.d}${v.n>1?`　来た日 ${v.n}日（さいご ${v.last}）`:''}${v.it?`　おみやげ：${v.it}`:''}</small></span></div>`).join(''):'<p>まだ ありません。近くの 駅や 名所まで 歩いてみよう。</p>'}`;
+}
 function clockTick(){const e=document.getElementById('clock');if(e)e.innerHTML=clockTxt()}
 setInterval(clockTick,15000);
 function phase(){const o=S.tmode;if(o&&o!=='auto')return o;const h=new Date().getHours();return h>=4&&h<10?'morning':h>=10&&h<19?'day':'night'} // 12-25 NAKAI：朝4〜10時・昼10〜19時・夜19〜4時
@@ -2856,7 +2881,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/25 22:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/25 23:10'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -2886,7 +2911,7 @@ function settings(pb){
       <button class="btn" id="bUpd">セーブして 最新版に更新</button>
       <p><small>ホーム画面から開いたときも、ここで更新できます。データは消えません。</small></p></div>
     <div class="card"><h3><span>データの書き出し</span></h3>
-      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所（正確な位置）は コードに入りません。ただし、図鑑の「倒した場所」の名前（近くの駅や名所など）と日付は 入ります。人にコードを渡すときは ご注意ください。</small></p>
+      <p><small>機種変更や、Safariからホーム画面のアプリへ引きつぐときに使います。下のコードをコピーして、新しい方の「読み込み」に貼りつけてください。最後にいた場所（正確な位置）は コードに入りません。ただし、図鑑の「倒した場所」の名前（近くの駅や名所など）と、「名所の記録」の名所の名前と日付は 入ります。人にコードを渡すときは ご注意ください。</small></p>
       <button class="btn" id="bExp">コードを作る</button><textarea id="expTxt" readonly rows="3" hidden></textarea><button class="btn" id="bCopy" hidden>コピーする</button></div>
     <div class="card"><h3><span>データの読み込み</span></h3>
       <p><small>読み込むと、いまのデータは 上書きされます。</small></p>
@@ -2954,7 +2979,7 @@ function panel(){
     pb.innerHTML=`<h3>お店</h3><p>お店は、宿屋のある<b>集落</b>（約1000mごと。看板は「宿屋・お店」）、一本道の町、ダンジョンの入口にあります。そこに着いたら 使えます。</p>${o?`<p>いちばん近いお店まで <b>${km(dist(o,me))}</b>。ナビマップを タップすると 目的地に えらべます。</p>`:''}`;return}
   if(tab==='road'){roadPanel(pb);pb.insertAdjacentHTML('afterbegin',tripPanel()+goalPanel()+'<h2 class="sep">一本道モード（川崎〜市川）</h2>');
     pb.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{tripStart();panel()});bindMaps(pb);const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
-  if(tab==='book'){bookPanel(pb);return}
+  if(tab==='book'){(BOOKV==='lm'?visitPanel:bookPanel)(pb);pb.insertAdjacentHTML('afterbegin',`<div class="rmv" style="grid-template-columns:1fr 1fr"><button class="btn" data-bv="mon" aria-pressed="${BOOKV==='mon'}">モンスター図鑑</button><button class="btn" data-bv="lm" aria-pressed="${BOOKV==='lm'}">名所の記録</button></div>`);pb.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{BOOKV=b.dataset.bv;panel()});return}
   let h=chips();
   if(tab==='status'){
     const inP=S.active.includes(m.id);
