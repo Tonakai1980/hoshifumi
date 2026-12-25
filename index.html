@@ -1779,7 +1779,8 @@ function heroInner(job,dir,fr,look=MEMBERS.hero){
   // 12-25 NAKAI: 4人とも ちがう顔に（look.fc: brave=あなた / cool=カイ / bright=リオ / gentle=ミナ）
   if(face){const E=dir==='front'?[[25,27],[35,27]]:dir==='fdiag'?[[31,27],[39,27]]:[[40,26]],T=look.fc||(F?'bright':'brave'),BR='#2b2a1e';
     E.forEach(([x,y],i)=>{const o=E.length===2?(i?1:-1):1; // o=外がわの向き
-      if(T==='brave'){fc+=`<ellipse cx="${x}" cy="${y}" rx="2" ry="2.5" fill="${EY}"/><circle cx="${x+.7}" cy="${y-1}" r=".85" fill="#fff"/><path d="M${x-2.8*o} ${y-3.6} L${x+2.6*o} ${y-5}" stroke="${HR}" stroke-width="2.2" stroke-linecap="round"/>`}
+      // 12-25 NAKAI: 主人公の目を かっこよく。目じりが上がった切れ長、太い上まぶた、強い光（カイの細目とはちがう）
+      if(T==='brave'){fc+=`<path d="M${x-2.4*o} ${y+.6} Q${x-2.2*o} ${y-2.4} ${x+.4*o} ${y-2.4} Q${x+2.6*o} ${y-2.2} ${x+2.8*o} ${y-.4} Q${x+1.6*o} ${y+2.6} ${x-.2*o} ${y+2.4} Q${x-2*o} ${y+2.2} ${x-2.4*o} ${y+.6}z" fill="#fff"/><circle cx="${x+.3*o}" cy="${y+.2}" r="1.9" fill="${EY}"/><circle cx="${x+.3*o}" cy="${y+.3}" r=".9" fill="#111"/><circle cx="${x+.9*o}" cy="${y-.6}" r=".7" fill="#fff"/><path d="M${x-2.6*o} ${y-.6} Q${x-1*o} ${y-2.8} ${x+1.4*o} ${y-2.6} L${x+3.6*o} ${y-2.2}" stroke="${BR}" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M${x-3*o} ${y-3.8} L${x+3*o} ${y-5.6}" stroke="${HR}" stroke-width="2.4" stroke-linecap="round"/>`}
       if(T==='cool'){fc+=`<ellipse cx="${x}" cy="${y+.3}" rx="2.4" ry="1.4" fill="${EY}"/><path d="M${x-2.8} ${y-.9} L${x+2.8} ${y-1.3}" stroke="${BR}" stroke-width="1.4"/><circle cx="${x+.8}" cy="${y}" r=".6" fill="#fff"/><path d="M${x-3*o} ${y-3.6} L${x+2.6*o} ${y-3.8}" stroke="${HR}" stroke-width="2.6" stroke-linecap="round"/>`}
       if(T==='bright'){fc+=`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.2" fill="${EY}"/><circle cx="${x+.9}" cy="${y-1.2}" r="1.1" fill="#fff"/><circle cx="${x-.8}" cy="${y+1.2}" r=".55" fill="#fff"/><path d="M${x-2.4*o} ${y-3} L${x+2.6*o} ${y-3.4} L${x+3.8*o} ${y-4.8}" stroke="${BR}" stroke-width="1.3" fill="none"/><path d="M${x-2.4} ${y-6} Q${x} ${y-7} ${x+2.4} ${y-6}" stroke="${HR}" stroke-width="1.2" fill="none"/>`}
       if(T==='gentle'){fc+=`<ellipse cx="${x}" cy="${y+.6}" rx="2.2" ry="2.3" fill="${EY}"/><circle cx="${x+.6}" cy="${y-.1}" r=".7" fill="#fff"/><path d="M${x-2.8*o} ${y-1.6} Q${x} ${y-2.8} ${x+3*o} ${y-.4}" stroke="${BR}" stroke-width="1.5" fill="none"/><path d="M${x-2.2*o} ${y-5} Q${x} ${y-5.8} ${x+2.4*o} ${y-4.4}" stroke="${HR}" stroke-width="1.2" fill="none"/>`}
@@ -3272,7 +3273,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 10:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 10:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
