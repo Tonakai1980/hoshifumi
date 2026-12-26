@@ -2551,15 +2551,24 @@ $('bGps').onclick=()=>{
   if(!navigator.geolocation){$('tnote').textContent='この画面では位置情報が使えません。デモで遊べます。';return}
   $('tnote').textContent='位置情報を取得中…';
   let first=true;
-  navigator.geolocation.watchPosition(p=>{
+  gpsOn=p=>{
     const acc=p.coords.accuracy,ll={lat:p.coords.latitude,lng:p.coords.longitude};
     if(first){first=false;origin=ll;me={x:0,y:0};gpsLast={x:0,y:0};gpsA={x:0,y:0,t:p.timestamp};begin('gps');keepAwake();gpsShow(acc,'');freeAsk();return}
     if(acc>80){gpsShow(acc,'電波が弱い');return}
-    const q=toXY(ll);gpsLast=q;const c=gpsCount(q,acc,p.timestamp);
+    const q=toXY(ll);gpsLast=q;if(gpsReset){gpsReset=false;gpsA={x:q.x,y:q.y,t:p.timestamp}} /* 止めていた間（物語モード中）の移動は 数えない */const c=gpsCount(q,acc,p.timestamp);
     if(!freeOn()&&(off.x||off.y))off={x:0,y:0}; // 画面で動くのをやめたら現在地にもどす
     moved({x:q.x+off.x,y:q.y+off.y},c);
-  },err=>{if(first)$('tnote').textContent='位置情報が使えませんでした（'+(err.code===1?'許可されていません':'取得できません')+'）。デモで遊べます。'},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+  };
+  gpsErr=err=>{if(first)$('tnote').textContent='位置情報が使えませんでした（'+(err.code===1?'許可されていません':'取得できません')+'）。デモで遊べます。'};
+  gpsWatch();
 };
+/* 12-26 NAKAI: 物語モードのあいだは 位置の取得を止めて、キャラは 十字キー・タップ・オートでだけ動く。歩く旅に もどすと 再開 */
+let gpsOn=null,gpsErr=null,gpsWid=null,gpsReset=false;
+function gpsWatch(){
+  const want=!!gpsOn&&(S.tkey!=='story'||mode!=='gps'); // 最初の位置（はじまり）だけは 物語モードでも 取る
+  if(want&&gpsWid===null)gpsWid=navigator.geolocation.watchPosition(p=>{if(S.tkey==='story'&&mode==='gps'){gpsWatch();return}gpsOn(p);if(mode==='gps')gpsWatch()},gpsErr,{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+  else if(!want&&gpsWid!==null){navigator.geolocation.clearWatch(gpsWid);gpsWid=null;gpsReset=true}
+}
 
 /* --- 実際に歩いた距離の数え方 ---
    位置のぶれで距離が増えないよう、精度が良いときに、ぶれより大きく動いたぶんだけ数える。
@@ -2567,7 +2576,7 @@ $('bGps').onclick=()=>{
 // GPS×一本道で「画面の操作で動く」をオンにしたとき：画面で動いた分は off にためて、GPSの位置に足して表示する。
 // 距離はGPSどうしの差（gpsA）だけで数えるので、画面で動いた分は 今日・累計・一本道のどれにも入らない
 let off={x:0,y:0},gpsLast=null;
-const freeOn=()=>mode==='gps'&&S.freeMove===true;
+const freeOn=()=>mode==='gps'&&(S.freeMove===true||S.tkey==='story'); // 物語モードは いつも画面で動く
 function freeAsk(force){
   if(mode!=='gps'||freeOn()||$('evt').classList.contains('on'))return;
   if(!force&&(!S.road?.on||S.freeMove!==undefined))return;
@@ -3323,7 +3332,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 13:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 13:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3477,7 +3486,7 @@ function panel(){
     pb.innerHTML=`<h3>お店</h3><p>お店は、宿屋のある<b>集落</b>（約1000mごと。看板は「宿屋・お店」）、一本道の町、ダンジョンの入口にあります。そこに着いたら 使えます。</p>${o?`<p>いちばん近いお店まで <b>${km(dist(o,me))}</b>。ナビマップを タップすると 目的地に えらべます。</p>`:''}`;return}
   if(tab==='road'){roadPanel(pb);pb.insertAdjacentHTML('afterbegin',tripPanel()+goalPanel()+'<h2 class="sep">一本道モード（川崎〜市川）</h2>');
     pb.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{tripStart();panel()});
-    pb.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{S.tkey=b.dataset.tk==='story'?'story':'walk';lmDirty=true;save();hud();toast(S.tkey==='story'?'物語モードに 切りかえた':'歩く旅に 切りかえた');panel()});bindMaps(pb);const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
+    pb.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{S.tkey=b.dataset.tk==='story'?'story':'walk';gpsWatch();if(S.tkey==='walk'&&mode==='gps'&&S.freeMove!==true){off={x:0,y:0};if(gpsLast)moved({...gpsLast},0)}lmDirty=true;save();hud();toast(S.tkey==='story'?'物語モードに 切りかえた':'歩く旅に 切りかえた');panel()});bindMaps(pb);const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
   if(tab==='book'){(BOOKV==='lm'?visitPanel:bookPanel)(pb);pb.insertAdjacentHTML('afterbegin',`<div class="rmv" style="grid-template-columns:1fr 1fr"><button class="btn" data-bv="mon" aria-pressed="${BOOKV==='mon'}">モンスター図鑑</button><button class="btn" data-bv="lm" aria-pressed="${BOOKV==='lm'}">名所の記録</button></div>`);pb.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{BOOKV=b.dataset.bv;panel()});return}
   let h=chips();
   if(tab==='status'){
