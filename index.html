@@ -1094,7 +1094,7 @@ const TRIP_LOCAL=[ // ご当地モンスターが出る区間（km）
 const TR=()=>S.tkey==='story'?S.story:S.trip;
 function onTrip(k,f){const o=S.tkey;S.tkey=k;try{return f()}finally{S.tkey=o}}
 const STORY_K=12; // 画面で1m歩くと 物語の道を12m進む（宿場の間が 1〜2分ほど）
-let storyBuf=0;function storyAdd(d){if(S.tkey!=='story'||!tripOn()||!(d>0))return;storyBuf+=d*STORY_K;if(storyBuf>=200){const x=storyBuf;storyBuf=0;tripAdd(x,1)}} // 200mずつ まとめて進める（毎フレーム保存しない）
+let storyBuf=0;function storyAdd(d){if(S.tkey!=='story'||!tripOn()||!(d>0))return;storyBuf+=d*STORY_K;const T_=S.story,n_=TOKAIDO[tNextIdx()],rem=n_?(n_.km-T_.km)*1000/(n_.boat||1):1e9;if(storyBuf>=200||storyBuf>=rem-.5){ /* 次の宿場に 届いたら 200mを待たずに 進める */const x=storyBuf;storyBuf=0;tripAdd(x,1)}} // 200mずつ まとめて進める（毎フレーム保存しない）
 // 物語モードの経験値・お金：レベル上げに 時間を取られないよう 多め。次のボスの推奨レベルに 足りないほど 多く
 function storyMul(){if(S.tkey!=='story'||!tripOn())return {e:1,g:1};const T=S.story,n=TOKAIDO.find(x=>x.boss&&!T.bosses[x.id]);const avg=party().reduce((a,m)=>a+lvOf(m),0)/party().length;const gap=n?Math.max(0,n.rec-avg):0;return {e:Math.min(12,4+gap*1.5),g:2}}
 const tripOn=()=>{const T=TR();if(T&&T.route==='tokaido'&&!T.v2){T.v2=1;if(T.done&&T.km<495){T.done=false;delete T.doneAt}}return T&&T.route==='tokaido'&&!T.done};
@@ -1122,7 +1122,7 @@ function tripAdd(m,bank){
     T.km=s.km;left-=need;tripArrive(s);if(s.boss){T.bank=Math.round(left*1000);left=0;break}}
   save();
 }
-function tripArrive(s){const T=TR();if(T.stamps[s.id])return;T.stamps[s.id]=today();
+function tripArrive(s){const T=TR();if(T.stamps[s.id])return;T.stamps[s.id]=today();arrT=performance.now();
   const other=S.tkey==='story'?S.trip:S.story; // 名産は 歩く旅と物語モードで 二重には もらわない
   let got='';if(s.g&&ITEMS[s.g]&&!other?.stamps?.[s.id]){const u=S.nu++;S.inv.push({u,k:s.g});got=`名産「${ITEMS[s.g].name}」を 手に入れた！`}
   AU.se('win');
@@ -3185,7 +3185,7 @@ function askAuto(){
 }
 function setAuto(on){
   const was=!!S.auto;S.auto=!!on;
-  if(S.auto&&!was)S.autoRun=newRun();
+  if(S.auto&&!was){S.autoRun=newRun();sGateAsk=null;sLv=null}
   save();
   for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',S.auto);
   toast(S.auto?'オートモード オン':'オートモード オフ');
@@ -3197,6 +3197,7 @@ $('bAutoB').onclick=()=>setAuto(!S.auto);
 for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
 function autoField(t){
   if(!S.auto||!mode||t<autoCD||$('evt').classList.contains('on')||$('panel').classList.contains('on'))return;
+  if(S.tkey==='story'&&tripOn()&&(mode==='demo'||freeOn())&&storyAuto())return;
   const ok=spawns.filter(s=>!s.fled&&!s.elite); // 強敵には自分から挑まない
   const near=ok.find(s=>s.m.rare&&dist(s,me)<=RANGE)||ok.find(s=>dist(s,me)<=RANGE);
   if(near){target=null;return startBattle(near)}
@@ -3205,6 +3206,28 @@ function autoField(t){
   if(ok.length){const s=ok.reduce((a,b)=>dist(a,me)<dist(b,me)?a:b);target={x:s.x,y:s.y}}
   else{const a=Math.random()*Math.PI*2;target={x:me.x+Math.cos(a)*40,y:me.y+Math.sin(a)*40}}
 }
+/* 12-26 物語モードのオート: 宿場へ 歩いて進む。場面は とばさず見せ（OKを待つ）、ボス・関所の前で 止まって 挑むか えらぶ。
+   推奨レベルに 足りなければ 手前で レベル上げを つづけられる */
+let sGateAsk=null,sLv=null,sFightKm=-9,arrT=0;
+const storyAvg=()=>party().reduce((a,m)=>a+lvOf(m),0)/party().length;
+function storyAuto(){
+  const T=S.story,g=tGate(),avg=storyAvg();
+  if(g){
+    if(sLv&&sLv.id===g.id&&avg<sLv.until)return false; // レベル上げ中は ふつうのオート（その場で戦う）
+    if(sGateAsk===g.id&&!sLv)return true;
+    if(performance.now()-arrT<1500)return true; // 着いた場面を 先に見せる
+    sGateAsk=g.id;sLv=null;target=null;const lack=avg<g.rec,can=!(g.need&&T.shards<g.need),nm_=g.name.replace(/.*・/,'');
+    dialog(`${nm_}の 前`,`<p><b>${g.boss.name}</b>が 道を ふさいでいる。<br>推奨レベル ${g.rec}（いまの 平均 Lv${Math.floor(avg)}）</p>${lack?'<p>まだ 推奨レベルに 足りない。この手前で レベル上げを つづけることも できる。</p>':''}${can?'':`<p>挑むには 星のかけらが ${g.need}つ いる（いま ${T.shards}）。</p>`}`,[
+      ...(can?[{id:'go',t:'挑む（オートで戦う）',hot:!lack,fn:()=>{sGateAsk=null;tripBoss(g)}}]:[]),
+      {id:'lv',t:lack?`推奨Lv${g.rec}まで レベル上げ`:'もう少し レベル上げ（1Lv）',hot:lack||!can,fn:()=>{sLv={id:g.id,until:lack?g.rec:Math.floor(avg)+1};toast('この手前で 戦いつづけます。レベルが届いたら また聞きます')}},
+      {id:'x',t:'オートを やめる',fn:()=>setAuto(false)}]);
+    return true}
+  // 道中: 次の宿場の方へ 歩く。戦いは ときどき（推奨レベルより だいぶ低いと 多め）、希少モンスターは いつでも
+  const nb=TOKAIDO.find(x=>x.boss&&!T.bosses[x.id]),weak=nb&&avg<nb.rec-1;
+  const ok=spawns.filter(s=>!s.fled&&!s.elite),near=ok.find(s=>s.m.rare&&dist(s,me)<=RANGE)||ok.find(s=>dist(s,me)<=RANGE);
+  if(near&&(near.m.rare||T.km-sFightKm>=(weak?.8:2))){sFightKm=T.km;target=null;startBattle(near);return true}
+  if(!target){const dv=destView();if(dv&&dv.dist>1)target={x:me.x+(dv.q.x-me.x)/dv.dist*Math.max(20,Math.min(40,dv.dist)),y:me.y+(dv.q.y-me.y)/dv.dist*Math.max(20,Math.min(40,dv.dist))};else target={x:me.x+Math.sin(heading)*20,y:me.y+Math.cos(heading)*20}} // 宿場の すぐ手前でも 止まらない
+  return true}
 function autoSched(v){
   clearTimeout(autoT);
   if(!S.auto||!$('battle').classList.contains('on'))return;
@@ -3300,7 +3323,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 12:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 13:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
