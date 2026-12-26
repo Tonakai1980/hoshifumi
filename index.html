@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-height:520px){#walkbox small{display:none!important}#walkbox{font-size:11px!important;line-height:1.2!important}#walkbox b{font-size:12px!important}}
 #walkbox{position:absolute;left:6px;bottom:28px;z-index:450;background:rgba(15,59,58,.85);border:2px solid var(--paper);border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:150px}#walkbox b{font-weight:400;color:#ffd36b;font-size:15px}#walkbox small{display:block;font-size:10px;opacity:.85}#walkbox small.inn{font-size:12px;opacity:1;color:#ffc9a8}#walkbox .nx{border-top:1px dashed rgba(243,233,210,.5);margin-top:2px;padding-top:2px;font-size:12px}
 #attr{position:absolute;left:6px;bottom:6px;white-space:nowrap;z-index:4;font-size:10px;line-height:1.3;background:rgba(15,59,58,.72);color:var(--paper);padding:2px 6px;border-radius:4px;pointer-events:none}
+#toast.tap{pointer-events:auto;cursor:pointer;border-color:var(--hot,#f60)}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:600;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:4px;padding:6px 12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 #nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--deep);border-top:3px solid var(--line);z-index:5}
@@ -1495,7 +1496,9 @@ function hud(){
   save();
 }
 let toastT;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(t,fn){const e=$('toast');e.textContent=t;e.classList.add('on');e.classList.toggle('tap',!!fn);e.onclick=fn?ev=>{ev.stopPropagation();e.classList.remove('on','tap');e.onclick=null;fn()}:null;clearTimeout(toastT);toastT=setTimeout(()=>{e.classList.remove('on','tap');e.onclick=null},fn?3500:2200)}
+/* 12-26 NAKAI: 「近くにいる！」の表示を タップすると そのモンスターと 戦う（オート中も） */
+function nearToast(s){toast(`${s.m.name}が近くにいる！タップで戦う`,()=>{if($('battle').classList.contains('on')||$('evt').classList.contains('on')||!spawns.includes(s)||s.fled)return;target=null;wantFight=null;startBattle(s)})}
 
 /* ===== フィールド（斜め見下ろしの立体表示） ===== */
 const RANGE=45;            // バトルできる距離(m)
@@ -2524,14 +2527,14 @@ function loop(t){
       const np={x:me.x+vx*sp,y:me.y+vy*sp};
       storyAdd(dist(me,np)); // 物語モードは 画面で動いた分だけ
       if(mode==='gps'){off.x+=np.x-me.x;off.y+=np.y-me.y;$('bHere').hidden=Math.hypot(off.x,off.y)<5;moved(np,0)}else moved(np);
-      for(const s of spawns)if(!s.near&&dist(s,me)<=RANGE){s.near=1;toast(`${s.m.name}が近くにいる！タップで戦う`);break}
+      for(const s of spawns)if(!s.near&&dist(s,me)<=RANGE){s.near=1;nearToast(s);break}
     }
     if(target&&(mode==='demo'||freeOn())){
       const d=dist(me,target),step=9*dt,g=mode==='gps'; // GPSのときは add=0 で距離に入れない
       const np=d<=step?{...target}:{x:me.x+(target.x-me.x)*step/d,y:me.y+(target.y-me.y)*step/d};
       if(g){off.x+=np.x-me.x;off.y+=np.y-me.y;$('bHere').hidden=Math.hypot(off.x,off.y)<5}
       storyAdd(dist(me,np));g?moved(np,0):moved(np);
-      if(d<=step){target=null;for(const s of spawns)if(dist(s,me)<=RANGE){toast(`${s.m.name}が近くにいる！タップで戦う`);break}}
+      if(d<=step){target=null;for(const s of spawns)if(dist(s,me)<=RANGE){nearToast(s);break}}
     }
 
     if(cv.clientWidth!==Math.round(W)||cv.clientHeight!==Math.round(H))resize();
@@ -3332,7 +3335,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 14:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 14:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
