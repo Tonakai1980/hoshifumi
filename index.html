@@ -1498,7 +1498,7 @@ function hud(){
 let toastT;
 function toast(t,fn){const e=$('toast');e.textContent=t;e.classList.add('on');e.classList.toggle('tap',!!fn);e.onclick=fn?ev=>{ev.stopPropagation();e.classList.remove('on','tap');e.onclick=null;fn()}:null;clearTimeout(toastT);toastT=setTimeout(()=>{e.classList.remove('on','tap');e.onclick=null},fn?3500:2200)}
 /* 12-26 NAKAI: 「近くにいる！」の表示を タップすると そのモンスターと 戦う（オート中も） */
-function nearToast(s){toast(`${s.m.name}が近くにいる！タップで戦う`,()=>{if($('battle').classList.contains('on')||$('evt').classList.contains('on')||!spawns.includes(s)||s.fled)return;target=null;wantFight=null;startBattle(s)})}
+function nearToast(s){toast(`${s.elite?'強敵 ':''}${s.m.name}が近くにいる！タップで戦う`,()=>{if($('battle').classList.contains('on')||$('evt').classList.contains('on')||!spawns.includes(s)||s.fled)return;target=null;wantFight=null;s.elite?askFight(s):startBattle(s)})} // 強敵は モンスターをタップしたときと同じく 確認する
 
 /* ===== フィールド（斜め見下ろしの立体表示） ===== */
 const RANGE=45;            // バトルできる距離(m)
@@ -3335,7 +3335,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 14:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 14:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
