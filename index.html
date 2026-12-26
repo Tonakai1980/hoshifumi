@@ -198,12 +198,12 @@ svg.scn{display:block;width:100%;max-width:320px;height:auto;margin:6px auto;bor
 #talk .tlist{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));min-width:150px;background:#e9dcc0;border:3px solid #3a2414;box-shadow:0 0 0 2px #e9dcc0,0 4px 0 #000a;color:#2a1a0c;z-index:2}
 #talk .tlist h4{margin:0;padding:4px 10px;background:#7a3a22;color:#fbefd4;font-size:15px;text-align:center;letter-spacing:.2em}
 #talk .tlist button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;font-size:16px;padding:6px 12px;cursor:pointer}
-#talk .tlist button.sel{background:#3a2414;color:#fbefd4}#talk .tlist button.done::after{content:" ✓";color:#7a6a4a;font-size:12px}
-#talk .tbust{position:absolute;right:-4px;bottom:150px;width:min(72vw,340px);height:auto;z-index:1;filter:drop-shadow(0 4px 0 #0008)}
-#talk .tband{position:absolute;left:0;right:0;bottom:0;min-height:150px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#2c4a2ae8,#1c321ce8);border-top:3px solid #c9b48a;color:#fbf3dc;font-size:18px;line-height:1.55;z-index:3;cursor:pointer}
+#talk .tlist hr{border:0;border-top:2px dashed #b8a07a;margin:2px 8px}#talk .tlist button.sel{background:#3a2414;color:#fbefd4}#talk .tlist button.done::after{content:" ✓";color:#7a6a4a;font-size:12px}
+#talk .tbust{position:absolute;right:-4px;bottom:48%;width:min(72vw,340px);height:auto;z-index:1;filter:drop-shadow(0 4px 0 #0008)}
+#talk .tband{position:absolute;left:0;right:0;bottom:0;height:48%;min-height:150px;box-sizing:border-box;overflow-y:auto;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#2c4a2ae8,#1c321ce8);border-top:3px solid #c9b48a;color:#fbf3dc;font-size:21px;line-height:1.7;z-index:3;cursor:pointer}
 #talk .tband b{display:block;color:#ffd98a;font-weight:normal}#talk .tband .nx{position:absolute;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));animation:tnx 1s steps(2) infinite}@keyframes tnx{50%{opacity:0}}
-#talk .tlist{max-height:calc(100% - 175px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;z-index:4}
-@media (max-height:520px){#talk .tband{min-height:96px;font-size:15px;padding-top:8px}#talk .tlist{max-height:calc(100% - 118px)}#talk .tlist button{padding:4px 12px;font-size:15px}#talk .tbust{bottom:96px;width:min(34vw,220px)}}
+#talk .tlist{max-height:calc(52% - 24px - env(safe-area-inset-top));overflow-y:auto;z-index:4}
+@media (max-height:520px){#talk .tband{min-height:96px;font-size:16px;line-height:1.5;padding-top:8px}#talk .tlist{max-height:calc(52% - 16px)}#talk .tlist button{padding:4px 12px;font-size:15px}#talk .tbust{width:min(30vw,200px)}}
 #evt{z-index:1500;background:rgba(4,22,21,.72);align-items:center;justify-content:center;padding:16px}.evt{max-width:440px;width:100%;border-color:var(--accent)}.evt .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.evt .row .btn{flex:1;min-width:120px}
 .links{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.links .btn{flex:1;min-width:140px;text-decoration:none;color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:14px}
 .rname{font-size:13px;color:#ffd36b;margin:10px 0 2px}.stop{display:flex;align-items:center;gap:10px;padding:6px 0;border-left:3px solid #2e6966;margin-left:6px;padding-left:12px;position:relative}
@@ -1139,7 +1139,7 @@ function tripArrive(s){const T=TR();if(T.stamps[s.id])return;T.stamps[s.id]=toda
   const other=S.tkey==='story'?S.trip:S.story; // 名産は 歩く旅と物語モードで 二重には もらわない
   let got='';if(s.g&&ITEMS[s.g]&&!other?.stamps?.[s.id]){const u=S.nu++;S.inv.push({u,k:s.g});got=`名産「${ITEMS[s.g].name}」を 手に入れた！`}
   AU.se('win');
-  setTimeout(()=>dialog(`${s.name}に 着いた！`,`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>旅の手帳に スタンプを おした。</p><p>${s.t}</p>${got?`<p><b>${got}</b></p>`:''}${s.boss?`<p><b>${s.boss.name}</b>（Lv${s.lv}・推奨レベル ${s.rec}）が 道を ふさいでいる！ メニューの「旅」から 挑もう。<br><small>手がかり：${s.hint}</small>${s.need&&T.shards<s.need?`（挑むには 星のかけらが ${s.need}つ いる。いま ${T.shards}）`:''}</p>`:''}`,[{id:'ok',t:'OK',hot:1}]),400)}
+  setTimeout(()=>dialog(`${s.name}に 着いた！`,`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>旅の手帳に スタンプを おした。</p><p>${s.t}</p>${got?`<p><b>${got}</b></p>`:''}${s.boss?`<p><b>${s.boss.name}</b>（Lv${s.lv}・推奨レベル ${s.rec}）が 道を ふさいでいる！ メニューの「旅」から 挑もう。<br><small>手がかり：${s.hint}</small>${s.need&&T.shards<s.need?`（挑むには 星のかけらが ${s.need}つ いる。いま ${T.shards}）`:''}</p>`:''}`,S.tkey==='story'?[{id:'town',t:'町に寄る（宿屋・お店・町の人）',hot:1,fn:()=>{const o=jukuInn();if(o){innHere=o.inn;talkOpen(o)}}},{id:'ok',t:'先へ進む'}]:[{id:'ok',t:'OK',hot:1}]),400)}
 function tripBoss(s){
   const T=TR();if(s.need&&T.shards<s.need){toast(`星のかけらが ${s.need}つ そろうと 挑めます（いま ${T.shards}）`);return}
   const base=MONS.find(m=>m.id===s.boss.from),avg=Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length),lv=s.lv;/* 推奨レベルの目安で 固定 */
@@ -2131,10 +2131,12 @@ function talkLines(id,s){const T=S.story||TR()||{bosses:{},stamps:{},km:s.km,sha
 let TK=null;
 function talkOpen(o){const s=TOKAIDO.find(x=>x.id===(o.inn||'').replace('juku_',''));if(!s)return;TK={s,o,who:null,L:[],i:0,done:new Set};talkDraw()}
 function talkDraw(){const t=$('talk'),K=TK,w=K.who&&TALKERS.find(x=>x.id===K.who);
-  t.innerHTML=TALKBG+`<div class="tlist"><h4>茶 屋</h4>${TALKERS.map(x=>`<button data-w="${x.id}" class="${K.who===x.id?'sel':''} ${K.done.has(x.id)?'done':''}">${x.n}</button>`).join('')}<button data-w="x">出る</button></div>`+
-   (w?bustSvg(w.p):'')+`<div class="tband">${w?`<b>${w.n}：</b>${K.L[K.i]}${K.i<K.L.length-1?'<span class="nx">▼</span>':''}`:`<b>${K.s.name.replace(/・.*/,'')}の 茶屋</b>だれに 話しかけますか？`}</div>`;
+  t.innerHTML=TALKBG+`<div class="tlist"><h4>茶 屋</h4>${TALKERS.map(x=>`<button data-w="${x.id}" class="${K.who===x.id?'sel':''} ${K.done.has(x.id)?'done':''}">${x.n}</button>`).join('')}<hr><button data-w="inn">宿屋に 泊まる（${10*party().length} G）</button><button data-w="shop">お店を 見る</button><hr><button data-w="x">町を 出る</button></div>`+
+   (w?bustSvg(w.p):'')+`<div class="tband">${w?`<b>${w.n}：</b>${K.L[K.i]}${K.i<K.L.length-1?'<span class="nx">▼</span>':''}`:K.msg?K.msg:`<b>${K.s.name.replace(/・.*/,'')}の 茶屋</b>だれに 話しかけますか？<br><small>宿屋と お店にも ここから 行けます。</small>`}</div>`;K.msg=null;
   t.classList.add('on');
-  t.querySelectorAll('[data-w]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.w;AU.se&&AU.se('sel');if(id==='x'){t.classList.remove('on');const o=K.o;TK=null;setTimeout(()=>innDlg(o),50);return}
+  t.querySelectorAll('[data-w]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.w;AU.se&&AU.se('sel');if(id==='x'){t.classList.remove('on');TK=null;hud();return}
+    if(id==='inn'){K.who=null;const c=10*party().length;if(S.gold<c)K.msg=`<b>宿屋の 主人：</b>宿代は ${c} G だよ。お金が 足りないようだね…（いま ${S.gold} G）`;else{inn();K.msg=`<b>宿屋の 主人：</b>ごゆっくり。<br>ぐっすり 休んで、みんなの HPと MPが 全回復した！（残り ${S.gold} G）`}talkDraw();return}
+    if(id==='shop'){t.classList.remove('on');openShop();return}
     K.who=id;K.L=talkLines(id,K.s);K.i=0;K.done.add(id);talkDraw()});
   t.querySelector('.tband').onclick=()=>{if(!K.who)return;if(K.i<K.L.length-1){K.i++;talkDraw()}else{K.who=null;talkDraw()}}}
 function innNear(){return INNS.length?INNS.reduce((p,q)=>dist(q,me)<dist(p,me)?q:p):null}
@@ -2153,7 +2155,12 @@ function innCheck(){
     if(need&&S.gold>=cost)inn();else toast('宿屋を 通りすぎた（オート中）');return}
   innDlg(o);
 }
-function innDlg(o){const cost=10*party().length;
+// 12-26 宿場町の 宿屋・お店を タップ: 近ければ 宿屋の画面、遠ければ そこへ歩く（閉じたあとも 何度でも開ける）
+function innTap(o){if(dist(o,me)<=30){innHere=o.inn;talkOpen(o);return}if(mode!=='demo'&&!freeOn()){setTimeout(()=>freeAsk(true),350);return}target={x:o.x,y:o.y};innHere=o.inn;wantInn=o;wantFight=null}
+let wantInn=null;
+function jukuInn(){return jukuObjs().find(o=>o.inn)}
+function jukuAsk(o){innHere=o.inn;const nm_=o.n.replace(' 宿屋・お店','');dialog(`${nm_}`,`<p>${nm_}の 宿場町に 入りますか？</p><p><small>茶屋で 町の人と 話せます。宿屋と お店にも 茶屋から 行けます。</small></p>`,[{id:'in',t:'宿場町に 入る',hot:1,fn:()=>talkOpen(o)},{id:'x',t:'入らない'}])}
+function innDlg(o){if(o.j)return jukuAsk(o);const cost=10*party().length;
   dialog(o.j?o.n.replace(' 宿屋・お店','')+'の 宿屋・お店':o.shop?'集落に着いた':'宿屋に着いた',`<p>${o.shop?'宿屋と お店（武器・防具・道具・技の本）が あります。<br>':''}宿屋は ${cost} G で HPとMPが 全回復します。<br><small>いまの所持金 ${S.gold} G</small></p>`,[{id:'inn',t:`泊まる（${cost} G）`,hot:1,keep:o.shop?1:0,fn:inn},...(o.shop?[{id:'shop',t:'お店を見る',fn:openShop}]:[]),...(o.j?[{id:'tk',t:'町の人と 話す',fn:()=>talkOpen(o)}]:[]),{id:'x',t:o.shop?'先へ進む':'泊まらない'}]);
 }
 // 近くの看板（多くても18こ）
@@ -2546,7 +2553,7 @@ function draw(t){
   hits=[];
   for(const it of items){
     const {o,k,sx,sy,dz}=it;cx.globalAlpha=Math.min(1,(MAXD-dz)/60);
-    if(o.lm){drawSign(o.lm,sx,sy,k,t);continue}
+    if(o.lm){drawSign(o.lm,sx,sy,k,t);if(o.lm.j&&o.lm.inn&&!inB)hits.push({inn:o.lm,x:sx-12*k,y:sy-14*k,w:24*k,h:14*k+8});continue} // 宿場町の 宿屋・お店は タップで開く
     let img,w,hh,bob=0,flip=false;
     if(o.p){img=pl.dark&&o.p.n?o.p.n:o.p.c;w=o.p.w;hh=o.p.h}
     else if(o.s){img=o.s.m.shape==='cham'?OPAL[Math.floor(t/500)%4]:MIMG[o.s.m.id];w=hh=8*mSize(o.s.m,0,o.s.elite);bob=Math.sin(t/300+o.s.ph)*.35}
@@ -2588,10 +2595,10 @@ cv.addEventListener('pointercancel',()=>drag=null);
 function tap(e){
   if(!mode)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  for(let i=hits.length-1;i>=0;i--){const b=hits[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return tapMon(b.s)}
+  for(let i=hits.length-1;i>=0;i--){const b=hits[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return b.inn?innTap(b.inn):tapMon(b.s)}
   const P=proj();if(y<P.hz+8)return;
   if(mode!=='demo'&&!freeOn()){setTimeout(()=>freeAsk(true),350);return} // GPSで画面の操作がオフなら、動けるようにするか聞く
-  const dz=P.h*P.f/(y-P.hz);target=P.world((x-W/2)*dz/P.f,dz);wantFight=null;
+  const dz=P.h*P.f/(y-P.hz);target=P.world((x-W/2)*dz/P.f,dz);wantFight=null;wantInn=null;
 }
 $('bCenter').onclick=()=>{view=1-view;$('bCenter').textContent=view?'近く':'遠く'};
 
@@ -2629,6 +2636,7 @@ function loop(t){
       const np=d<=step?{...target}:{x:me.x+(target.x-me.x)*step/d,y:me.y+(target.y-me.y)*step/d};
       if(g){off.x+=np.x-me.x;off.y+=np.y-me.y;$('bHere').hidden=Math.hypot(off.x,off.y)<5}
       storyAdd(dist(me,np));g?moved(np,0):moved(np);
+      if(d<=step&&wantInn){const o=wantInn;wantInn=null;target=null;talkOpen(o)}
       if(d<=step){target=null;for(const s of spawns)if(dist(s,me)<=RANGE){nearToast(s);break}}
     }
 
@@ -3430,7 +3438,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 15:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 16:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3507,7 +3515,7 @@ function settings(pb){
 let tab='status',sel='hero';
 function openPanel(t){tab=t;$('panel').classList.add('on');panel()}
 $('bStatus').onclick=()=>openPanel('status');$('bSet').onclick=()=>openPanel('set');$('bHere').onclick=()=>backHere();$('bEquip').onclick=()=>openPanel('equip');$('bJob').onclick=()=>openPanel('job');$('bShop').onclick=()=>openPanel('shop');$('bRoadN').onclick=()=>openPanel('road');
-$('bClose').onclick=()=>{$('panel').classList.remove('on');hud()};
+$('bClose').onclick=()=>{$('panel').classList.remove('on');hud();if(TK)talkDraw()}; // 茶屋から お店に来たときは 茶屋に もどる
 document.querySelector('#panel .tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;panel()}};
 const faceSvg=(m,s=40)=>`<svg width="${s}" height="${s*4/3}" viewBox="0 0 60 80" aria-hidden="true">${heroInner(m.job,'front',0,MEMBERS[m.id])}</svg>`;
 function chips(){
