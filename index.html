@@ -1089,11 +1089,19 @@ const TRIP_LOCAL=[ // ご当地モンスターが出る区間（km）
   ['yukifujigame',98,170],['mikanbouzu',150,200],['chabatakemushi',165,240],['kawagiri',195,245],['unagidrago',245,290],['misoishi',290,350],
   ['hamaguribou',345,395],['suzukaookami',395,445],['tougebat',400,450],['oumigitsune',440,496],['mizuumibane',455,496]
 ];
-const tripOn=()=>{const T=S.trip;if(T&&T.route==='tokaido'&&!T.v2){T.v2=1;if(T.done&&T.km<495){T.done=false;delete T.doneAt}}return T&&T.route==='tokaido'&&!T.done};
+/* 12-26 NAKAI: 物語モード。家にいても 画面の操作で 東海道を歩いて 物語を楽しむ。進み具合は S.story に別に記録し、
+   歩いた距離・目標・ラン・名所の記録には 数えない。S.tkey が 'story' のあいだ 旅の画面・景色・ボスは 物語のほうを見る */
+const TR=()=>S.tkey==='story'?S.story:S.trip;
+function onTrip(k,f){const o=S.tkey;S.tkey=k;try{return f()}finally{S.tkey=o}}
+const STORY_K=12; // 画面で1m歩くと 物語の道を12m進む（宿場の間が 1〜2分ほど）
+let storyBuf=0;function storyAdd(d){if(S.tkey!=='story'||!tripOn()||!(d>0))return;storyBuf+=d*STORY_K;if(storyBuf>=200){const x=storyBuf;storyBuf=0;tripAdd(x,1)}} // 200mずつ まとめて進める（毎フレーム保存しない）
+// 物語モードの経験値・お金：レベル上げに 時間を取られないよう 多め。次のボスの推奨レベルに 足りないほど 多く
+function storyMul(){if(S.tkey!=='story'||!tripOn())return {e:1,g:1};const T=S.story,n=TOKAIDO.find(x=>x.boss&&!T.bosses[x.id]);const avg=party().reduce((a,m)=>a+lvOf(m),0)/party().length;const gap=n?Math.max(0,n.rec-avg):0;return {e:Math.min(12,4+gap*1.5),g:2}}
+const tripOn=()=>{const T=TR();if(T&&T.route==='tokaido'&&!T.v2){T.v2=1;if(T.done&&T.km<495){T.done=false;delete T.doneAt}}return T&&T.route==='tokaido'&&!T.done};
 const tStop=i=>TOKAIDO[Math.min(i,TOKAIDO.length-1)];
-const tNextIdx=()=>{const T=S.trip;return TOKAIDO.findIndex(s=>s.km>T.km+1e-6)};
-const tGate=()=>{const T=S.trip;if(!T)return null;return TOKAIDO.find(s=>s.boss&&T.stamps[s.id]&&!T.bosses[s.id])||null}; // 着いたが まだ勝っていないボス
-const tTheme=()=>{if(!tripOn())return null;const T=S.trip;let th='town';for(const s of TOKAIDO)if(s.km<=T.km+1e-6)th=s.th;const n=TOKAIDO[tNextIdx()];if(n&&n.km-T.km<3)th=n.th;return th};
+const tNextIdx=()=>{const T=TR();return TOKAIDO.findIndex(s=>s.km>T.km+1e-6)};
+const tGate=()=>{const T=TR();if(!T)return null;return TOKAIDO.find(s=>s.boss&&T.stamps[s.id]&&!T.bosses[s.id])||null}; // 着いたが まだ勝っていないボス
+const tTheme=()=>{if(!tripOn())return null;const T=TR();let th='town';for(const s of TOKAIDO)if(s.km<=T.km+1e-6)th=s.th;const n=TOKAIDO[tNextIdx()];if(n&&n.km-T.km<3)th=n.th;return th};
 function tripProp(t){const th=tTheme();if(!th)return t;
   if(th==='fuji')return t==='tree'||t==='sakura'?'pine':t;
   if(th==='lake'||th==='river')return t==='sakura'?'pine':t;
@@ -1101,10 +1109,10 @@ function tripProp(t){const th=tTheme();if(!th)return t;
   if(th==='sea')return t==='tree'||t==='sakura'?'pine':t;
   if(th==='mount')return t==='tree'||t==='sakura'||t==='grove'?'pine':t==='bush'||t==='flowers'?'rock':t;
   return t}
-function tripStart(){S.trip={route:'tokaido',km:0,bank:0,stamps:{nihonbashi:today()},bosses:{},shards:0,days:{},start:today(),done:false};save();toast('東海道の旅を はじめた！ 日本橋から 箱根の関所をめざそう');}
+function tripStart(){const o={route:'tokaido',km:0,bank:0,stamps:{nihonbashi:today()},bosses:{},shards:0,days:{},start:today(),done:false};if(S.tkey==='story'){const sh=TOKAIDO.find(x=>x.id==='shinagawa');o.km=sh.km;S.story=o;save();toast('物語モードを はじめた！ 品川宿から 十字キーや 地面のタップで 歩こう');setTimeout(()=>tripArrive(sh),600)}else{S.trip=o;save();toast('東海道の旅を はじめた！ 日本橋から 箱根の関所をめざそう')}}
 // GPSで歩いた分（実距離 m）が来る
 function tripAdd(m,bank){
-  if(!tripOn())return;const T=S.trip,d=today();if(!bank)T.days[d]=(T.days[d]||0)+m;
+  if(!tripOn())return;const T=TR(),d=today();if(!bank)T.days[d]=(T.days[d]||0)+m;
   if(tGate()){T.bank+=m;return}
   let left=m/1000+T.bank/1000;T.bank=0;
   while(left>0){const ni=tNextIdx();if(ni<0){T.km=TOKAIDO[TOKAIDO.length-1].km;break}const s=TOKAIDO[ni],k=s.boat||1,need=(s.km-T.km)/k;
@@ -1112,22 +1120,24 @@ function tripAdd(m,bank){
     T.km=s.km;left-=need;tripArrive(s);if(s.boss){T.bank=Math.round(left*1000);left=0;break}}
   save();
 }
-function tripArrive(s){const T=S.trip;if(T.stamps[s.id])return;T.stamps[s.id]=today();
-  let got='';if(s.g&&ITEMS[s.g]){const u=S.nu++;S.inv.push({u,k:s.g});got=`名産「${ITEMS[s.g].name}」を 手に入れた！`}
+function tripArrive(s){const T=TR();if(T.stamps[s.id])return;T.stamps[s.id]=today();
+  const other=S.tkey==='story'?S.trip:S.story; // 名産は 歩く旅と物語モードで 二重には もらわない
+  let got='';if(s.g&&ITEMS[s.g]&&!other?.stamps?.[s.id]){const u=S.nu++;S.inv.push({u,k:s.g});got=`名産「${ITEMS[s.g].name}」を 手に入れた！`}
   AU.se('win');
   setTimeout(()=>dialog(`${s.name}に 着いた！`,`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>旅の手帳に スタンプを おした。</p><p>${s.t}</p>${got?`<p><b>${got}</b></p>`:''}${s.boss?`<p><b>${s.boss.name}</b>（Lv${s.lv}・推奨レベル ${s.rec}）が 道を ふさいでいる！ メニューの「旅」から 挑もう。<br><small>手がかり：${s.hint}</small>${s.need&&T.shards<s.need?`（挑むには 星のかけらが ${s.need}つ いる。いま ${T.shards}）`:''}</p>`:''}`,[{id:'ok',t:'OK',hot:1}]),400)}
 function tripBoss(s){
-  const T=S.trip;if(s.need&&T.shards<s.need){toast(`星のかけらが ${s.need}つ そろうと 挑めます（いま ${T.shards}）`);return}
+  const T=TR();if(s.need&&T.shards<s.need){toast(`星のかけらが ${s.need}つ そろうと 挑めます（いま ${T.shards}）`);return}
   const base=MONS.find(m=>m.id===s.boss.from),avg=Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length),lv=s.lv;/* 推奨レベルの目安で 固定 */
   const m={...base,...s.boss,id:base.id,b:Object.fromEntries(Object.entries(s.boss.b||base.b).map(([k,v])=>[k,Math.round(v*(k==='hp'?(s.final?2.4:s.seki?2:1.8):k==='atk'?1:1.15))])),exp:base.exp*6,gold:base.gold*6,drops:[]};
-  $('panel').classList.remove('on');startBattle({m,lv,boss:1,trip:s.id,x:me.x,y:me.y});
+  $('panel').classList.remove('on');startBattle({m,lv,boss:1,trip:s.id,tk:S.tkey||'walk',x:me.x,y:me.y});
 }
-function tripWin(){const s=B&&B.s&&B.s.trip&&TOKAIDO.find(x=>x.id===B.s.trip);if(!s||!S.trip)return '';const T=S.trip;if(T.bosses[s.id])return '';
+function tripWin(){const s=B&&B.s&&B.s.trip&&TOKAIDO.find(x=>x.id===B.s.trip);if(!s)return '';return onTrip(B.s.tk||'walk',()=>tripWin0(s))}
+function tripWin0(s){const T=TR();if(!T||T.bosses[s.id])return '';
   T.bosses[s.id]=today();let msg='';
-  if(s.final){T.done=true;T.doneAt=today();msg=`${s.boss.name}を しずめ、星のかけらが ひとつに なった！ 東海道五十三次の旅（日本橋〜京・三条大橋）を 達成！`}
+  if(s.final){T.done=true;T.doneAt=today();msg=`${s.boss.name}を しずめ、星のかけらが ひとつに なった！ 東海道五十三次の${S.tkey==='story'?'物語':'旅'}（日本橋〜京・三条大橋）を 達成！`}
   else if(s.seki)msg=`${s.name.replace(/.*・/,'')}を 通る ゆるしが出た！ 先へ 進もう`;
   else{T.shards=Math.min(SHARDS,T.shards+1);msg=`「星のかけら」を とりもどした！（${T.shards}/${SHARDS}）`}
-  const b=T.bank;T.bank=0;if(b>0)setTimeout(()=>tripAdd(b,1),50);save();dialog(s.final?'東海道の旅を 達成！':s.seki?'関所を 通った！':'星のかけらを とりもどした！',`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>${msg}</p>`,[{id:'ok',t:'OK',hot:1}]);return msg}
+  const b=T.bank,tk=S.tkey;T.bank=0;if(b>0)setTimeout(()=>onTrip(tk,()=>tripAdd(b,1)),50);save();dialog(s.final?'東海道の旅を 達成！':s.seki?'関所を 通った！':'星のかけらを とりもどした！',`${s.sc?`<svg class="scn" viewBox="0 0 160 90">${scSvg(s.sc)}</svg>`:''}<p>${msg}</p>`,[{id:'ok',t:'OK',hot:1}]);return msg}
 /* --- 毎日・毎週の目標（休んでも 何も失わない。できた日・週に ごほうび） --- */
 const GOAL_D=3000,GOAL_W=3,GOAL_WD=1000;
 const weekKey=d=>{const x=new Date(d+'T12:00:00');const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x.toISOString().slice(0,10)};
@@ -1174,7 +1184,7 @@ const GEO={
 let MAPV={};
 const shortNm=n=>n.replace(/（.*?）/g,'').replace(/宿.*$/,'');
 function mapCfg(id){
-  if(id==='tokaido'){const T=S.trip||{km:0,stamps:{},bosses:{}};
+  if(id==='tokaido'){const T=TR()||{km:0,stamps:{},bosses:{}};
     return {id,km:T.km,geo:GEO,unit:'日本橋から',goal:'京・三条大橋',
       pts:TOKAIDO.map(s=>({n:shortNm(s.name),km:s.km,ll:s.ll,boat:s.boat,k:s.final?'final':s.seki?'seki':s.boss?'boss':'',won:!!(T.bosses||{})[s.id],st:!!(T.stamps||{})[s.id]})),
       views:[['全体',0,496],['いま'],['江戸〜駿河',0,152],['駿河〜遠江',145,275],['三河〜尾張',265,380],['伊勢〜京',370,496]]}}
@@ -1233,19 +1243,21 @@ function routeMap(id){
 }
 function bindMaps(pb){pb.querySelectorAll('.rmap').forEach(el=>{el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const id=el.dataset.map;MAPV[id]=+b.dataset.mv;const n=document.createElement('div');n.innerHTML=routeMap(id);el.replaceWith(n.firstElementChild);bindMaps(pb)})})}
 function tripPanel(){
-  const T=S.trip;let h='';
+  const T=TR(),sto=S.tkey==='story';let h=`<div class="shops" style="margin-bottom:8px"><button class="btn" data-tk="walk" aria-pressed="${!sto}">歩く旅（GPS）</button><button class="btn" data-tk="story" aria-pressed="${sto}">物語モード（画面で歩く）</button></div>`;
+  if(sto)h+=`<p><small>物語モードは、家にいても 十字キーや 地面のタップで 東海道を歩けます（デモでも、GPSの「画面の操作でも動く」でも）。宿場の間は 1〜2分で 歩ける長さに ちぢめてあります。経験値とお金は 多めで、次のボスの推奨レベルに 足りないほど 多くなります。歩いた距離・目標・ラン・名所の記録には 数えません。名産の装備は 歩く旅と 二重には もらえません。</small></p>`;
+  if(!T&&sto){h+=`<div class="card cur"><h3><span>物語モードを はじめる</span></h3><p>品川宿から 京・三条大橋まで 歩きます（日本橋で 出発のスタンプを おしてから）。宿場・関所・ボス・物語は 歩く旅と同じです。進み具合は 歩く旅とは 別に 記録します。仲間のレベル・装備・お金は 共通です。</p><button class="btn hot" data-trip="tokaido">物語モードで 旅に出る</button></div>`;return h}
   if(!T){h+=`<div class="card cur"><h3><span>旅に出る</span></h3><p>GPSで実際に歩いた距離の分だけ、仮想の道を 進みます。どこを歩いていても かまいません。宿場に着くと 手帳にスタンプ、ボスに勝つと 星のかけら。</p><p><small>星のかけらは 悪魔族の 魔王ホシクライが うばい、街道の ボスたちに 分けて 守らせている。9つ とりもどして 京・三条大橋の 魔王に 挑もう。</small></p>
     ${ROUTES.map(r=>`<div class="item"${r.ready?'':' disabled'}><span class="nm">${r.name}<small>${r.sub}</small></span>${r.ready?`<button class="btn hot" data-trip="${r.id}">この旅に出る</button>`:'<span class="tag">準備中</span>'}</div>`).join('')}</div>`;return h}
   const total=TOKAIDO[TOKAIDO.length-1].km,ni=tNextIdx(),n=ni<0?null:TOKAIDO[ni],g=tGate();
-  h+=`<div class="card cur"><h3><span>東海道の旅</span><span>星のかけら ${'★'.repeat(T.shards)}${'☆'.repeat(SHARDS-T.shards)}</span></h3>
+  h+=`<div class="card cur"><h3><span>${sto?'東海道の物語':'東海道の旅'}</span><span>星のかけら ${'★'.repeat(T.shards)}${'☆'.repeat(SHARDS-T.shards)}</span></h3>
     <div class="xp" style="height:12px"><i style="width:${100*T.km/total}%"></i></div>
     <p>日本橋から <b>${T.km.toFixed(2)} km</b> ／ 京・三条大橋まで ${total} km</p>${(()=>{let c=null;for(const x of TOKAIDO)if(x.sc&&x.km<=T.km+1e-6)c=x;return c?`<svg class="scn" viewBox="0 0 160 90">${scSvg(c.sc)}</svg>`:''})()}
     ${T.done?`<p><b>東海道五十三次の旅を 達成！</b>（${T.doneAt}）　次の旅：中山道（準備中）</p>`:g?`<p><b>${g.name}</b>で ${g.boss.name}（Lv${g.lv}）が 道を ふさいでいる。<br>推奨レベル <b>${g.rec}</b>（いまのパーティ 平均Lv${Math.round(party().reduce((a,m)=>a+lvOf(m),0)/party().length)}。足りなくても 挑めます）<br><small>手がかり：${g.hint}</small>${T.bank>0?`（勝つまでに歩いた ${km(T.bank)} は 貯めてあり、勝つと進みます）`:''}</p><button class="btn hot" id="bTB" ${g.need&&T.shards<g.need?'disabled':''}>${g.boss.name}に 挑む</button>${g.need&&T.shards<g.need?`<p><small>星のかけらが ${g.need}つ そろうと 挑めます（いま ${T.shards}）</small></p>`:''}`:n?`<p>次は <b>${n.name}</b>（あと ${(n.km-T.km).toFixed(1)} km${n.boat?`。渡し舟なので 歩くのは 約${((n.km-T.km)/n.boat).toFixed(1)} km`:''}）${n.boss?` ／ ${n.final?'最後のボス':n.seki?'関所の関守':'ボス'}がいる（推奨レベル ${n.rec}）`:''}</p>`:''}
-    <p><small>数えるのは GPSで歩いた実距離だけ です（乗り物・デモ・画面の操作は 数えません）。渡し舟の区間（舞坂→新居・宮→桑名）は 歩いた距離の2倍で 進みます。景色は 宿場ごとに 町・松並木・海ぞい・山道・川・湖に かわり、富士山は 見える方角に 出ます。ご当地のモンスターも 出ます。</small></p></div>`;
+    <p><small>${sto?`物語モード：画面で1m歩くと ${STORY_K}m 進みます。いまの経験値 ×${storyMul().e.toFixed(1)}・お金 ×${storyMul().g}。`:''}${sto?'':'数えるのは GPSで歩いた実距離だけ です（乗り物・デモ・画面の操作は 数えません）。'}渡し舟の区間（舞坂→新居・宮→桑名）は 歩いた距離の2倍で 進みます。景色は 宿場ごとに 町・松並木・海ぞい・山道・川・湖に かわり、富士山は 見える方角に 出ます。ご当地のモンスターも 出ます。</small></p></div>`;
   h+=`<h2>旅の地図</h2>`+routeMap('tokaido');
   h+=`<h2>旅の手帳</h2><div class="stamps">${TOKAIDO.map(s=>{const st=T.stamps[s.id],bt=T.bosses[s.id];return `<div class="stp ${st?'on':''}"><i>${st?(s.seki?'関':s.final?'京':'宿'):'・'}</i><div><b>${s.name}</b><small>${s.km} km${s.boat?'（渡し舟）':''}${st?'　'+st:''}${s.boss?(bt?`　${s.boss.name}に勝った（${bt}）`:`　${s.seki?'関守':s.final?'最後のボス':'ボス'}：${st?s.boss.name:'？？？'}・推奨Lv${s.rec}`):''}${s.g&&st?`　名産：${ITEMS[s.g].name}`:''}</small></div></div>`}).join('')}</div>`;
   const dd=Object.entries(T.days).filter(([,m])=>m>=100).sort();
-  h+=`<p>歩いた日：<b>${dd.length}日</b>（旅をはじめた日 ${T.start}）</p>`;
+  h+=sto?`<p>物語をはじめた日 ${T.start}</p>`:`<p>歩いた日：<b>${dd.length}日</b>（旅をはじめた日 ${T.start}）</p>`;
   return h;
 }
 function goalPanel(){
@@ -1404,7 +1416,7 @@ if(!S||!(S.jobs||S.party))S=fresh();
 // 実際に歩いた距離（GPSで数えた分だけ。デモ歩行・オートの自動移動は入れない）。日付はこの端末の日付で、夜0時に切りかわる
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function walkDay(){const w=S.walk,t=today();if(w.day!==t){if(w.today>0)w.log[w.day]=w.today;w.day=t;w.today=0;const ks=Object.keys(w.log).sort();while(ks.length>14)delete w.log[ks.shift()]}}
-function walkAdd(m){walkDay();S.walk.today+=m;S.walk.total+=m;try{tripAdd(m);runAdd(m);goalCheck()}catch(e){}}
+function walkAdd(m){walkDay();S.walk.today+=m;S.walk.total+=m;try{onTrip('walk',()=>tripAdd(m));runAdd(m);goalCheck()}catch(e){}}
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
 function upgrade(){
   if(S.pet===undefined||S.pet==='fox')S.pet='dog';
@@ -1938,7 +1950,7 @@ function addSpawn(){
     if(!spawns.some(s=>s.m.rare)&&Math.random()<RARE_P){const R=MONS.filter(m=>m.rare&&avg>=m.minLv);let t=R.reduce((a,m)=>a+m.rw,0)*Math.random(),m=R[0];for(const r of R)if((t-=r.rw)<0){m=r;break}
       spawns.push({m,lv:avg,x,y,ph:Math.random()*6});return}
     if(!spawns.some(s=>s.elite)&&Math.random()<(phase()==='night'?.045:.022)){const EL_=ELITE[phase()],eid=EL_[rnd(0,EL_.length-1)],m=MONS.find(x=>x.id===eid);spawns.push({m,lv:avg+rnd(6,9),elite:1,x,y,ph:Math.random()*6});return}
-    if(tripOn()&&Math.random()<.4){const L=TRIP_LOCAL.filter(([,a,b])=>S.trip.km>=a&&S.trip.km<b);if(L.length){const pick=L[rnd(0,L.length-1)][0],m=MONS.find(z=>z.id===pick);spawns.push({m,lv:Math.max(1,avg+rnd(0,2)),x,y,ph:Math.random()*6});return}}
+    if(tripOn()&&Math.random()<.4){const L=TRIP_LOCAL.filter(([,a,b])=>TR().km>=a&&TR().km<b);if(L.length){const pick=L[rnd(0,L.length-1)][0],m=MONS.find(z=>z.id===pick);spawns.push({m,lv:Math.max(1,avg+rnd(0,2)),x,y,ph:Math.random()*6});return}}
     spawns.push({m:pickMon(),lv:Math.max(1,avg+rnd(-1,1)),x,y,ph:Math.random()*6});return;
   }
 }
@@ -2146,7 +2158,7 @@ const FAR=[
   {n:'東京タワー',lat:35.65861,lng:139.74556,h:333,max:40000,img:{d:bake(tTower(0),'0 0 60 240',60,240,.45),n:bake(tTower(1),'0 0 60 240',60,240,.45)},ar:.25,K:3.2,glow:'rgba(255,170,80,'},
   {n:'東京スカイツリー',lat:35.7101,lng:139.8107,h:634,max:70000,img:{d:bake(sTree(0),'0 0 40 310',40,310,.45),n:bake(sTree(1),'0 0 40 310',40,310,.45)},ar:.13,K:3.2,glow:'rgba(150,170,255,'}
 ];
-function tripLL(){const T=S.trip;let a=TOKAIDO[0],b=a;for(const x of TOKAIDO){if(x.km<=T.km)a=x;else{b=x;break}}if(a===b)return {lat:a.ll[0],lng:a.ll[1]};const u=(T.km-a.km)/(b.km-a.km);return {lat:a.ll[0]+(b.ll[0]-a.ll[0])*u,lng:a.ll[1]+(b.ll[1]-a.ll[1])*u}}
+function tripLL(){const T=TR();let a=TOKAIDO[0],b=a;for(const x of TOKAIDO){if(x.km<=T.km)a=x;else{b=x;break}}if(a===b)return {lat:a.ll[0],lng:a.ll[1]};const u=(T.km-a.km)/(b.km-a.km);return {lat:a.ll[0]+(b.ll[0]-a.ll[0])*u,lng:a.ll[1]+(b.ll[1]-a.ll[1])*u}}
 function farView(){ // いまの位置から見た方角(北から時計回り)と距離（旅のときは 旅の場所から）
   const ll=tripOn()?tripLL():toLL(me),la1=ll.lat*Math.PI/180;
   return FAR.map(o=>{const la2=o.lat*Math.PI/180,dl=(o.lng-ll.lng)*Math.PI/180;
@@ -2299,17 +2311,28 @@ function drawMini(t){
   for(const s of spawns){const [a,b]=P2(s.x,s.y);g.fillStyle=s.elite?'#ff3a3a':s.m.rare?'#ffffff':'#ff9a3a';g.beginPath();g.arc(a,b,s.elite||s.m.rare?1.8:1.3,0,7);g.fill()}
   const dv=destView();
   if(dv){let [a,b]=P2(dv.q.x,dv.q.y);const r=Math.hypot(a,b),lim=30;if(r>lim){a*=lim/r;b*=lim/r}
-    g.save();g.translate(a,b);g.rotate(heading);g.fillStyle='#ffd36b';g.strokeStyle='#1c1a16';g.lineWidth=.5;g.beginPath();g.moveTo(0,0);g.lineTo(-2.2,-5);g.lineTo(2.2,-5);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(0,-5.5,2.4,0,7);g.fill();g.stroke();g.restore()}
+    // 12-26 NAKAI: 目的地の方角を はっきり。まんなかから 目的地へ 太い矢印（地図の外なら ふちに）
+    {const L=Math.min(r,lim)||1,ux=a/L,uy=b/L,s0=6,e0=Math.max(s0+4,L-(r>lim?3:7));
+      g.save();g.strokeStyle='rgba(28,26,22,.85)';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(ux*s0,uy*s0);g.lineTo(ux*e0,uy*e0);g.stroke();
+      g.strokeStyle='#ffd36b';g.lineWidth=1.8;g.setLineDash([3,2]);g.lineDashOffset=-(t/80)%5;g.beginPath();g.moveTo(ux*s0,uy*s0);g.lineTo(ux*e0,uy*e0);g.stroke();g.setLineDash([]);
+      if(r>lim){const tx=ux*lim,ty=uy*lim,px=-uy,py=ux;g.fillStyle='#ffd36b';g.strokeStyle='#1c1a16';g.lineWidth=.8;g.beginPath();g.moveTo(tx+ux*4,ty+uy*4);g.lineTo(tx-ux*3+px*3.2,ty-uy*3+py*3.2);g.lineTo(tx-ux*1.5,ty-uy*1.5);g.lineTo(tx-ux*3-px*3.2,ty-uy*3-py*3.2);g.closePath();g.fill();g.stroke()}
+      g.restore()}
+    if(r<=lim){g.save();g.translate(a,b);g.rotate(heading);g.fillStyle='#ffd36b';g.strokeStyle='#1c1a16';g.lineWidth=.5;g.beginPath();g.moveTo(0,0);g.lineTo(-2.2,-5);g.lineTo(2.2,-5);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(0,-5.5,2.4,0,7);g.fill();g.stroke();g.restore()}}
   g.restore();
   // まんなかの自分（いつも上むき）
   g.fillStyle='#fff';g.strokeStyle='#1c1a16';g.lineWidth=1.5;g.beginPath();g.moveTo(Wm/2,Wm/2-7);g.lineTo(Wm/2+5,Wm/2+5);g.lineTo(Wm/2,Wm/2+2);g.lineTo(Wm/2-5,Wm/2+5);g.closePath();g.fill();g.stroke();
   g.fillStyle='rgba(15,59,58,.8)';g.fillRect(0,Wm-15,Wm,15);g.fillStyle='#f3e9d2';g.font='10px sans-serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillText(MM.real&&!dv?'国土地理院の道路':dv?`目的地 ${dv.dist<1000?Math.round(dv.dist)+'m':(dv.dist/1000).toFixed(1)+'km'}`:'タップで目的地',Wm/2,Wm-7);
+  g.fillText(MM.real&&!dv?'国土地理院の道路':dv?`${(dv.d.n||'目的地').slice(0,7)} ${dv.dist<1000?Math.round(dv.dist)+'m':(dv.dist/1000).toFixed(1)+'km'}`:'タップで目的地',Wm/2,Wm-7);
   // 北の向き
   const na=-heading;g.fillStyle='#ff6b4a';g.font='bold 10px sans-serif';g.fillText('北',Wm/2+Math.sin(na)*46,Wm/2-Math.cos(na)*46);
 }
 /* --- 目的地：一本道の次の場所、またはナビマップからえらんだ場所 --- */
-function destNow(){if(S.dest){if(S.dest.inn){const q=INNS.find(x=>x.inn===S.dest.inn);if(q){S.dest.lat=q.lat;S.dest.lng=q.lng}}return S.dest}const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();return {n:b.name,lat:b.lat,lng:b.lng,road:1}}return null}
+function destNow(){if(S.dest){if(S.dest.inn){const q=INNS.find(x=>x.inn===S.dest.inn);if(q){S.dest.lat=q.lat;S.dest.lng=q.lng}}return S.dest}const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();return {n:b.name,lat:b.lat,lng:b.lng,road:1}}
+  // 12-26 物語モード：次の宿場を 実際の東海道の向き（前の宿場→次の宿場）に、のこりの距離÷${STORY_K}の所に 置く
+  if(S.tkey==='story'&&tripOn()){const T=TR(),ni=tNextIdx(),n=tGate()||TOKAIDO[ni];if(n){const pv=[...TOKAIDO].reverse().find(x=>x.km<n.km)||TOKAIDO[0];
+    const la=(pv.ll[0]+n.ll[0])/2*Math.PI/180,ex=(n.ll[1]-pv.ll[1])*Math.cos(la),ny=n.ll[0]-pv.ll[0],L=Math.hypot(ex,ny)||1,left=Math.max(0,(n.km-T.km)*1000/(n.boat||1)/STORY_K+storyBuf*0);
+    const q=toLL({x:me.x+ex/L*left,y:me.y+ny/L*left});return {n:n.name.replace(/・.*/,''),lat:q.lat,lng:q.lng,story:1}}}
+  return null}
 function destView(){const d=destNow();if(!d)return null;const q=toXY(d),dx=q.x-me.x,dy=q.y-me.y;return {d,q,dist:Math.hypot(dx,dy),brg:Math.atan2(dx,dy)}}
 function destCheck(){const v=destView();if(v&&S.dest&&v.dist<30){toast(`目的地「${S.dest.n}」に 着いた！`);S.dest=null;save()}}
 function pickDest(){
@@ -2497,6 +2520,7 @@ function loop(t){
     if(dpadV&&(mode==='demo'||freeOn())&&!$('evt').classList.contains('on')){
       const sn=Math.sin(heading),cs=Math.cos(heading),sp=8*dt,vx=dpadV.x*cs+dpadV.y*sn,vy=-dpadV.x*sn+dpadV.y*cs;
       const np={x:me.x+vx*sp,y:me.y+vy*sp};
+      storyAdd(dist(me,np)); // 物語モードは 画面で動いた分だけ
       if(mode==='gps'){off.x+=np.x-me.x;off.y+=np.y-me.y;$('bHere').hidden=Math.hypot(off.x,off.y)<5;moved(np,0)}else moved(np);
       for(const s of spawns)if(!s.near&&dist(s,me)<=RANGE){s.near=1;toast(`${s.m.name}が近くにいる！タップで戦う`);break}
     }
@@ -2504,7 +2528,7 @@ function loop(t){
       const d=dist(me,target),step=9*dt,g=mode==='gps'; // GPSのときは add=0 で距離に入れない
       const np=d<=step?{...target}:{x:me.x+(target.x-me.x)*step/d,y:me.y+(target.y-me.y)*step/d};
       if(g){off.x+=np.x-me.x;off.y+=np.y-me.y;$('bHere').hidden=Math.hypot(off.x,off.y)<5}
-      g?moved(np,0):moved(np);
+      storyAdd(dist(me,np));g?moved(np,0):moved(np);
       if(d<=step){target=null;for(const s of spawns)if(dist(s,me)<=RANGE){toast(`${s.m.name}が近くにいる！タップで戦う`);break}}
     }
 
@@ -3061,6 +3085,7 @@ async function win(){B.over=true;AU.se('win');
   let exp=0,gold=0;
   const won=B.foes.filter(f=>!f.fled);
   for(const f of won){exp+=Math.round(f.m.exp*(1+0.25*(f.lv-1)));gold+=Math.round(f.m.gold*(1+0.2*(f.lv-1)))}
+  {const sm=storyMul();exp=Math.round(exp*sm.e);gold=Math.round(gold*sm.g)}
   if(won.length>1&&!won.some(f=>f.m.rare)){exp=Math.round(exp*.85);gold=Math.round(gold*.9)}
   if(B.foes.some(f=>f.elite)){exp=Math.round(exp*1.5);gold=Math.round(gold*1.5)} // 1体ずつ弱めのぶん
   gold=Math.round(gold*(1+.3*(party().length-1)));
@@ -3263,7 +3288,7 @@ function walkBox(){
     if(g&&Math.abs(R.km-g.km)<1e-6)h+=`<div class="nx">${g.name}の入口</div>`;
     else{const left=(n.km-R.km)*1000,real=left/R.scale;h+=`<div class="nx">${n.name}まで ${km(left)}<small>歩くのは あと約${km(real)}（×${R.scale}）</small></div>`}}
   else if(R&&R.on&&R.done)h+=`<div class="nx">一本道 クリア！</div>`;
-  if(tripOn()){const g=tGate(),ni=tNextIdx(),n=ni<0?null:TOKAIDO[ni];h+=g?`<div class="nx">東海道 ${g.name}：${g.boss.name}</div>`:n?`<div class="nx">東海道 ${n.name}まで ${(n.km-S.trip.km).toFixed(1)} km</div>`:''}
+  if(tripOn()){const g=tGate(),ni=tNextIdx(),n=ni<0?null:TOKAIDO[ni];h+=g?`<div class="nx">${S.tkey==='story'?'物語':'東海道'} ${g.name}：${g.boss.name}</div>`:n?`<div class="nx">${S.tkey==='story'?'物語':'東海道'} ${n.name}まで ${(n.km-TR().km).toFixed(1)} km</div>`:''}
   {const o=innNear(),q=shopNear();if(o)h+=`<small class="inn">宿屋・お店まで ${km(dist(o,me))}</small>`}
   e.innerHTML=h;
 }
@@ -3273,7 +3298,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 10:50'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 12:20'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3426,7 +3451,8 @@ function panel(){
   if(tab==='shop'){if(shopOK()){shop(pb);return}const o=shopNear();
     pb.innerHTML=`<h3>お店</h3><p>お店は、宿屋のある<b>集落</b>（約1000mごと。看板は「宿屋・お店」）、一本道の町、ダンジョンの入口にあります。そこに着いたら 使えます。</p>${o?`<p>いちばん近いお店まで <b>${km(dist(o,me))}</b>。ナビマップを タップすると 目的地に えらべます。</p>`:''}`;return}
   if(tab==='road'){roadPanel(pb);pb.insertAdjacentHTML('afterbegin',tripPanel()+goalPanel()+'<h2 class="sep">一本道モード（川崎〜市川）</h2>');
-    pb.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{tripStart();panel()});bindMaps(pb);const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
+    pb.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{tripStart();panel()});
+    pb.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{S.tkey=b.dataset.tk==='story'?'story':'walk';lmDirty=true;save();hud();toast(S.tkey==='story'?'物語モードに 切りかえた':'歩く旅に 切りかえた');panel()});bindMaps(pb);const tb=pb.querySelector('#bTB');if(tb)tb.onclick=()=>{const g=tGate();if(g)tripBoss(g)};return}
   if(tab==='book'){(BOOKV==='lm'?visitPanel:bookPanel)(pb);pb.insertAdjacentHTML('afterbegin',`<div class="rmv" style="grid-template-columns:1fr 1fr"><button class="btn" data-bv="mon" aria-pressed="${BOOKV==='mon'}">モンスター図鑑</button><button class="btn" data-bv="lm" aria-pressed="${BOOKV==='lm'}">名所の記録</button></div>`);pb.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{BOOKV=b.dataset.bv;panel()});return}
   let h=chips();
   if(tab==='status'){
