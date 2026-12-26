@@ -1246,7 +1246,7 @@ function routeMap(id){
 function bindMaps(pb){pb.querySelectorAll('.rmap').forEach(el=>{el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const id=el.dataset.map;MAPV[id]=+b.dataset.mv;const n=document.createElement('div');n.innerHTML=routeMap(id);el.replaceWith(n.firstElementChild);bindMaps(pb)})})}
 function tripPanel(){
   const T=TR(),sto=S.tkey==='story';let h=`<div class="shops" style="margin-bottom:8px"><button class="btn" data-tk="walk" aria-pressed="${!sto}">歩く旅<small style="display:block;font-size:11px;opacity:.8">GPS</small></button><button class="btn" data-tk="story" aria-pressed="${sto}">物語モード<small style="display:block;font-size:11px;opacity:.8">画面で歩く</small></button></div>`;
-  if(sto)h+=`<p><small>物語モードは、家にいても 十字キーや 地面のタップで 東海道を歩けます（デモでも、GPSの「画面の操作でも動く」でも）。宿場の間は 1〜2分で 歩ける長さに ちぢめてあります。経験値とお金は 多めで、次のボスの推奨レベルに 足りないほど 多くなります。歩いた距離・目標・ラン・名所の記録には 数えません。名産の装備は 歩く旅と 二重には もらえません。</small></p>`;
+  if(sto)h+=`<p><small>物語モードは、家にいても 十字キーや 地面のタップで 東海道を歩けます（デモでも、GPSの「画面の操作でも動く」でも）。宿場の間は 1〜2分で 歩ける長さに ちぢめてあります。経験値とお金は 多めで、次のボスの推奨レベルに 足りないほど 多くなります。歩いた距離・目標・ラン・名所の記録には 数えません。名産の装備は 歩く旅と 二重には もらえません。物語モードのあいだは 位置情報を 使わないので、実際に歩いた分は 歩く旅にも 歩いた距離にも 入りません（歩く旅に もどすと また数えます）。</small></p>`;
   if(!T&&sto){h+=`<div class="card cur"><h3><span>物語モードを はじめる</span></h3><p>品川宿から 京・三条大橋まで 歩きます（日本橋で 出発のスタンプを おしてから）。宿場・関所・ボス・物語は 歩く旅と同じです。進み具合は 歩く旅とは 別に 記録します。仲間のレベル・装備・お金は 共通です。</p><button class="btn hot" data-trip="tokaido">物語モードで 旅に出る</button></div>`;return h}
   if(!T){h+=`<div class="card cur"><h3><span>旅に出る</span></h3><p>GPSで実際に歩いた距離の分だけ、仮想の道を 進みます。どこを歩いていても かまいません。宿場に着くと 手帳にスタンプ、ボスに勝つと 星のかけら。</p><p><small>星のかけらは 悪魔族の 魔王ホシクライが うばい、街道の ボスたちに 分けて 守らせている。9つ とりもどして 京・三条大橋の 魔王に 挑もう。</small></p>
     ${ROUTES.map(r=>`<div class="item"${r.ready?'':' disabled'}><span class="nm">${r.name}<small>${r.sub}</small></span>${r.ready?`<button class="btn hot" data-trip="${r.id}">この旅に出る</button>`:'<span class="tag">準備中</span>'}</div>`).join('')}</div>`;return h}
@@ -3332,7 +3332,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 13:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 14:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
@@ -3351,6 +3351,7 @@ function restart(o){
   const pos=S.pos;S=o||fresh();S.pos=pos;upgrade();try{mpFix()}catch(e){}roadInit();clamp();sel='hero';DG=null;
   spawns.length=0;center=null;trail.length=0;lmDirty=true;refill();hud();
   for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
+  off={x:0,y:0};gpsWatch(); // 読みこんだセーブが 歩く旅なら 位置の取得を 再開する
 }
 function settings(pb){
   pb.innerHTML=`<div class="card"><h3><span>モンスター図鑑</span></h3><p>たおしたモンスターの 絵・説明・数・場所を 見られます。</p><button class="btn hot" id="bBook">図鑑を見る</button></div>
