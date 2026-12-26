@@ -2089,7 +2089,24 @@ ${[[90,250],[300,230]].map(([x,y])=>`<path d="M${x} 0 v${y-60}" stroke="#1a0e06"
 <ellipse cx="80" cy="376" rx="16" ry="6" fill="#d8c8a0"/><rect x="72" y="360" width="16" height="16" fill="#6a8a5a"/><ellipse cx="150" cy="376" rx="16" ry="6" fill="#d8c8a0"/><rect x="142" y="362" width="16" height="14" fill="#6a8a5a"/>
 <rect width="400" height="700" fill="url(#tv)"/><defs><radialGradient id="tv" cx=".5" cy=".4" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs></svg>`;
 // 胸像（オリジナル）：k=髪型 skin hair kimono obi
-function bustSvg(p){const {k,sk='#f0c8a0',hr='#2a2018',ki='#3a5a8a',ki2='#e8dcc0'}=p,ol='stroke="#2a1a0c" stroke-width="3" stroke-linejoin="round"';
+// 12-26 NAKAI: 星の案内人 クロエ（NAKAIが決めた姿：藍の長い髪・毛先は淡い紫・星の髪飾りと首飾り・星柄の藍の羽織・東海道の古地図）を 茶屋の絵に合わせて描きなおした
+function chloeSvg(){const ol='stroke="#1e1a3a" stroke-width="3" stroke-linejoin="round"',st=(x,y,r,c='#f2c84a')=>`<path d="M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28}z" fill="${c}" stroke="#8a6a20" stroke-width="1.2"/>`;
+  return `<svg class="tbust" viewBox="0 0 200 240"><defs><linearGradient id="chh" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#2a2a6a"/><stop offset=".75" stop-color="#8a74d0"/><stop offset="1" stop-color="#d2c0f4"/></linearGradient></defs>
+  <path d="M54 92 Q40 150 30 236 L70 236 L76 120z M146 92 Q160 150 172 236 L132 236 L124 120z" fill="url(#chh)" ${ol}/>
+  <path d="M8 240 Q16 178 64 166 L136 166 Q184 178 192 240z" fill="#2c2f6e" ${ol}/>${st(36,206,6)}${st(168,214,5)}${st(150,188,4)}${st(52,186,4)}<path d="M18 236 Q30 214 50 220 M150 228 Q170 214 186 228" stroke="#d8b050" stroke-width="2" fill="none"/>
+  <path d="M68 166 L100 220 L132 166" fill="#f2eee6" ${ol}/><path d="M80 166 L100 202 L120 166" fill="#f0d2b8" stroke="none"/><path d="M76 166 L100 214 L124 166" fill="none" stroke="#2c2f6e" stroke-width="4"/>
+  <path d="M86 170 Q100 196 114 170" stroke="#d8b050" stroke-width="1.6" fill="none"/>${st(100,196,7)}
+  <rect x="87" y="132" width="26" height="40" fill="#f0d2b8" ${ol}/>
+  <ellipse cx="100" cy="100" rx="35" ry="43" fill="#f4d8c0" ${ol}/>
+  <path d="M60 106 Q56 46 100 44 Q146 46 140 106 Q138 84 128 74 Q122 92 106 94 Q112 80 108 70 Q96 90 74 92 Q82 80 82 72 Q70 84 60 106z" fill="#2a2a6a" ${ol}/>
+  <path d="M88 52 Q100 46 116 54" stroke="#4a4a9a" stroke-width="3" fill="none"/>
+  <path d="M80 103 q7 -6 14 0 q-7 5 -14 0z M106 103 q7 -6 14 0 q-7 5 -14 0z" fill="#2a2050"/><circle cx="88" cy="103" r="2.6" fill="#f2c84a"/><circle cx="114" cy="103" r="2.6" fill="#f2c84a"/><circle cx="86.5" cy="101.5" r="1.1" fill="#fff"/><circle cx="112.5" cy="101.5" r="1.1" fill="#fff"/>
+  <path d="M80 92 q7 -3 13 0 M107 92 q7 -3 13 0" stroke="#2a2a6a" stroke-width="2.5" fill="none"/><path d="M100 112 l-2 7 h4" stroke="#c0906a" stroke-width="1.8" fill="none"/><path d="M93 127 q7 4 14 0" stroke="#b05a6a" stroke-width="2.6" fill="none"/>
+  <ellipse cx="78" cy="117" rx="6" ry="3.5" fill="#f0a0a0" opacity=".45"/><ellipse cx="122" cy="117" rx="6" ry="3.5" fill="#f0a0a0" opacity=".45"/>
+  ${st(134,62,13)}<path d="M134 75 L138 100 M130 74 L126 94" stroke="#d8b050" stroke-width="1.6"/>${st(138,102,3)}${st(126,96,3)}<path d="M146 70 Q156 80 150 96 L142 84z" fill="#e8e0f8" ${ol}/>
+  <path d="M100 236 L64 214 L72 196 L138 196 L146 214z" fill="#ecdcae" ${ol}/><path d="M80 206 Q96 212 104 204 T130 208" stroke="#c0403a" stroke-width="2" stroke-dasharray="3 3" fill="none"/><path d="M110 200 l8 -6 l8 6z" fill="#8a8aa0"/>
+  <ellipse cx="70" cy="214" rx="10" ry="8" fill="#f4d8c0" ${ol}/><ellipse cx="140" cy="212" rx="10" ry="8" fill="#f4d8c0" ${ol}/></svg>`}
+function bustSvg(p){if(p.k==='chloe')return chloeSvg();const {k,sk='#f0c8a0',hr='#2a2018',ki='#3a5a8a',ki2='#e8dcc0'}=p,ol='stroke="#2a1a0c" stroke-width="3" stroke-linejoin="round"';
   const old=k==='old',kid=k==='kid',fem=k==='bun'||k==='girl';
   const body=`<path d="M10 240 Q20 175 70 165 L130 165 Q180 175 190 240z" fill="${ki}" ${ol}/><path d="M70 165 L100 222 L130 165" fill="${ki2}" ${ol}/><path d="M84 165 L100 200 L116 165" fill="${sk}" stroke="none"/>${k==='band'?'<path d="M30 200 L70 168 M170 200 L130 168" stroke="#e8dcc0" stroke-width="6"/>':''}`;
   const neck=`<rect x="86" y="132" width="28" height="40" fill="${sk}" ${ol}/>`;
@@ -2107,11 +2124,23 @@ function bustSvg(p){const {k,sk='#f0c8a0',hr='#2a2018',ki='#3a5a8a',ki2='#e8dcc0
     kid:`<path d="M60 112 Q56 62 100 62 Q144 62 140 112 Q138 92 128 88 L72 88 Q62 92 60 112z" fill="${hr}" ${ol}/><path d="M70 88 h60" stroke="${hr}" stroke-width="6"/>`,
     hat:`<path d="M64 100 Q62 62 100 60 Q138 62 136 100 Q130 80 100 80 Q70 80 64 100z" fill="${hr}" ${ol}/><path d="M30 76 Q100 10 170 76 Q100 62 30 76z" fill="#c8a860" ${ol}/><path d="M60 62 Q100 44 140 62" stroke="#8a6a30" stroke-width="3" fill="none"/>`}[k]||'';
   return `<svg class="tbust" viewBox="0 0 200 240">${body}${neck}${head}${hair}${brows}${eyes}${mouth}</svg>`}
-const TALKERS=[{id:'okami',n:'茶屋の おかみ',p:{k:'bun',hr:'#2a2018',ki:'#8a3a4a',ki2:'#f0e2c0'}},{id:'akindo',n:'旅の あきんど',p:{k:'hat',hr:'#3a2a1a',ki:'#5a6a3a',ki2:'#d8c8a0',sk:'#e8b890'}},
+const TALKERS=[{id:'chloe',n:'星の案内人 クロエ',p:{k:'chloe'}},{id:'okami',n:'茶屋の おかみ',p:{k:'bun',hr:'#2a2018',ki:'#8a3a4a',ki2:'#f0e2c0'}},{id:'akindo',n:'旅の あきんど',p:{k:'hat',hr:'#3a2a1a',ki:'#5a6a3a',ki2:'#d8c8a0',sk:'#e8b890'}},
   {id:'hikyaku',n:'飛脚の ゲン',p:{k:'band',hr:'#1a1a1a',ki:'#2a4a7a',ki2:'#e8dcc0',sk:'#d8a070'}},{id:'inkyo',n:'ご隠居',p:{k:'old',ki:'#5a4a6a',ki2:'#d8d0c0',sk:'#eac0a0'}},{id:'ko',n:'町の 子ども',p:{k:'kid',hr:'#2a1a10',ki:'#c86a2a',ki2:'#f0e0c0'}}];
 function talkLines(id,s){const T=S.story||TR()||{bosses:{},stamps:{},km:s.km,shards:0},ix=TOKAIDO.indexOf(s),nx=TOKAIDO[ix+1],nb=TOKAIDO.find(x=>x.boss&&!T.bosses[x.id]),wk=m=>(m.weak||[]).map(e=>EL[e]).join('・'),L=[];
   const nm=s.name.replace(/・.*/,'');
-  if(id==='okami'){L.push(`ようこそ ${nm}へ。歩きどおしで 疲れたでしょう、まずは お茶を どうぞ。`);L.push(`ここは ${s.t.replace(/。$/,'')}…と、旅の手帳にも 書いてあるでしょう？`);
+  if(id==='chloe'){const P=party(),avg=Math.floor(P.reduce((a,m)=>a+lvOf(m),0)/P.length),N=m=>MEMBERS[m.id].name;
+    L.push('わたしは クロエ。星の案内人だよ。旅の様子を見て、次に やることを 教えるね。');
+    if(nb){const pl=nb.name.replace(/・.*/,''),here=nb.km<=s.km+1e-6;
+      L.push(avg>=nb.rec?`${here?'すぐ先':'次の山場は '+pl}の ${nb.boss.name}。推奨は レベル${nb.rec}で、いまは 平均${avg}。もう 挑める強さだよ。`:`${here?'すぐ先':'次の山場は '+pl}の ${nb.boss.name}。推奨は レベル${nb.rec}だから、あと ${nb.rec-avg}ほど 上げておくと 安心だよ。`);
+      if(nb.need&&T.shards<nb.need)L.push(`${pl}を 通るには 星のかけらが ${nb.need}つ いる。いまは ${T.shards}つ。先に 手前の ボスを たおそう。`)}
+    else L.push('ボスは もう 残っていない。京の 三条大橋は すぐそこだよ。');
+    const hurt=P.filter(m=>{const st=statsOf(m);return m.hp<st.hp*.5||m.mp<st.mp*.4});if(hurt.length)L.push(`${hurt.map(N).join('と')}が だいぶ 消耗してる。出る前に 宿屋で 休もう。`);
+    const herb=S.bag.yakusou||0;if(herb<3)L.push(`やくそうが 残り ${herb}つ。お店で 買い足しておくと いいよ。`);if(!(S.bag.yomigaeri>0))L.push('よみがえりの花を 一つ 持っておくと、ボス戦で 心強いよ。');
+    for(const m of P){const j=m.job,J=JOBS[j],lv=m.jobs[j]?.lv||0,ml=masterLv(j);if(lv<ml&&ml-lv<=2){L.push(`${N(m)}の ${J.name}は あと ${ml-lv}レベルで マスター。上位ジョブへの 道が ひらけるかも。`);break}}
+    for(const m of P){const a=Object.keys(JOBS).find(j=>JOBS[j].tier&&!m.jobs[j]?.lv&&jobOpen(m,j));if(a){L.push(`${N(m)}は もう「${JOBS[a].name}」に 転職できるよ。ジョブの画面で 見てみて。`);break}}
+    if(P.some(m=>!m.sub))L.push('サブジョブを 決めると、二つの ジョブの 技が 使える。ジョブの画面から えらべるよ。');
+    L.push('焦らなくて いい。星は ちゃんと 待っててくれるから。')}
+  else if(id==='okami'){L.push(`ようこそ ${nm}へ。歩きどおしで 疲れたでしょう、まずは お茶を どうぞ。`);L.push(`ここは ${s.t.replace(/。$/,'')}…と、旅の手帳にも 書いてあるでしょう？`);
     if(s.g&&ITEMS[s.g])L.push(`ここの 名産は「${ITEMS[s.g].name}」。${T.stamps[s.id]?'もう 手に入れたかい？ 大事にしておくれ。':''}`);L.push('泊まるなら となりの 宿屋へ。お店も 並んでいますよ。')}
   else if(id==='akindo'){if(!nx){L.push('ここが 京・三条大橋。東海道の 終わりだ。よく 歩いてきたなあ。')}else{const d=(nx.km-s.km).toFixed(1);
     L.push(`わしは 東から 西へ 商いの旅さ。次の宿場は ${nx.name.replace(/・.*/,'')}、ここから およそ ${d}km だよ。`);if(nx.boat)L.push('次は 渡し舟の区間だ。舟の上は 歩くより ずっと はやく 進むぞ。');
@@ -3440,7 +3469,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 16:40'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 17:00'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
