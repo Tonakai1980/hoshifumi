@@ -193,6 +193,15 @@ svg.scn{display:block;width:100%;max-width:320px;height:auto;margin:6px auto;bor
 .price{flex:none;color:#ffd36b}
 .shopkeep{display:flex;gap:10px;align-items:center;margin-bottom:10px}.shopkeep p{margin:0;font-size:14px}
 #nav .btn{font-size:13px;padding:4px 0;white-space:nowrap;letter-spacing:-.02em;overflow:hidden}#nav .btn[aria-pressed=true],#bAutoB[aria-pressed=true]{background:var(--accent);color:#1c0d08;border-color:#1c0d08}#bAutoB{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));min-height:38px;font-size:14px;padding:2px 10px;z-index:2}#panel header .btn{font-size:14px;padding:4px 2px}
+#talk{position:fixed;inset:0;z-index:1550;display:none;background:#140c06;overflow:hidden;font-family:"DotGothic16",sans-serif}#talk.on{display:block}
+#talk .tbg{position:absolute;inset:0;width:100%;height:100%}
+#talk .tlist{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));min-width:150px;background:#e9dcc0;border:3px solid #3a2414;box-shadow:0 0 0 2px #e9dcc0,0 4px 0 #000a;color:#2a1a0c;z-index:2}
+#talk .tlist h4{margin:0;padding:4px 10px;background:#7a3a22;color:#fbefd4;font-size:15px;text-align:center;letter-spacing:.2em}
+#talk .tlist button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;font-size:16px;padding:6px 12px;cursor:pointer}
+#talk .tlist button.sel{background:#3a2414;color:#fbefd4}#talk .tlist button.done::after{content:" ✓";color:#7a6a4a;font-size:12px}
+#talk .tbust{position:absolute;right:-4px;bottom:150px;width:min(72vw,340px);height:auto;z-index:1;filter:drop-shadow(0 4px 0 #0008)}
+#talk .tband{position:absolute;left:0;right:0;bottom:0;min-height:150px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#2c4a2ae8,#1c321ce8);border-top:3px solid #c9b48a;color:#fbf3dc;font-size:18px;line-height:1.55;z-index:3;cursor:pointer}
+#talk .tband b{display:block;color:#ffd98a;font-weight:normal}#talk .tband .nx{position:absolute;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));animation:tnx 1s steps(2) infinite}@keyframes tnx{50%{opacity:0}}
 #evt{z-index:1500;background:rgba(4,22,21,.72);align-items:center;justify-content:center;padding:16px}.evt{max-width:440px;width:100%;border-color:var(--accent)}.evt .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.evt .row .btn{flex:1;min-width:120px}
 .links{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.links .btn{flex:1;min-width:140px;text-decoration:none;color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:14px}
 .rname{font-size:13px;color:#ffd36b;margin:10px 0 2px}.stop{display:flex;align-items:center;gap:10px;padding:6px 0;border-left:3px solid #2e6966;margin-left:6px;padding-left:12px;position:relative}
@@ -304,6 +313,7 @@ svg[data-an="a-hurt"]{animation-name:ahurt!important;animation-duration:.45s!imp
 </section>
 
 <section class="ov" id="evt"></section>
+<section id="talk"></section>
 
 <section class="ov" id="panel">
   <header>
@@ -965,7 +975,7 @@ const bossKey=f=>{const p=ROAD.find(x=>x.boss&&x.boss.name===f.m.name);if(p)retu
 // いまいる場所の おおよその名前（近くの駅・名所・ダンジョン）。緯度経度は 残さない
 function placeNow(){
   if(DG&&DG.p)return DG.p.name;
-  let best=null,bd=1e9;for(const o of lmCache){if(o.inn)continue;const d=dist(o,me);if(d<bd){bd=d;best=o}}
+  let best=null,bd=1e9;for(const o of lmCache){if(o.inn||o.j)continue;const d=dist(o,me);if(d<bd){bd=d;best=o}}
   if(best&&bd<1500)return best.n+(bd<300?'':' のあたり');
   return '名もない 野原';
 }
@@ -1123,7 +1133,7 @@ function tripAdd(m,bank){
     T.km=s.km;left-=need;tripArrive(s);if(s.boss){T.bank=Math.round(left*1000);left=0;break}}
   save();
 }
-function tripArrive(s){const T=TR();if(T.stamps[s.id])return;T.stamps[s.id]=today();arrT=performance.now();
+function tripArrive(s){const T=TR();if(T.stamps[s.id])return;T.stamps[s.id]=today();arrT=performance.now();if(S.tkey==='story')setTimeout(()=>jukuMake(s),30);
   const other=S.tkey==='story'?S.trip:S.story; // 名産は 歩く旅と物語モードで 二重には もらわない
   let got='';if(s.g&&ITEMS[s.g]&&!other?.stamps?.[s.id]){const u=S.nu++;S.inv.push({u,k:s.g});got=`名産「${ITEMS[s.g].name}」を 手に入れた！`}
   AU.se('win');
@@ -1710,6 +1720,9 @@ const PROPS={
   house1:{w:10,h:10,c:bake(house('#3d7bd9'),'0 0 100 100',100,100,PX),bld:1},
   house2:{w:10,h:10,c:bake(house('#4aa35a'),'0 0 100 100',100,100,PX),bld:1}
 };
+const machiya=(win,nr)=>`<g stroke="#2b2a1e" stroke-width="3" stroke-linejoin="round"><rect x="8" y="40" width="84" height="56" fill="#efe6d2"/><path d="M0 44 L14 22 L86 22 L100 44z" fill="#4a5058"/><path d="M14 22 L22 10 L78 10 L86 22z" fill="#5a616a"/><rect x="22" y="26" width="56" height="12" fill="#e8dcc0"/><path d="M30 26 v12 M40 26 v12 M50 26 v12 M60 26 v12 M70 26 v12" stroke="#7a5a3a" stroke-width="3"/><rect x="2" y="54" width="96" height="6" fill="#4a5058"/><rect x="12" y="64" width="34" height="32" fill="#8a5a3a"/><path d="M18 64 v32 M24 64 v32 M30 64 v32 M36 64 v32 M42 64 v32" stroke="#5a3a22" stroke-width="2.5"/><rect x="54" y="64" width="34" height="32" fill="${win}"/><rect x="52" y="62" width="38" height="14" fill="${nr}"/><path d="M64 62 v14 M77 62 v14" stroke="#2b2a1e" stroke-width="2"/></g>`;
+const jukuGate=`<g stroke="#2b2a1e" stroke-width="3" stroke-linejoin="round"><rect x="14" y="30" width="10" height="68" fill="#7a5a3a"/><rect x="76" y="30" width="10" height="68" fill="#7a5a3a"/><path d="M4 32 L18 14 L82 14 L96 32z" fill="#4a5058"/><rect x="10" y="40" width="80" height="8" fill="#8a6a4a"/><path d="M2 98 h22 M76 98 h22" stroke="#9a9a8a" stroke-width="6"/></g>`;
+const JUKUIMG={gate:bake(jukuGate,'0 0 100 100',100,100,PX),d:['#2f4f8f','#8f2f3a','#2f6f4a'].map(c=>bake(machiya('#9fb8c8',c),'0 0 100 100',100,100,PX)),n:['#2f4f8f','#8f2f3a','#2f6f4a'].map(c=>bake(machiya(LIT,c),'0 0 100 100',100,100,PX))};
 const INNIMG={d:bake(innSvg('#9fd8f5'),'0 0 100 100',100,100,PX),n:bake(innSvg(LIT),'0 0 100 100',100,100,PX)};
 const PIMG={};for(const k in PETS){PIMG[k]={};for(const d of ['back','bdiag','side','fdiag','front'])PIMG[k][d]=bake(petSvg(k,d),'-2 -4 64 64',64,64,.5)}
 // 12-25 NAKAI要望：モンスターの大きさに大小（全体に少し小さく、ボスは大きく）。形ごとの大きさ（1=いちばん大きい ふつうの敵）
@@ -1912,7 +1925,7 @@ function visitKey(o){const [tx,ty]=tileOf(o.lat,o.lng),pk=o.n+'|'+tx+'/'+ty;ANNO
 function visitTick(){
   if(mode!=='gps'||Math.hypot(off.x,off.y)>5||(B&&!B.over)||$('evt').classList.contains('on'))return;
   S.visits??={};const d=today();
-  for(const o of lmCache){if(o.inn||!o.n)continue;const r=/[園塔建寺社]/.test(o.c||'')?45:30;if(dist(o,me)>r)continue;
+  for(const o of lmCache){if(o.inn||o.j||!o.n)continue;const r=/[園塔建寺社]/.test(o.c||'')?45:30;if(dist(o,me)>r)continue;
     const {key,mu}=visitKey(o),ride=Date.now()-rideAt<60000;
     if(mu&&S.visits[o.n]&&!S.visits[o.n].m&&!S.visits[key]){S.visits[key]={...S.visits[o.n],m:mu};delete S.visits[o.n]} /* 前の版の記録（名前だけ）は ここの市区町村のものとして 引きつぐ */
     let v=S.visits[key];
@@ -1974,7 +1987,7 @@ const LMB=[ // [名前, 種類, 緯度, 経度]（おおよその位置）
  ['亀戸天神社','社',35.7030,139.8229],['亀戸駅','駅',35.6973,139.8264],['大島小松川公園','園',35.6889,139.8486],
  ['小岩駅','駅',35.7331,139.8823],['市川橋','道',35.7330,139.9005],['市川駅','駅',35.7290,139.9076]
 ];
-const LMC={宿:'#c4572a',駅:'#2f8f5b',社:'#d0473a',寺:'#7a5aa8',園:'#3f9a3a',校:'#3a6fb0',役:'#5a6470',塔:'#e07a2e',建:'#8a6a4a',道:'#6b7d3a',川:'#2f78c4',地:'#3b3b3b'};
+const LMC={宿場:'#6a4a2a',宿:'#c4572a',駅:'#2f8f5b',社:'#d0473a',寺:'#7a5aa8',園:'#3f9a3a',校:'#3a6fb0',役:'#5a6470',塔:'#e07a2e',建:'#8a6a4a',道:'#6b7d3a',川:'#2f78c4',地:'#3b3b3b'};
 function lmCat(t){
   return /駅$/.test(t)?'駅':/(神社|大社|宮|稲荷)$/.test(t)?'社':/(寺|院|大師|堂)$/.test(t)?'寺':/(公園|庭園|緑地|霊園)$/.test(t)?'園':
     /(学校|大学|高校|中学校|小学校|学園)$/.test(t)?'校':/(役所|区役所|市役所|庁|署|郵便局)$/.test(t)?'役':/(タワー|ツリー)$/.test(t)?'塔':
@@ -2047,6 +2060,81 @@ function innsAround(){
   }
   return out.sort((p,q)=>p.d-q.d);
 }
+/* 12-26 NAKAI: 物語モードで 宿場に着いたら、旗だけでなく 宿場町（町家の並び・木戸・宿屋とお店）を その場に出す。
+   位置は 画面の上だけ（セーブしない）。宿屋とお店は 集落と同じ しくみで使える */
+let juku=null,jukuTried=0;
+function jukuMake(s,quiet){if(S.tkey!=='story')return;const ux=Math.sin(heading),uy=Math.cos(heading); // 画面の まっすぐ先に 町を出す
+  juku={id:s.id,name:s.name.replace(/・.*/,''),x:me.x+ux*42,y:me.y+uy*42,ux,uy};innHere=null;lmDirty=true;if(!quiet){refill();hud()}}
+function jukuObjs(){if(S.tkey!=='story')return [];
+  if(!juku&&tripOn()&&!jukuTried){jukuTried=1;const st=TOKAIDO.find(x=>Math.abs(x.km-S.story.km)<1e-6&&S.story.stamps[x.id]);if(st)jukuMake(st,1)} // いま 宿場に いるなら（読みこみ直後など）町を出す
+  const j=juku;if(!j)return [];if(dist(j,me)>400){juku=null;return []}
+  const P=(t,sd)=>({x:j.x+j.ux*t-j.uy*sd,y:j.y+j.uy*t+j.ux*sd}),out=[],d=o=>({...o,d:dist(o,me)});
+  out.push(d({n:j.name,c:'宿場',j:1,...P(-22,0)})); // 入口の 木戸と 宿場の名前
+  [[-14,10],[-3,10],[8,10],[19,10],[-14,-10],[19,-10],[30,-10],[30,10]].forEach(([t,sd],i)=>out.push(d({c:'町家',j:1,nos:1,v:i,...P(t,sd)})));
+  const q=P(3,-12),ll=toLL(q);out.push(d({n:j.name+' 宿屋・お店',c:'宿',shop:true,inn:'juku_'+j.id,j:1,lat:ll.lat,lng:ll.lng,...q}));
+  return out}
+/* 12-26 NAKAI: 宿場町で 町の人と話す（茶屋）。一覧から 相手を選ぶ。話は ゲームの中の情報（この宿場の説明・名産・次の宿場・ご当地モンスター・次のボス）だけで、
+   実在の名所について 新しいことは 言わせない。絵と台詞は オリジナル */
+const TALKBG=`<svg class="tbg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice"><rect width="400" height="700" fill="#2a1a0e"/>
+<rect y="0" width="400" height="420" fill="#4a2e18"/>${[...Array(9)].map((_,i)=>`<rect x="${i*46}" y="0" width="6" height="420" fill="#2e1c0e"/>`).join('')}
+<rect x="40" y="70" width="150" height="120" fill="#f1e2b8"/><g stroke="#5a3a20" stroke-width="5">${[1,2,3].map(i=>`<path d="M${40+i*37.5} 70 v120"/>`).join('')}<path d="M40 110 h150 M40 150 h150"/></g><rect x="40" y="70" width="150" height="120" fill="none" stroke="#2e1c0e" stroke-width="8"/>
+<rect x="250" y="40" width="110" height="34" fill="#7a3a22" stroke="#2e1c0e" stroke-width="4"/><text x="305" y="64" font-size="20" fill="#fbefd4" text-anchor="middle" font-family="sans-serif">茶屋</text>
+${[[90,250],[300,230]].map(([x,y])=>`<path d="M${x} 0 v${y-60}" stroke="#1a0e06" stroke-width="3"/><rect x="${x-22}" y="${y-60}" width="44" height="64" rx="18" fill="#ffcf6a"/><rect x="${x-22}" y="${y-60}" width="44" height="64" rx="18" fill="none" stroke="#8a3a1a" stroke-width="3"/><circle cx="${x}" cy="${y-28}" r="70" fill="#ffd27a" opacity=".12"/>`).join('')}
+<rect y="420" width="400" height="280" fill="#6a4426"/>${[...Array(8)].map((_,i)=>`<path d="M0 ${440+i*34} h400" stroke="#4a2e18" stroke-width="3"/>`).join('')}
+<rect x="10" y="380" width="230" height="40" fill="#b8322a"/><rect x="10" y="420" width="230" height="16" fill="#3a2414"/><rect x="24" y="436" width="10" height="60" fill="#3a2414"/><rect x="216" y="436" width="10" height="60" fill="#3a2414"/>
+<ellipse cx="80" cy="376" rx="16" ry="6" fill="#d8c8a0"/><rect x="72" y="360" width="16" height="16" fill="#6a8a5a"/><ellipse cx="150" cy="376" rx="16" ry="6" fill="#d8c8a0"/><rect x="142" y="362" width="16" height="14" fill="#6a8a5a"/>
+<rect width="400" height="700" fill="url(#tv)"/><defs><radialGradient id="tv" cx=".5" cy=".4" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs></svg>`;
+// 胸像（オリジナル）：k=髪型 skin hair kimono obi
+function bustSvg(p){const {k,sk='#f0c8a0',hr='#2a2018',ki='#3a5a8a',ki2='#e8dcc0'}=p,ol='stroke="#2a1a0c" stroke-width="3" stroke-linejoin="round"';
+  const old=k==='old',kid=k==='kid',fem=k==='bun'||k==='girl';
+  const body=`<path d="M10 240 Q20 175 70 165 L130 165 Q180 175 190 240z" fill="${ki}" ${ol}/><path d="M70 165 L100 222 L130 165" fill="${ki2}" ${ol}/><path d="M84 165 L100 200 L116 165" fill="${sk}" stroke="none"/>${k==='band'?'<path d="M30 200 L70 168 M170 200 L130 168" stroke="#e8dcc0" stroke-width="6"/>':''}`;
+  const neck=`<rect x="86" y="132" width="28" height="40" fill="${sk}" ${ol}/>`;
+  const head=`<ellipse cx="100" cy="${kid?108:100}" rx="${kid?40:36}" ry="${kid?40:44}" fill="${sk}" ${ol}/><ellipse cx="${kid?60:64}" cy="106" rx="7" ry="10" fill="${sk}" ${ol}/><ellipse cx="${kid?140:136}" cy="106" rx="7" ry="10" fill="${sk}" ${ol}/>`;
+  const ey=kid?110:102,eyes=fem||kid?`<ellipse cx="86" cy="${ey}" rx="5" ry="6.5" fill="#2a1a0c"/><ellipse cx="114" cy="${ey}" rx="5" ry="6.5" fill="#2a1a0c"/><circle cx="87.5" cy="${ey-2.5}" r="1.8" fill="#fff"/><circle cx="115.5" cy="${ey-2.5}" r="1.8" fill="#fff"/>`
+    :old?`<path d="M80 ${ey} q6 -4 12 0 M108 ${ey} q6 -4 12 0" stroke="#2a1a0c" stroke-width="3" fill="none"/>`:`<path d="M79 ${ey} q7 -6 14 0 q-7 4 -14 0z M107 ${ey} q7 -6 14 0 q-7 4 -14 0z" fill="#2a1a0c"/><circle cx="87" cy="${ey-1.5}" r="1.4" fill="#fff"/><circle cx="115" cy="${ey-1.5}" r="1.4" fill="#fff"/>`;
+  const brows=old?`<path d="M76 ${ey-12} l16 3 M124 ${ey-12} l-16 3" stroke="#e8e8e0" stroke-width="5"/>`:fem||kid?`<path d="M79 ${ey-11} q7 -3 13 0 M108 ${ey-11} q7 -3 13 0" stroke="${hr}" stroke-width="2.5" fill="none"/>`:`<path d="M77 ${ey-12} l16 2 M123 ${ey-12} l-16 2" stroke="${hr}" stroke-width="4"/>`;
+  const mouth=`<path d="M100 ${ey+12} l-3 8 h5" stroke="#b07a5a" stroke-width="2" fill="none"/>`+(kid?`<path d="M90 ${ey+24} q10 9 20 0z" fill="#b04a3a" ${ol}/>`:fem?`<path d="M92 ${ey+26} q8 4 16 0" stroke="#b04a3a" stroke-width="3" fill="none"/>`:`<path d="M90 ${ey+26} h20" stroke="#6a3a2a" stroke-width="3"/>`)+(fem?`<ellipse cx="76" cy="${ey+15}" rx="7" ry="4" fill="#f09a8a" opacity=".55"/><ellipse cx="124" cy="${ey+15}" rx="7" ry="4" fill="#f09a8a" opacity=".55"/>`:'')+(old?`<path d="M84 ${ey+32} q16 34 32 0 q-16 8 -32 0z" fill="#e8e8e0" ${ol}/>`:'');
+  const hair={
+    bun:`<path d="M62 100 Q60 50 100 52 Q140 50 138 100 Q130 70 100 72 Q70 70 62 100z" fill="${hr}" ${ol}/><ellipse cx="100" cy="38" rx="30" ry="18" fill="${hr}" ${ol}/><path d="M72 40 h56" stroke="#d8b050" stroke-width="4"/><circle cx="132" cy="36" r="5" fill="#c84a5a"/>`,
+    girl:`<path d="M62 112 Q56 52 100 52 Q144 52 138 112 L132 90 Q120 74 100 76 Q80 74 68 90z" fill="${hr}" ${ol}/><path d="M64 96 Q70 150 60 160 M136 96 Q130 150 140 160" stroke="${hr}" stroke-width="10" fill="none"/><path d="M118 58 l14 -8 l2 14z" fill="#e06a7a" ${ol}/>`,
+    chon:`<path d="M64 98 Q62 58 100 56 Q138 58 136 98 Q132 76 124 74 L76 74 Q68 76 64 98z" fill="${hr}" ${ol}/><path d="M78 66 Q100 58 122 66 L120 74 L80 74z" fill="#f4d4b0" stroke="none"/><path d="M92 56 Q100 30 112 40 Q104 44 104 56z" fill="${hr}" ${ol}/>`,
+    band:`<path d="M62 100 Q58 50 100 52 Q142 50 138 100 L132 80 L120 70 L108 78 L96 68 L84 78 L70 76z" fill="${hr}" ${ol}/><rect x="62" y="74" width="76" height="11" fill="#e8dcc0" ${ol}/><path d="M138 80 l18 -6 l-4 14z" fill="#e8dcc0" ${ol}/>`,
+    old:`<path d="M64 108 Q62 84 70 80 L72 110z M136 108 Q138 84 130 80 L128 110z" fill="#e8e8e0" ${ol}/><path d="M100 56 Q90 42 96 36 Q108 40 104 56z" fill="#e8e8e0" ${ol}/>`,
+    kid:`<path d="M60 112 Q56 62 100 62 Q144 62 140 112 Q138 92 128 88 L72 88 Q62 92 60 112z" fill="${hr}" ${ol}/><path d="M70 88 h60" stroke="${hr}" stroke-width="6"/>`,
+    hat:`<path d="M64 100 Q62 62 100 60 Q138 62 136 100 Q130 80 100 80 Q70 80 64 100z" fill="${hr}" ${ol}/><path d="M30 76 Q100 10 170 76 Q100 62 30 76z" fill="#c8a860" ${ol}/><path d="M60 62 Q100 44 140 62" stroke="#8a6a30" stroke-width="3" fill="none"/>`}[k]||'';
+  return `<svg class="tbust" viewBox="0 0 200 240">${body}${neck}${head}${hair}${brows}${eyes}${mouth}</svg>`}
+const TALKERS=[{id:'okami',n:'茶屋の おかみ',p:{k:'bun',hr:'#2a2018',ki:'#8a3a4a',ki2:'#f0e2c0'}},{id:'akindo',n:'旅の あきんど',p:{k:'hat',hr:'#3a2a1a',ki:'#5a6a3a',ki2:'#d8c8a0',sk:'#e8b890'}},
+  {id:'hikyaku',n:'飛脚の ゲン',p:{k:'band',hr:'#1a1a1a',ki:'#2a4a7a',ki2:'#e8dcc0',sk:'#d8a070'}},{id:'inkyo',n:'ご隠居',p:{k:'old',ki:'#5a4a6a',ki2:'#d8d0c0',sk:'#eac0a0'}},{id:'ko',n:'町の 子ども',p:{k:'kid',hr:'#2a1a10',ki:'#c86a2a',ki2:'#f0e0c0'}}];
+function talkLines(id,s){const T=S.story||TR(),ix=TOKAIDO.indexOf(s),nx=TOKAIDO[ix+1],nb=TOKAIDO.find(x=>x.boss&&!T.bosses[x.id]),wk=m=>(m.weak||[]).map(e=>EL[e]).join('・'),L=[];
+  const nm=s.name.replace(/・.*/,'');
+  if(id==='okami'){L.push(`ようこそ ${nm}へ。歩きどおしで 疲れたでしょう、まずは お茶を どうぞ。`);L.push(`ここは ${s.t.replace(/。$/,'')}…と、旅の手帳にも 書いてあるでしょう？`);
+    if(s.g&&ITEMS[s.g])L.push(`ここの 名産は「${ITEMS[s.g].name}」。${T.stamps[s.id]?'もう 手に入れたかい？ 大事にしておくれ。':''}`);L.push('泊まるなら となりの 宿屋へ。お店も 並んでいますよ。')}
+  else if(id==='akindo'){if(!nx){L.push('ここが 京・三条大橋。東海道の 終わりだ。よく 歩いてきたなあ。')}else{const d=(nx.km-s.km).toFixed(1);
+    L.push(`わしは 東から 西へ 商いの旅さ。次の宿場は ${nx.name.replace(/・.*/,'')}、ここから およそ ${d}km だよ。`);if(nx.boat)L.push('次は 渡し舟の区間だ。舟の上は 歩くより ずっと はやく 進むぞ。');
+    const left=TOKAIDO[TOKAIDO.length-1].km-s.km;L.push(`京の 三条大橋までは、あと およそ ${Math.round(left)}km。先は 長いが、宿場ごとに 一服すれば だいじょうぶさ。`)}}
+  else if(id==='hikyaku'){const loc=TRIP_LOCAL.filter(([,a,b])=>s.km>=a-1&&s.km<=b+1).map(([k])=>MONS.find(m=>m.id===k)).filter(Boolean);
+    L.push('おう、おれは 飛脚の ゲン。この街道を 毎日 走ってるから、魔物のことなら まかせとけ。');
+    if(loc.length)for(const m of loc.slice(0,2))L.push(`このあたりには ご当地の「${m.name}」が 出る。${wk(m)?`${wk(m)}に 弱いぜ。`:'弱点は まだ わからねえ。'}${S.book?.[m.id]?'もう 見たことが あるかい？':''}`);
+    else L.push('このあたりは ふつうの 魔物ばかりだ。油断は するなよ。');
+    L.push(phase()==='night'?'夜は ホネや ゆうれいの たぐいが 増える。光の技が あると 心強いぜ。':'夜になると ホネや ゆうれいの たぐいが 増える。暗くなる前に 宿に 入るのも 手だ。')}
+  else if(id==='inkyo'){if(!nb){L.push('星のかけらは みな そろったと 聞いた。たいしたものじゃ。')}else{const bn=nb.boss.name,d=Math.max(0,nb.km-T.km).toFixed(1),ls=nb.lv;
+    L.push(nb.km<=s.km+1e-6?`${bn}が すぐそこで 道を ふさいでおる…。`:`この先 ${nb.name.replace(/・.*/,'')}には、${bn}が 道を ふさいでおると いう。ここから およそ ${d}km じゃ。`);
+    if(nb.boss.kd==='悪魔族')L.push('うわさでは、人の姿をした 悪魔族の ひとりじゃそうな。星のかけらを うばった 一味だとか。');
+    L.push(`みなの レベルが ${nb.rec}ほどに なってから 挑むのが よかろう。いまは 平均で ${Math.floor(party().reduce((a,m)=>a+lvOf(m),0)/party().length)}じゃな。`);
+    if(nb.hint)L.push(`言い伝えでは…「${nb.hint}」とか。`);if(nb.need&&T.shards<nb.need)L.push(`ただし 星のかけらが ${nb.need}つ ないと 通れんぞ。いまは ${T.shards}つじゃ。`)}}
+  else{const R=MONS.filter(m=>m.rare),r=R[(ix*7)%R.length];L.push('ねえねえ、旅の人！');
+    L.push(`このまえ ぴかぴか光る「${r.name}」を 見たんだ！ たたいても たたいても 1しか へらないんだって。`);L.push('すぐ にげちゃうから、何回も 当たる技で ねらうと いいって 父ちゃんが 言ってた！');
+    L.push(['仲間を 入れかえると、休んでた 仲間も 強くなるんだよ。','ジョブを 二つ 組みあわせると、もっと 技が 使えるんだって！','歩くと 少しずつ 元気が もどるんだよ。','二人で 力を あわせる 合体技って、かっこいいよね！'][ix%4])}
+  return L}
+let TK=null;
+function talkOpen(o){const s=TOKAIDO.find(x=>x.id===(o.inn||'').replace('juku_',''));if(!s)return;TK={s,o,who:null,L:[],i:0,done:new Set};talkDraw()}
+function talkDraw(){const t=$('talk'),K=TK,w=K.who&&TALKERS.find(x=>x.id===K.who);
+  t.innerHTML=TALKBG+`<div class="tlist"><h4>茶 屋</h4>${TALKERS.map(x=>`<button data-w="${x.id}" class="${K.who===x.id?'sel':''} ${K.done.has(x.id)?'done':''}">${x.n}</button>`).join('')}<button data-w="x">出る</button></div>`+
+   (w?bustSvg(w.p):'')+`<div class="tband">${w?`<b>${w.n}：</b>${K.L[K.i]}${K.i<K.L.length-1?'<span class="nx">▼</span>':''}`:`<b>${K.s.name.replace(/・.*/,'')}の 茶屋</b>だれに 話しかけますか？`}</div>`;
+  t.classList.add('on');
+  t.querySelectorAll('[data-w]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.w;AU.se&&AU.se('sel');if(id==='x'){t.classList.remove('on');const o=K.o;TK=null;setTimeout(()=>innDlg(o),50);return}
+    K.who=id;K.L=talkLines(id,K.s);K.i=0;K.done.add(id);talkDraw()});
+  t.querySelector('.tband').onclick=()=>{if(!K.who)return;if(K.i<K.L.length-1){K.i++;talkDraw()}else{K.who=null;talkDraw()}}}
 function innNear(){return INNS.length?INNS.reduce((p,q)=>dist(q,me)<dist(p,me)?q:p):null}
 function shopNear(){const L=INNS.filter(o=>o.shop);return L.length?L.reduce((p,q)=>dist(q,me)<dist(p,me)?q:p):null}
 // 12-25 NAKAI: お店は メニューからいつでもではなく、集落（宿屋と同じ所、約1000mごと）・一本道の町・ダンジョンの入口で使う
@@ -2061,7 +2149,10 @@ function innCheck(){
   innHere=o.inn;const cost=10*party().length;
   if(S.auto){const need=party().some(m=>{const st=statsOf(m);return m.hp<st.hp*.7||m.mp<st.mp*.5});
     if(need&&S.gold>=cost)inn();else toast('宿屋を 通りすぎた（オート中）');return}
-  dialog(o.shop?'集落に着いた':'宿屋に着いた',`<p>${o.shop?'宿屋と お店（武器・防具・道具・技の本）が あります。<br>':''}宿屋は ${cost} G で HPとMPが 全回復します。<br><small>いまの所持金 ${S.gold} G</small></p>`,[{id:'inn',t:`泊まる（${cost} G）`,hot:1,keep:o.shop?1:0,fn:inn},...(o.shop?[{id:'shop',t:'お店を見る',fn:openShop}]:[]),{id:'x',t:o.shop?'先へ進む':'泊まらない'}]);
+  innDlg(o);
+}
+function innDlg(o){const cost=10*party().length;
+  dialog(o.j?o.n.replace(' 宿屋・お店','')+'の 宿屋・お店':o.shop?'集落に着いた':'宿屋に着いた',`<p>${o.shop?'宿屋と お店（武器・防具・道具・技の本）が あります。<br>':''}宿屋は ${cost} G で HPとMPが 全回復します。<br><small>いまの所持金 ${S.gold} G</small></p>`,[{id:'inn',t:`泊まる（${cost} G）`,hot:1,keep:o.shop?1:0,fn:inn},...(o.shop?[{id:'shop',t:'お店を見る',fn:openShop}]:[]),...(o.j?[{id:'tk',t:'町の人と 話す',fn:()=>talkOpen(o)}]:[]),{id:'x',t:o.shop?'先へ進む':'泊まらない'}]);
 }
 // 近くの看板（多くても18こ）
 function landmarks(){
@@ -2073,13 +2164,13 @@ function landmarks(){
   const list=[];
   for(const o of out){const q=toXY(o),d=dist(q,me);if(d>MAXD+40)continue;
     const key=o.n;if(names.has(key))continue;names.add(key);list.push({...o,x:q.x,y:q.y,d})}
-  list.sort((a,b)=>a.d-b.d);INNS=innsAround();lmCache=[...list.slice(0,18),...INNS.filter(o=>o.d<MAXD+40)];
+  list.sort((a,b)=>a.d-b.d);const J=jukuObjs();INNS=[...J.filter(o=>o.inn),...innsAround()];lmCache=[...list.slice(0,18),...J.filter(o=>!o.inn),...INNS.filter(o=>o.d<MAXD+40)];
   attrUpd();
   return lmCache;
 }
 const lmSeen=new Set;
 function attrUpd(){const a=lmCache.some(o=>o.g),r=MM.real;const e=$('attr');e.hidden=!a&&!r;e.textContent=r?'出典：国土地理院（地理院タイル）を加工':'地名の一部：国土地理院（地理院タイル 注記）を加工'}
-function lmNear(){for(const o of lmCache)if(!o.inn&&!lmSeen.has(o.n)&&dist(o,me)<25){lmSeen.add(o.n);toast(`「${o.n}」の そばに来た`);break}}
+function lmNear(){for(const o of lmCache)if(!o.inn&&!o.j&&!lmSeen.has(o.n)&&dist(o,me)<25){lmSeen.add(o.n);toast(`「${o.n}」の そばに来た`);break}}
 function drawSign(o,sx,sy,k,t){
   const col=LMC[o.c]||LMC.地;
   if(o.c==='社'){ // 鳥居
@@ -2087,13 +2178,15 @@ function drawSign(o,sx,sy,k,t){
     cx.fillRect(x-w*.65,sy-h-.35*k,w*1.3,.35*k);cx.fillRect(x-w*.5,sy-h*.78,w,.25*k);
   }else if(o.c==='塔'){const w=1.6*k,h=9*k,x=sx+2.6*k;cx.fillStyle=o.n.includes('ツリー')?'#d8e2ee':'#e05a2e';cx.beginPath();cx.moveTo(x-w,sy);cx.lineTo(x-w*.12,sy-h);cx.lineTo(x+w*.12,sy-h);cx.lineTo(x+w,sy);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-w*.5,sy-h*.55,w,.4*k)}
   else if(o.c==='宿'){const w=11*k,dk=PAL[phase()].dark,img=dk?INNIMG.n:INNIMG.d;if(o.shop){const si=dk&&PROPS_N.shop0?PROPS_N.shop0:PROPS.shop0.c;cx.drawImage(si,sx-11.6*k,sy-w*.95,w*.95,w*.95)}cx.drawImage(img,sx+.6*k,sy-w,w,w)}
+  else if(o.c==='町家'){const w=9*k,dk=PAL[phase()].dark;cx.drawImage((dk?JUKUIMG.n:JUKUIMG.d)[o.v%3],sx-w/2,sy-w,w,w);return}
+  else if(o.c==='宿場'){const w=10*k;cx.drawImage(JUKUIMG.gate,sx-w/2,sy-w,w,w)}
   else if(o.c==='駅'){const w=4.4*k,h=2.6*k,x=sx+3*k;cx.fillStyle='#e8e2cf';cx.fillRect(x-w/2,sy-h,w,h);cx.fillStyle='#2f8f5b';cx.fillRect(x-w*.6,sy-h-.5*k,w*1.2,.6*k);cx.fillStyle='#5a7a9a';cx.fillRect(x-w*.35,sy-h*.7,w*.7,h*.35)}
   // 看板
   const ph=2.6*k,fs=Math.max(10,Math.min(22,1.25*k)),tw=(cx.font=`${fs}px "DotGothic16",sans-serif`,cx.measureText(o.n).width),bw=tw+fs*1.9,bh=fs*1.55,top=sy-ph-bh;
   cx.fillStyle='#7a5a3a';cx.fillRect(sx-Math.max(1.5,.12*k),sy-ph,Math.max(3,.24*k),ph);
   cx.fillStyle='rgba(243,233,210,.96)';cx.strokeStyle='#2b2a1e';cx.lineWidth=2;cx.beginPath();cx.roundRect?cx.roundRect(sx-bw/2,top,bw,bh,4):cx.rect(sx-bw/2,top,bw,bh);cx.fill();cx.stroke();
   cx.fillStyle=col;cx.fillRect(sx-bw/2+3,top+3,fs*1.25,bh-6);
-  cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.font=`bold ${fs*.8}px sans-serif`;cx.fillText(o.c,sx-bw/2+3+fs*.62,top+bh/2+1);
+  cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.font=`bold ${fs*.8}px sans-serif`;cx.fillText(o.c==='宿場'?'宿':o.c,sx-bw/2+3+fs*.62,top+bh/2+1);
   cx.fillStyle='#2b2a1e';cx.font=`${fs}px "DotGothic16",sans-serif`;cx.textAlign='left';cx.fillText(o.n,sx-bw/2+fs*1.6,top+bh/2+1);
 }
 let lastPh=null;
@@ -2345,7 +2438,7 @@ function pickDest(){
   const add=(n,lat,lng,tag,inn)=>{if(seen.has(n))return;const q=toXY({lat,lng}),d=dist(q,me);if(d<40)return;seen.add(n);list.push({n,lat,lng,d,tag,inn})};
   const R=S.road;if(R&&R.on&&!R.done){const b=nextStop();add(b.name,b.lat,b.lng,'一本道の次')}
   {const o=innNear();if(o)add(o.n,o.lat,o.lng,'いちばん近い宿屋',o.inn);const q=shopNear();if(q)add(q.n,q.lat,q.lng,'いちばん近いお店',q.inn)}
-  [...lmCache].filter(o=>!o.inn).sort((a,b)=>a.d-b.d).slice(0,5).forEach(o=>add(o.n,o.lat,o.lng,'近く'));
+  [...lmCache].filter(o=>!o.inn&&!o.j).sort((a,b)=>a.d-b.d).slice(0,5).forEach(o=>add(o.n,o.lat,o.lng,'近く'));
   LMB.map(a=>({n:a[0],lat:a[2],lng:a[3]})).sort((a,b)=>dist(toXY(a),me)-dist(toXY(b),me)).slice(0,4).forEach(o=>add(o.n,o.lat,o.lng,'名所'));
   FAR.forEach(o=>add(o.n,o.lat,o.lng,'名所'));
   const k=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
@@ -2430,7 +2523,7 @@ function draw(t){
   // 立っているもの（奥から順に）
   const L=[];
   for(let i=Math.floor((me.x-240)/CH);i<=Math.floor((me.x+240)/CH);i++)for(let j=Math.floor((me.y-240)/CH);j<=Math.floor((me.y+240)/CH);j++)
-    for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;if(!PROPS[o.t].small&&INNS.some(n=>Math.abs(n.x+(n.shop?0:6)-o.x)<(n.shop?16:10)&&Math.abs(n.y-o.y)<9))continue;const pr=PROPS[tripProp(o.t)],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
+    for(const o of chunk(i,j).objs){if(!SHOW_BLDG&&o.t.startsWith('apt'))continue;if(!PROPS[o.t].small&&INNS.some(n=>Math.abs(n.x+(n.shop?0:6)-o.x)<(n.shop?16:10)&&Math.abs(n.y-o.y)<9))continue;if(juku&&S.tkey==='story'&&!PROPS[o.t].small&&dist(o,juku)<46)continue;const pr=PROPS[tripProp(o.t)],dx=o.x-me.x,dy=o.y-me.y,d2=dx*dx+dy*dy;if(d2>72000||(pr.small&&d2>9000)||(pr.lamp===undefined&&!pr.bld&&d2>48000&&o.t!=='tree'&&o.t!=='pine'))continue;L.push({x:o.x,y:o.y,p:pr})}
   for(const v of farView())if(v.o.n!=='富士山'&&v.d<MAXD+40){const q=toXY(v.o),hh=v.o.n==='東京タワー'?70:110,img=pl.dark?v.o.img.n:v.o.img.d;L.push({x:q.x,y:q.y,p:{w:hh*v.o.ar,h:hh,c:img,bld:1}})}
   for(const o of landmarks())L.push({x:o.x,y:o.y,lm:o});
   const inB=$('battle').classList.contains('on'); // 戦闘中は フィールドの主人公・仲間・モンスターを かくす（戦いの場に 立っているため）
@@ -3208,7 +3301,7 @@ $('bAuto').onclick=()=>S.auto?setAuto(false):askAuto();
 $('bAutoB').onclick=()=>setAuto(!S.auto);
 for(const id of ['bAuto','bAutoB'])$(id).setAttribute('aria-pressed',!!S.auto);
 function autoField(t){
-  if(!S.auto||!mode||t<autoCD||$('evt').classList.contains('on')||$('panel').classList.contains('on'))return;
+  if(!S.auto||!mode||t<autoCD||$('talk').classList.contains('on')||$('evt').classList.contains('on')||$('panel').classList.contains('on'))return;
   if(S.tkey==='story'&&tripOn()&&(mode==='demo'||freeOn())&&storyAuto())return;
   const ok=spawns.filter(s=>!s.fled&&!s.elite); // 強敵には自分から挑まない
   const near=ok.find(s=>s.m.rare&&dist(s,me)<=RANGE)||ok.find(s=>dist(s,me)<=RANGE);
@@ -3335,7 +3428,7 @@ function walkTxt(){
 }
 
 /* ===== 設定（セーブ・書き出し・読み込み・やり直し・遊び方の設定） ===== */
-const BUILD='2026/12/26 14:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
+const BUILD='2026/12/26 15:30'; // この版の日時（更新できたかの確認用。公開のたびに書きかえる）
 // 公開ページの最新版の日時を見にいく（同じページのファイルを読むだけで、位置などは送らない）
 async function latestBuild(){
   if(!/^https?:$/.test(location.protocol))return null;
